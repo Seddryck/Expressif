@@ -26,29 +26,7 @@ public abstract class BaseExpressionFactory
         => Instantiate<T>(TypeMapper.Execute(functionName), parameters, context);
 
     protected T Instantiate<T>(Type type, IParameter[] parameters, IContext context)
-    {
-        var ctor = GetMatchingConstructor(type, parameters.Length);
-
-        var zip = ctor.GetParameters().Zip(parameters, (x, y) => new { x.ParameterType, Value = y });
-        var typedFunctionParameters = new List<Delegate>();
-
-        foreach (var param in zip)
-        {
-            //If the parameter of the contextReference is a Func<>
-            if (param.ParameterType.IsGenericType && param.ParameterType.GetGenericTypeDefinition() == typeof(Func<>))
-            {
-                var scalarType = param.ParameterType.GenericTypeArguments[0];
-                var @delegate = CreateParameter(param.Value, scalarType, context);
-                typedFunctionParameters.Add(@delegate);
-            }
-            else
-            {
-                typedFunctionParameters.Add(() => param.Value);
-            }
-        }
-
-        return (T)ctor.Invoke(typedFunctionParameters.ToArray());
-    }
+        => Instantiate<T>(GetMatchingConstructor(type, parameters.Length), parameters, context);
 
     protected T Instantiate<T>(Type type, FunctionArgument[] arguments, IContext context)
     {
@@ -58,6 +36,17 @@ public abstract class BaseExpressionFactory
 
     private T Instantiate<T>(ConstructorInfo ctor, IParameter[] parameters, IContext context)
     {
+        if (ctor.DeclaringType == typeof(Temporal.SetTime))
+        {
+            var instant = (Func<object?>)CreateParameter(parameters[0], typeof(object), context);
+            Func<string> timeText = () => instant.Invoke() switch
+            {
+                TimeOnly time => time.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
+                var value => Caster.Cast<string>(value)!,
+            };
+            return (T)ctor.Invoke([timeText]);
+        }
+
         var zip = ctor.GetParameters().Zip(parameters, (x, y) => new { x.ParameterType, Value = y });
         var typedFunctionParameters = new List<Delegate>();
         foreach (var param in zip)
