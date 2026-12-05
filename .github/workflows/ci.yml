@@ -59,13 +59,17 @@ jobs:
 
       - name: Install GitVersion
         shell: pwsh
-        run: ./install-gitversion.ps1
+        run: ./install-gitversion.ps1 -ToolPath (Join-Path $env:RUNNER_TEMP 'expressif-gitversion')
 
       - name: calculate-version
         id: version
         shell: pwsh
         run: |
-          $version = gitversion /output json | ConvertFrom-Json
+          $versionJson = dotnet-gitversion /output json
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Failed to calculate the Expressif version.'
+          }
+          $version = $versionJson | ConvertFrom-Json
           "semver=$($version.SemVer)" >> $env:GITHUB_OUTPUT
           "patch=$($version.Patch)" >> $env:GITHUB_OUTPUT
           Write-Host "Building Expressif version $($version.SemVer)"
@@ -751,7 +755,7 @@ jobs:
 
       - name: Install GitVersion
         shell: pwsh
-        run: ./install-gitversion.ps1
+        run: ./install-gitversion.ps1 -ToolPath (Join-Path $env:RUNNER_TEMP 'expressif-gitversion')
 
       - name: Revalidate versions and create tags
         shell: pwsh
@@ -771,7 +775,7 @@ jobs:
             throw "Release checkout does not identify $env:EXPECTED_SHA."
           }
 
-          $versionJson = gitversion /output json
+          $versionJson = dotnet-gitversion /output json
           if ($LASTEXITCODE -ne 0) {
             throw 'Failed to revalidate Expressif version.'
           }
