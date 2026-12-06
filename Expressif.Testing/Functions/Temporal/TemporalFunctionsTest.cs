@@ -81,6 +81,29 @@ public class TemporalFunctionsTest
         => Assert.That(new SetTime(() => instant).Evaluate(value)
             , Is.EqualTo(expected));
 
+    [TestCase("en-US", "dateTime-to-set-time(#\"07:00:00\")", 0)]
+    [TestCase("fr-BE", "dateTime-to-set-time(#\"07:00:00\")", 0)]
+    [TestCase("en-US", "set-time(#\"07:00:42\")", 42)]
+    [TestCase("fr-BE", "set-time(#\"07:00:42\")", 42)]
+    [TestCase("en-US", "dateTime-to-set-time(\"07:00:00\")", 0)]
+    [TestCase("fr-BE", "dateTime-to-set-time(\"07:00:00\")", 0)]
+    public void SetTime_BindsTimeUnderDifferentCultures(string culture, string text, int seconds)
+    {
+        var originalCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+            var expression = Expression.Create(text);
+
+            Assert.That(expression.Evaluate(new DateTime(2019, 10, 1, 6, 0, 0)),
+                Is.EqualTo(new DateTime(2019, 10, 1, 7, 0, seconds)));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = originalCulture;
+        }
+    }
+
     [Conformance]
     public void FloorHour_Valid(object value, DateTime expected)
         => Assert.That(new FloorHour().Evaluate(value), Is.EqualTo(expected));
