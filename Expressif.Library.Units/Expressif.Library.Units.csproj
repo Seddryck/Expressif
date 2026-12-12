@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>An independently versioned UCUM unit-conversion library for Expressif.</Description>
+    <PackageTags>expression-language;ucum;unit-conversion</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Fhir.Metrics" Version="1.4.1" />
+    <ProjectReference Include="..\Expressif.Library\Expressif.Library.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Catalog\function.json" LogicalName="Expressif.FunctionCatalog.json" />
+    <EmbeddedResource Include="Catalog\predicate.json" LogicalName="Expressif.PredicateCatalog.json" />
+  </ItemGroup>
+</Project>

@@ -27,6 +27,19 @@ Registration validates the library manifest, core API compatibility, declared li
 
 Each registration returns a new environment. Existing environments and expressions already bound from them keep their previous capabilities, so separate hosts can safely use different library sets or versions. Create textual expressions, textual predications, and typed builders from the registered environment; all of them then use that exact library snapshot. Registration never changes `ExpressifEnvironment.Default` and does not scan ambient assemblies.
 
+## Unit conversions
+
+Reference `Expressif.Library.Units` and register it in the host environment to use [`convert-unit`]({{ '/functions/units/convert-unit/' | relative_url }}).
+
+```csharp
+using Expressif.Hosting;
+using Expressif.Library.Units;
+
+var environment = ExpressifEnvironment.Default.RegisterLibrary<UnitsLibrary>();
+var expression = environment.CreateClosedExpression("1000 | convert-unit(\"m\", \"km\")");
+var result = expression.Evaluate(null); // 1
+```
+
 ## Library assembly contract
 
 A library declares its identity and compatibility at assembly level:
