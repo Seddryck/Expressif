@@ -9,7 +9,6 @@ namespace Expressif.Library.Units;
 [Scope("units")]
 public sealed class ConvertUnit : BaseNumericFunction
 {
-    private const string Ucum = "http://unitsofmeasure.org";
     private readonly Func<string?> from;
     private readonly Func<string?> to;
 
@@ -29,7 +28,7 @@ public sealed class ConvertUnit : BaseNumericFunction
         IMetricService service = FhirMetricService.Instance.Value;
         try
         {
-            return service.TryConvertTo((numeric, source, Ucum), target, out var converted)
+            return service.TryConvertTo((numeric, source, codesystem: null), target, out var converted)
                 ? converted.Value.value
                 : null;
         }
