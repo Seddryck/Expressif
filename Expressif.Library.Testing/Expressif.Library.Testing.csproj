@@ -27,6 +27,7 @@
   </PropertyGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\Expressif.Library\Expressif.Library.csproj" />
+		<ProjectReference Include="..\Expressif.Library.Units\Expressif.Library.Units.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Include="..\predicates-rename.json" Link="predicates-rename.json" CopyToOutputDirectory="PreserveNewest" />
