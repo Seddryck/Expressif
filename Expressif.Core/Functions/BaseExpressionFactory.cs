@@ -208,6 +208,7 @@ internal abstract class BaseExpressionFactory
         {
             DateOnly or DateTime => new Interval<DateTime>(
                 ResolveDateTime(value.LowerBound), ResolveDateTime(value.UpperBound), lowerBoundType, upperBoundType),
+            DateTimeOffset => new Interval<DateTimeOffset>(ResolveDateTimeOffset(value.LowerBound), ResolveDateTimeOffset(value.UpperBound), lowerBoundType, upperBoundType),
             TimeOnly => new Interval<TimeOnly>(
                 ResolveTime(value.LowerBound), ResolveTime(value.UpperBound), lowerBoundType, upperBoundType),
             decimal or null => new Interval<decimal>(
@@ -230,6 +231,14 @@ internal abstract class BaseExpressionFactory
         IntervalBoundBindingKind.PositiveInfinity => DateTime.MaxValue,
         IntervalBoundBindingKind.Finite when bound.Value is DateTime value => value,
         IntervalBoundBindingKind.Finite when bound.Value is DateOnly value => value.ToDateTime(TimeOnly.MinValue),
+        _ => throw new InvalidOperationException("Interval bounds must have compatible temporal types."),
+    };
+
+    private static DateTimeOffset ResolveDateTimeOffset(IntervalBoundBinding bound) => bound.Kind switch
+    {
+        IntervalBoundBindingKind.NegativeInfinity => DateTimeOffset.MinValue,
+        IntervalBoundBindingKind.PositiveInfinity => DateTimeOffset.MaxValue,
+        IntervalBoundBindingKind.Finite when bound.Value is DateTimeOffset value => value,
         _ => throw new InvalidOperationException("Interval bounds must have compatible temporal types."),
     };
 

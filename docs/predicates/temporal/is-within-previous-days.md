@@ -13,9 +13,10 @@ generated: true
 ---
 
 ```
+temporal →
 is-within-previous-days(
     count: integer
-)
+) → boolean
 ```
 
 Returns true if the date passed as argument is between the count of days before the current date and yesterday (both included). Returns false otherwise.
@@ -40,9 +41,17 @@ Returns true if the date passed as argument is between the count of days before 
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`count`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

@@ -29,8 +29,8 @@ Reference documentation for Expressif functions in the `array/aggregation` scope
 | [`first`]({{ '/functions/array/aggregation/first/' | relative_url }}) | Stores the first accumulated item and ignores all subsequent items. |
 | [`fold`]({{ '/functions/array/aggregation/fold/' | relative_url }}) | Executes an accumulator once over the full input enumerable and returns the final accumulated value. Returns `null` when the input is not an enumerable or is a string. |
 | [`last`]({{ '/functions/array/aggregation/last/' | relative_url }}) | Stores the most recently accumulated item. |
-| [`max`]({{ '/functions/array/aggregation/max/' | relative_url }}) | Tracks the greatest numeric value found during accumulation. |
-| [`min`]({{ '/functions/array/aggregation/min/' | relative_url }}) | Tracks the smallest numeric value found during accumulation. |
+| [`max`]({{ '/functions/array/aggregation/max/' | relative_url }}) | Tracks the greatest numeric value or latest offset-bearing instant found during accumulation. |
+| [`min`]({{ '/functions/array/aggregation/min/' | relative_url }}) | Tracks the smallest numeric value or earliest offset-bearing instant found during accumulation. |
 | [`only`]({{ '/functions/array/aggregation/only/' | relative_url }}) | Forwards only items satisfying the predicate to the wrapped accumulator. |
 | [`reduce`]({{ '/functions/array/aggregation/reduce/' | relative_url }}) | Combines array elements in source order by repeatedly evaluating an expression against the accumulated value and current element. |
 | [`scan`]({{ '/functions/array/aggregation/scan/' | relative_url }}) | Executes an accumulator progressively over the input enumerable and returns the intermediate accumulated value after each input element. Preserves input cardinality (one output item per input item). This differs from fold (final value only) and broadcast (final value repeated). Returns `null` when the input is not an enumerable or is a string. |

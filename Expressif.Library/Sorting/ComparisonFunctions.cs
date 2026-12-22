@@ -9,14 +9,19 @@ namespace Expressif.Library.Sorting;
 public abstract class BaseComparison<T> : IFunction<object?, OrderingValue?>
     where T : IComparable<T>
 {
-    private readonly Func<object?> right;
+    protected readonly Func<object?> right;
 
     protected BaseComparison(Func<object?> right)
         => this.right = right;
 
-    public OrderingValue? Evaluate(object? value)
+    public virtual OrderingValue? Evaluate(object? value)
     {
         var rightValue = right.Invoke();
+        return Evaluate(value, rightValue);
+    }
+
+    protected OrderingValue? Evaluate(object? value, object? rightValue)
+    {
         if (!TryCoerce(value, out var coercedLeft) || !TryCoerce(rightValue, out var coercedRight))
             return null;
 
@@ -89,13 +94,22 @@ public sealed class CompareTime : BaseComparison<TimeOnly>, IFunction<TimeOnly?,
 }
 
 /// <summary>Compares two values after datetime coercion.</summary>
-public sealed class CompareDateTime : BaseComparison<DateTime>, IFunction<DateTime?, OrderingValue?>
+public sealed class CompareDateTime : BaseComparison<DateTime>, IFunction<DateTime?, OrderingValue?>, IFunction<DateTimeOffset?, OrderingValue?>
 {
     /// <param name="right">The value compared with the input value.</param>
     public CompareDateTime(Func<object?> right)
         : base(right) { }
 
     OrderingValue? IFunction<DateTime?, OrderingValue?>.Evaluate(DateTime? value) => Evaluate(value);
+    OrderingValue? IFunction<DateTimeOffset?, OrderingValue?>.Evaluate(DateTimeOffset? value) => Evaluate(value);
+
+    public override OrderingValue? Evaluate(object? value)
+    {
+        var other = right.Invoke();
+        if (value is DateTimeOffset left)
+            return other is DateTimeOffset offset ? ToOrdering(left.CompareTo(offset)) : null;
+        return other is DateTimeOffset ? null : Evaluate(value, other);
+    }
 }
 
 /// <summary>Compares two values in a selected supported domain.</summary>
@@ -123,7 +137,8 @@ public sealed class Compare : IFunction<object?, OrderingValue?>
             "integer" or "decimal" or "numeric" => new((left, right) => new CompareNumeric(() => right).Evaluate(left)),
             "date" => new((left, right) => new CompareDate(() => right).Evaluate(left)),
             "time" => new((left, right) => new CompareTime(() => right).Evaluate(left)),
-            "datetime" or "date-time" => new((left, right) => new CompareDateTime(() => right).Evaluate(left)),
+            "datetime" or "date-time" => new((left, right) => left is DateTimeOffset || right is DateTimeOffset ? null : new CompareDateTime(() => right).Evaluate(left)),
+            "datetimeoffset" => new((left, right) => left is DateTimeOffset && right is DateTimeOffset ? new CompareDateTime(() => right).Evaluate(left) : null),
             var name => throw new ArgumentException($"Type ':{name}' is not supported by compare.", nameof(type)),
         };
 

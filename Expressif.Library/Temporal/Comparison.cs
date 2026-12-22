@@ -13,11 +13,10 @@ namespace Expressif.Library.Temporal;
 public class SameInstant : BaseDateTimePredicateReference
 {
     /// <param name="reference">A temporal value to compare to the argument.</param>
-    public SameInstant(Func<DateTime> reference)
+    public SameInstant(Func<object?> reference)
         : base(reference) { }
 
-    protected override bool EvaluateDateTime(DateTime value)
-        => value.Equals(Reference.Invoke());
+    protected override bool Compare(int comparison) => comparison == 0;
 }
 
 /// <summary>
@@ -26,11 +25,10 @@ public class SameInstant : BaseDateTimePredicateReference
 public class After : BaseDateTimePredicateReference
 {
     /// <param name="reference">A temporal value to compare to the argument.</param>
-    public After(Func<DateTime> reference)
+    public After(Func<object?> reference)
         : base(reference) { }
 
-    protected override bool EvaluateDateTime(DateTime value)
-        => value > Reference.Invoke();
+    protected override bool Compare(int comparison) => comparison > 0;
 }
 
 /// <summary>
@@ -39,11 +37,10 @@ public class After : BaseDateTimePredicateReference
 public class AfterOrSameInstant : BaseDateTimePredicateReference
 {
     /// <param name="reference">A temporal value to compare to the argument.</param>
-    public AfterOrSameInstant(Func<DateTime> reference)
+    public AfterOrSameInstant(Func<object?> reference)
         : base(reference) { }
 
-    protected override bool EvaluateDateTime(DateTime value)
-        => value >= Reference.Invoke();
+    protected override bool Compare(int comparison) => comparison >= 0;
 }
 
 /// <summary>
@@ -52,11 +49,10 @@ public class AfterOrSameInstant : BaseDateTimePredicateReference
 public class Before : BaseDateTimePredicateReference
 {
     /// <param name="reference">A temporal value to compare to the argument</param>
-    public Before(Func<DateTime> reference)
+    public Before(Func<object?> reference)
         : base(reference) { }
 
-    protected override bool EvaluateDateTime(DateTime value)
-        => value < Reference.Invoke();
+    protected override bool Compare(int comparison) => comparison < 0;
 }
 
 /// <summary>
@@ -65,9 +61,8 @@ public class Before : BaseDateTimePredicateReference
 public class BeforeOrSameInstant : BaseDateTimePredicateReference
 {
     /// <param name="reference">A temporal value to compare to the argument.</param>
-    public BeforeOrSameInstant(Func<DateTime> reference)
+    public BeforeOrSameInstant(Func<object?> reference)
         : base(reference) { }
 
-    protected override bool EvaluateDateTime(DateTime value)
-        => value <= Reference.Invoke();
+    protected override bool Compare(int comparison) => comparison <= 0;
 }

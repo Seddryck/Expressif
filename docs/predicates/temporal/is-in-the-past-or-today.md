@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-in-the-past-or-today()
+temporal →
+is-in-the-past-or-today() → boolean
 ```
 
 Returns true if the date passed as argument is today or a date before. If a DateTime is passed as argument, it returns true if the date of this datetime is today or any other date before today. Returns false otherwise.
@@ -25,6 +26,9 @@ Returns true if the date passed as argument is today or a date before. If a Date
 
 
 This predicate has no parameters.
+
+
+
 ## Examples
 
 {% raw %}
@@ -32,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-in-the-past-or-today → #true
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

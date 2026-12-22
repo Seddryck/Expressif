@@ -63,8 +63,6 @@ Visits each element of the array supplied as pipeline input to this rank-by call
 
 Builds a SortTable using the same criterion lowering as sort-by and delegates to rank. Comparer-equal keys share a group. Empty input returns an empty grouping. Invalid coercions become null keys.
 
-
-
 **Kind:** Function  
 **Scope:** `sorting`  
 **Aliases:** None

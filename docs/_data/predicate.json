@@ -1232,7 +1232,7 @@
     "Parameters": [
       {
         "Name": "reference",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "A temporal value to compare to the argument.",
         "Evaluation": {
@@ -1247,7 +1247,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false."
   },
   {
     "Name": "is-after-or-same-instant",
@@ -1263,7 +1264,7 @@
     "Parameters": [
       {
         "Name": "reference",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "A temporal value to compare to the argument.",
         "Evaluation": {
@@ -1278,7 +1279,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false."
   },
   {
     "Name": "is-before",
@@ -1294,7 +1296,7 @@
     "Parameters": [
       {
         "Name": "reference",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "A temporal value to compare to the argument",
         "Evaluation": {
@@ -1309,7 +1311,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false."
   },
   {
     "Name": "is-before-or-same-instant",
@@ -1325,7 +1328,7 @@
     "Parameters": [
       {
         "Name": "reference",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "A temporal value to compare to the argument.",
         "Evaluation": {
@@ -1340,7 +1343,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false."
   },
   {
     "Name": "is-business-day",
@@ -1359,7 +1363,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-contained-in",
@@ -1375,7 +1380,7 @@
     "Parameters": [
       {
         "Name": "interval",
-        "Type": "any",
+        "Type": "interval",
         "Optional": false,
         "Summary": "A temporal interval to compare to the argument.",
         "Evaluation": {
@@ -1390,7 +1395,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing intervals compare by instant and require compatible offset-bearing bounds."
   },
   {
     "Name": "is-in-the-future",
@@ -1409,7 +1415,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-in-the-future-or-now",
@@ -1428,7 +1435,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input is compared by instant."
   },
   {
     "Name": "is-in-the-future-or-today",
@@ -1447,7 +1455,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-in-the-past",
@@ -1466,7 +1475,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input is compared by instant."
   },
   {
     "Name": "is-in-the-past-or-now",
@@ -1485,7 +1495,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input is compared by instant."
   },
   {
     "Name": "is-in-the-past-or-today",
@@ -1504,7 +1515,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-leap-year",
@@ -1523,7 +1535,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-on-the-day",
@@ -1542,7 +1555,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-on-the-hour",
@@ -1561,7 +1575,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-on-the-minute",
@@ -1580,7 +1595,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-same-instant",
@@ -1596,7 +1612,7 @@
     "Parameters": [
       {
         "Name": "reference",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "A temporal value to compare to the argument.",
         "Evaluation": {
@@ -1611,7 +1627,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false."
   },
   {
     "Name": "is-today",
@@ -1630,7 +1647,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-tomorrow",
@@ -1649,7 +1667,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-weekday",
@@ -1680,7 +1699,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-weekend",
@@ -1699,7 +1719,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-current-month",
@@ -1718,7 +1739,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-current-week",
@@ -1737,7 +1759,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-current-year",
@@ -1756,7 +1779,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-last-month",
@@ -1775,7 +1799,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-last-week",
@@ -1794,7 +1819,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-last-year",
@@ -1813,7 +1839,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-next-days",
@@ -1844,7 +1871,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-previous-days",
@@ -1875,7 +1903,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-upcoming-month",
@@ -1894,7 +1923,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-upcoming-week",
@@ -1913,7 +1943,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-within-upcoming-year",
@@ -1932,7 +1963,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "is-yesterday",
@@ -1951,7 +1983,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses local clock components for calendar predicates."
   },
   {
     "Name": "contains",

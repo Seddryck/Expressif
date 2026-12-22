@@ -4543,18 +4543,18 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "ordering",
     "Summary": "Compares two values after datetime coercion and returns their relative ordering.",
     "Parameters": [
       {
         "Name": "right",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "The value compared with the input value."
       }
     ],
-    "Behavior": "Both values are coerced to datetime. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.",
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing values return null. Offsetless values use datetime coercion.",
     "Schema": {
       "Classification": "fixed"
     }
@@ -4585,7 +4585,7 @@
         "Summary": "The comparison domain; defaults to :text."
       }
     ],
-    "Behavior": ":text routes to ordinal comparison; :integer, :decimal, and :numeric route to numeric comparison; :date, :time, and :datetime route to their temporal comparisons. Unsupported domains fail clearly. Returns #null when either value is null or cannot be coerced to the selected domain.",
+    "Behavior": ":text routes to ordinal comparison; :integer, :decimal, and :numeric route to numeric comparison; :date, :time, and :datetime route to their temporal comparisons. :datetimeoffset compares represented instants. Mixed temporal types require explicit conversion. Unsupported domains fail clearly. Returns #null when either value is null or cannot be coerced to the selected domain.",
     "Schema": {
       "Classification": "fixed"
     }
@@ -11274,17 +11274,18 @@
     "Scope": "array/aggregation",
     "Schema": {
       "Classification": "contract",
-      "Input": "numeric",
-      "Output": "nullable<numeric>"
+      "Input": "union<numeric,datetimeoffset>",
+      "Output": "nullable<union<numeric,datetimeoffset>>"
     },
-    "Summary": "Tracks the greatest numeric value found during accumulation.",
+    "Summary": "Tracks the greatest numeric value or latest offset-bearing instant found during accumulation.",
     "Parameters": [],
     "Examples": [
       "{10, 30, 20} | fold(max) → 30"
     ],
     "Incremental": true,
     "Input": "array",
-    "Output": "any"
+    "Output": "any",
+    "Behavior": "Offset-bearing items are ordered by instant and retain the selected original value. Mixed numeric and offset-bearing items are rejected."
   },
   {
     "Name": "min",
@@ -11293,17 +11294,18 @@
     "Scope": "array/aggregation",
     "Schema": {
       "Classification": "contract",
-      "Input": "numeric",
-      "Output": "nullable<numeric>"
+      "Input": "union<numeric,datetimeoffset>",
+      "Output": "nullable<union<numeric,datetimeoffset>>"
     },
-    "Summary": "Tracks the smallest numeric value found during accumulation.",
+    "Summary": "Tracks the smallest numeric value or earliest offset-bearing instant found during accumulation.",
     "Parameters": [],
     "Examples": [
       "{10, 30, 20} | fold(min) → 10"
     ],
     "Incremental": true,
     "Input": "array",
-    "Output": "any"
+    "Output": "any",
+    "Behavior": "Offset-bearing items are ordered by instant and retain the selected original value. Mixed numeric and offset-bearing items are rejected."
   },
   {
     "Name": "reduce",

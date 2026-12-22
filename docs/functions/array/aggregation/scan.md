@@ -41,6 +41,7 @@ Executes an accumulator progressively over the input enumerable and returns the 
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `array<T>`

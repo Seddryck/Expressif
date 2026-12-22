@@ -13,9 +13,10 @@ generated: true
 ---
 
 ```
+temporal →
 is-contained-in(
-    interval: any
-)
+    interval: interval
+) → boolean
 ```
 
 Returns true if the temporal value passed as argument is between the lower bound and the upper bound defined in the interval. Returns `false` otherwise.
@@ -28,7 +29,7 @@ Returns true if the temporal value passed as argument is between the lower bound
 
 | Name | Type | Required | Description |
 |:-----|:-----|:---------|:------------|
-| `interval` | `any` | Yes | A temporal interval to compare to the argument. |
+| `interval` | `interval` | Yes | A temporal interval to compare to the argument. |
 
 
 
@@ -40,9 +41,17 @@ Returns true if the temporal value passed as argument is between the lower bound
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`interval`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing intervals compare by instant and require compatible offset-bearing bounds.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

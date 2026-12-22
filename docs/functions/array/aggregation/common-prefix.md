@@ -37,6 +37,7 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `text`

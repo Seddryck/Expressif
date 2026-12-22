@@ -564,9 +564,9 @@ public class FunctionCatalogTest
             Assert.That((last.Classification, last.Input, last.Output),
                 Is.EqualTo(("contract", "T", "nullable<T>")));
             Assert.That((maximum.Classification, maximum.Input, maximum.Output),
-                Is.EqualTo(("contract", "numeric", "nullable<numeric>")));
+                Is.EqualTo(("contract", "union<numeric,datetimeoffset>", "nullable<union<numeric,datetimeoffset>>")));
             Assert.That((minimum.Classification, minimum.Input, minimum.Output),
-                Is.EqualTo(("contract", "numeric", "nullable<numeric>")));
+                Is.EqualTo(("contract", "union<numeric,datetimeoffset>", "nullable<union<numeric,datetimeoffset>>")));
             Assert.That((only.Classification, only.Input, only.Output),
                 Is.EqualTo(("contract", "T", "U")));
             Assert.That(only.Parameters!["predicate"],

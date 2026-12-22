@@ -41,6 +41,7 @@ Combines accumulated text values in source order, inserting the separator only b
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `text`

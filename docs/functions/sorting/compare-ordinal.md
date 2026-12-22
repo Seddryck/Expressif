@@ -35,11 +35,11 @@ Compares two values as text using deterministic ordinal ordering.
 
 
 
+
+
 ## Behavior
 
 Both values are coerced to text and compared with ordinal, non-locale-sensitive semantics. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

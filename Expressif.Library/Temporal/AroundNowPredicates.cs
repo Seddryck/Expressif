@@ -60,6 +60,9 @@ public class InTheFutureOrNow : BaseTemporalAroundNowPredicate
     protected override bool EvaluateDateTime(DateTime dt)
         => dt >= Now;
 
+    protected override bool EvaluateDateTimeOffset(DateTimeOffset value)
+        => value >= new DateTimeOffset(Now);
+
     protected override bool EvaluateDate(DateOnly date)
         => date >= Today;
 }
@@ -77,6 +80,9 @@ public class InThePast : BaseTemporalAroundNowPredicate
 
     protected override bool EvaluateDateTime(DateTime dt)
         => dt < Now;
+
+    protected override bool EvaluateDateTimeOffset(DateTimeOffset value)
+        => value < new DateTimeOffset(Now);
 
     protected override bool EvaluateDate(DateOnly date)
         => date < Today;
@@ -110,6 +116,9 @@ public class InThePastOrNow : BaseTemporalAroundNowPredicate
 
     protected override bool EvaluateDateTime(DateTime dt)
         => dt <= Now;
+
+    protected override bool EvaluateDateTimeOffset(DateTimeOffset value)
+        => value <= new DateTimeOffset(Now);
 
     protected override bool EvaluateDate(DateOnly date)
         => date <= Today;

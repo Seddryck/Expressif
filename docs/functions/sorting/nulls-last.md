@@ -31,11 +31,11 @@ This function has no parameters.
 
 
 
+
+
 ## Behavior
 
 Only the null-placement flag is changed; applying the modifier repeatedly is idempotent.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

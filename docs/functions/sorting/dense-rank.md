@@ -52,8 +52,6 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 Uses the same stable ordering and adjacent comparer-based tie detection as rank. Each changed key increments the rank by one. Returns original values in stable order and an empty grouping for empty input. Invalid comparer results fail as for sort.
 
-
-
 **Kind:** Function  
 **Scope:** `sorting`  
 **Aliases:** None

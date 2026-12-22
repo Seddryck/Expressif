@@ -43,6 +43,7 @@ Returns the first non-null input value with the smallest absolute distance to th
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `T`

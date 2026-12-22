@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-on-the-day()
+temporal →
+is-on-the-day() → boolean
 ```
 
 Returns `true` if the argument is of type `DateOnly` or of type `DateTime` but the Time part is set at exactly midnight. Returns `false` otherwise.
@@ -25,6 +26,9 @@ Returns `true` if the argument is of type `DateOnly` or of type `DateTime` but t
 
 
 This predicate has no parameters.
+
+
+
 ## Examples
 
 {% raw %}
@@ -32,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-on-the-day → #false
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

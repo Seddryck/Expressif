@@ -3,6 +3,7 @@ using Expressif.Library.Text;
 using Expressif.Values;
 using Expressif.Values.Casters;
 using Expressif.Syntax;
+using Expressif.Types;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,6 +19,16 @@ public class IntervalBuilder
     {
         var lowerBoundType = lowerBoundChar == ']' ? IntervalType.Open : IntervalType.Closed;
         var upperBoundType = upperBoundChar == '[' ? IntervalType.Open : IntervalType.Closed;
+
+        var parser = QuotedLiteralRegistry.Default.Parsers.Single(candidate => candidate.RuntimeType == typeof(DateTimeOffset));
+        var lowerIsOffset = parser.TryParse(lowerBound, out var lowerOffset);
+        var upperIsOffset = parser.TryParse(upperBound, out var upperOffset);
+        if (lowerIsOffset || upperIsOffset)
+        {
+            if (lowerOffset is not DateTimeOffset lower || upperOffset is not DateTimeOffset upper)
+                throw new InvalidOperationException("Interval bounds must have compatible temporal types.");
+            return new Interval<DateTimeOffset>(lower, upper, lowerBoundType, upperBoundType);
+        }
 
         if (new MatchesNumeric().Evaluate(lowerBound) && new MatchesNumeric().Evaluate(upperBound))
         {
@@ -58,6 +69,7 @@ public class IntervalBuilder
                 ResolveDateTime(interval.UpperBound),
                 lowerBoundType,
                 upperBoundType),
+            DateTimeOffset => new Interval<DateTimeOffset>(ResolveDateTimeOffset(interval.LowerBound), ResolveDateTimeOffset(interval.UpperBound), lowerBoundType, upperBoundType),
             TimeOnly => new Interval<TimeOnly>(
                 ResolveTime(interval.LowerBound),
                 ResolveTime(interval.UpperBound),
@@ -86,6 +98,14 @@ public class IntervalBuilder
         IntervalBoundBindingKind.PositiveInfinity => DateTime.MaxValue,
         IntervalBoundBindingKind.Finite when bound.Value is DateTime value => value,
         IntervalBoundBindingKind.Finite when bound.Value is DateOnly value => value.ToDateTime(TimeOnly.MinValue),
+        _ => throw new InvalidOperationException("Interval bounds must have compatible temporal types."),
+    };
+
+    private static DateTimeOffset ResolveDateTimeOffset(IntervalBoundBinding bound) => bound.Kind switch
+    {
+        IntervalBoundBindingKind.NegativeInfinity => DateTimeOffset.MinValue,
+        IntervalBoundBindingKind.PositiveInfinity => DateTimeOffset.MaxValue,
+        IntervalBoundBindingKind.Finite when bound.Value is DateTimeOffset value => value,
         _ => throw new InvalidOperationException("Interval bounds must have compatible temporal types."),
     };
 

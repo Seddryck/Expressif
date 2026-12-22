@@ -29,6 +29,9 @@ internal sealed class SortByFunctionConstructor :
                 var selected = selector.Invoke(input);
                 var targetType = criterion.Type.RuntimeType
                     ?? throw new BindingException($"Type ':{criterion.Type.Name}' has no coercion target.");
+                if ((targetType == typeof(DateTimeOffset) && selected is DateTime)
+                    || (targetType == typeof(DateTime) && selected is DateTimeOffset))
+                    throw new InvalidOperationException("Mixed datetime and datetimeoffset sorting requires an explicit conversion.");
                 return caster.TryCast(selected, targetType, out var converted) ? converted : null;
             }
             var comparerName = criterion.Type.Name.ToLowerInvariant() switch
@@ -37,7 +40,7 @@ internal sealed class SortByFunctionConstructor :
                 "integer" or "decimal" or "numeric" => "compare-numeric",
                 "date" => "compare-date",
                 "time" => "compare-time",
-                "datetime" or "date-time" => "compare-datetime",
+                "datetime" or "date-time" or "datetimeoffset" => "compare-datetime",
                 var name => throw new BindingException($"Type ':{name}' is not supported by sort-by."),
             };
             var target = constructionContext.ResolveTupleTarget(comparerName, function.SourceSpan);

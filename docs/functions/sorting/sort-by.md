@@ -63,8 +63,6 @@ Visits each element of the array supplied as pipeline input to this sort-by call
 
 Each criterion is evaluated once per source element in declaration order. :text selects ordinal comparison; integer, decimal, and numeric select numeric comparison; temporal types select their corresponding comparer. Direction defaults to ascending and null placement defaults to nulls last. Empty input returns an empty array without sampling an element. Invalid coercions become null keys, and equal keys preserve source order.
 
-
-
 **Kind:** Function  
 **Scope:** `sorting`  
 **Aliases:** None

@@ -37,11 +37,11 @@ Creates a sort term from a value and a tuple-bound ordering comparer.
 
 
 
+
+
 ## Behavior
 
 Creates SortTerm(value, comparer, #true, #false), corresponding to ascending order with nulls last. The comparer is retained as a callable reference and is not invoked during construction.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  
