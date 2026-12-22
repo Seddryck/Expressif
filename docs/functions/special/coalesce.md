@@ -41,6 +41,7 @@ Returns the first non-null result from two or more expressions evaluated from le
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `T`

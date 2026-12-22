@@ -24,7 +24,7 @@ public sealed class CoercionRegistry : ICoercionRegistry
         Type targetType,
         [NotNullWhen(true)] out string? functionName)
     {
-        var descriptor = Descriptors.SingleOrDefault(candidate => candidate.Supports(sourceType, targetType));
+        var descriptor = Descriptors.SingleOrDefault(candidate => candidate.SupportsImplicit(sourceType, targetType));
         functionName = descriptor?.Name;
         return descriptor is not null;
     }

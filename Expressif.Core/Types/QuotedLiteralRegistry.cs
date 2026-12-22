@@ -29,7 +29,7 @@ public sealed class QuotedLiteralRegistry
     }
 
     public static QuotedLiteralRegistry Default { get; } = new(
-        [new DateLiteralParser(), new DateTimeLiteralParser(), new TimeLiteralParser()]);
+        [new DateLiteralParser(), new DateTimeLiteralParser(), new DateTimeOffsetLiteralParser(), new TimeLiteralParser()]);
 
     public QuotedLiteralRegistry Add(IEnumerable<IQuotedLiteralParser> additionalParsers)
     {
@@ -157,6 +157,28 @@ public sealed class QuotedLiteralRegistry
             return accepted;
         }
         public string Format(object value) => ((DateTime)value).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
+    private sealed class DateTimeOffsetLiteralParser : IQuotedLiteralParser
+    {
+        private static readonly string[] Formats =
+        [
+            "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", "yyyy-MM-dd HH:mm:ss.FFFFFFFzzz",
+            "yyyy-MM-dd'T'HH:mm:sszzz", "yyyy-MM-dd HH:mm:sszzz",
+        ];
+
+        public string TypeName => "datetimeoffset";
+        public Type RuntimeType => typeof(DateTimeOffset);
+        public bool TryParse(string representation, out object? value)
+        {
+            var normalized = representation.EndsWith('Z') ? representation[..^1] + "+00:00" : representation;
+            var accepted = DateTimeOffset.TryParseExact(normalized, Formats, CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var parsed);
+            value = accepted ? parsed : null;
+            return accepted;
+        }
+
+        public string Format(object value) => ((DateTimeOffset)value).ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture);
     }
 
     private sealed class TimeLiteralParser : IQuotedLiteralParser

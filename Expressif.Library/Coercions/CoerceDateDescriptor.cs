@@ -9,7 +9,7 @@ internal sealed class CoerceDateDescriptor : CoercionDescriptor
         : base(
             "coerce-date",
             typeof(DateOnly?),
-            [typeof(DateOnly), typeof(DateTime), typeof(YearMonth), typeof(string)],
+            [typeof(DateOnly), typeof(DateTime), typeof(DateTimeOffset), typeof(YearMonth), typeof(string)],
             _ => typeof(CoerceDate),
             _ => new CoerceDate()) { }
 }

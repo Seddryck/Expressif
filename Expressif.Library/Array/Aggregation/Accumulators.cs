@@ -47,7 +47,7 @@ public class SumAccumulator : BaseArrayAggregation
 }
 
 /// <summary>
-/// Tracks the smallest numeric value found during accumulation.
+/// Tracks the smallest numeric value or earliest offset-bearing instant found during accumulation.
 /// </summary>
 /// <remarks>
 /// Returns <see langword="null"/> when no value has been accumulated.
@@ -60,12 +60,22 @@ public class MinAccumulator : BaseArrayAggregation
     private sealed class Session : IAggregationSession
     {
         private readonly NumericCaster caster = new();
-        private decimal? minimum;
+        private object? minimum;
 
         public void Add(object? item)
         {
+            if (item is DateTimeOffset offset)
+            {
+                if (minimum is not null and not DateTimeOffset)
+                    throw new InvalidCastException("Cannot mix offset-bearing datetimes with numeric values in an extrema aggregation.");
+                if (minimum is not DateTimeOffset current || offset < current)
+                    minimum = offset;
+                return;
+            }
+            if (minimum is DateTimeOffset)
+                throw new InvalidCastException("Cannot mix offset-bearing datetimes with other values in an extrema aggregation.");
             var numeric = caster.Cast(item ?? throw new InvalidCastException("Cannot cast null value to numeric for min aggregation."));
-            minimum = minimum.HasValue ? Math.Min(minimum.Value, numeric) : numeric;
+            minimum = minimum is decimal previous ? Math.Min(previous, numeric) : numeric;
         }
 
         public object? Snapshot() => minimum;
@@ -73,7 +83,7 @@ public class MinAccumulator : BaseArrayAggregation
 }
 
 /// <summary>
-/// Tracks the greatest numeric value found during accumulation.
+/// Tracks the greatest numeric value or latest offset-bearing instant found during accumulation.
 /// </summary>
 /// <remarks>
 /// Returns <see langword="null"/> when no value has been accumulated.
@@ -86,12 +96,22 @@ public class MaxAccumulator : BaseArrayAggregation
     private sealed class Session : IAggregationSession
     {
         private readonly NumericCaster caster = new();
-        private decimal? maximum;
+        private object? maximum;
 
         public void Add(object? item)
         {
+            if (item is DateTimeOffset offset)
+            {
+                if (maximum is not null and not DateTimeOffset)
+                    throw new InvalidCastException("Cannot mix offset-bearing datetimes with numeric values in an extrema aggregation.");
+                if (maximum is not DateTimeOffset current || offset > current)
+                    maximum = offset;
+                return;
+            }
+            if (maximum is DateTimeOffset)
+                throw new InvalidCastException("Cannot mix offset-bearing datetimes with other values in an extrema aggregation.");
             var numeric = caster.Cast(item ?? throw new InvalidCastException("Cannot cast null value to numeric for max aggregation."));
-            maximum = maximum.HasValue ? Math.Max(maximum.Value, numeric) : numeric;
+            maximum = maximum is decimal previous ? Math.Max(previous, numeric) : numeric;
         }
 
         public object? Snapshot() => maximum;

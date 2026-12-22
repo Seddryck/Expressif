@@ -3,7 +3,7 @@ layout: docs
 title: "null-to-date"
 parent: "Conversion functions"
 grand_parent: "Temporal functions"
-nav_order: 30
+nav_order: 40
 has_toc: false
 permalink: /functions/temporal/conversion/null-to-date/
 tags:
@@ -13,10 +13,10 @@ generated: true
 ---
 
 ```
-date-time →
+T →
 null-to-date(
     default: date-time
-) → date-time
+) → T
 ```
 
 Returns the dateTime argument except if the value is `null` then it returns the parameter value.
@@ -41,9 +41,25 @@ Returns the dateTime argument except if the value is `null` then it returns the 
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 ## Argument evaluation
 
 - **`default`:** Evaluated once in the enclosing context only when the fallback value is needed.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal/conversion`  

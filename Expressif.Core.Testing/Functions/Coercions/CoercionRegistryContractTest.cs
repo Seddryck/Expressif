@@ -26,6 +26,14 @@ public sealed class CoercionRegistryContractTest
         }));
     }
 
+    [Test]
+    public void Registry_DefaultDescriptorPolicyAllowsImplicitCoercion()
+    {
+        var registry = new CoercionRegistry([new SampleDescriptor("convert", typeof(decimal), new HashSet<Type> { typeof(int) })]);
+        Assert.That(registry.TryResolve(typeof(int), typeof(decimal), out var name), Is.True);
+        Assert.That(name, Is.EqualTo("convert"));
+    }
+
     private sealed class SampleDescriptor(
         string name,
         Type targetType,

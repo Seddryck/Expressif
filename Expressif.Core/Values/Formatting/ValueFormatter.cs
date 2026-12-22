@@ -138,11 +138,14 @@ public static class ValueFormatter
                 case string text:
                     builder.Append(structuredValue ? QuoteString(text) : text);
                     break;
-                case DateOnly or DateTime or TimeOnly when options.IncludeBuiltInQuotedLiteralTypeSuffixes:
+                case DateOnly or DateTime or DateTimeOffset or TimeOnly when options.IncludeBuiltInQuotedLiteralTypeSuffixes:
                     builder.Append(QuotedLiteralRegistry.Default.Serialize(value));
                     break;
                 case DateOnly date:
                     builder.Append('#').Append(QuoteString(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+                    break;
+                case DateTimeOffset:
+                    builder.Append(QuotedLiteralRegistry.Default.Serialize(value, includeTypeSuffix: false));
                     break;
                 case DateTime dateTime:
                     builder.Append('#').Append(QuoteString(dateTime.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)));

@@ -26,6 +26,8 @@ public abstract class CoercionDescriptor : ICoercionDescriptor
     public bool Supports(Type sourceType, Type targetType)
         => targetType == TargetType && SourceTypes.Contains(sourceType);
 
+    public virtual bool SupportsImplicit(Type sourceType, Type targetType) => Supports(sourceType, targetType);
+
     public Type GetImplementationType(Type sourceType)
     {
         EnsureSourceTypeIsSupported(sourceType);

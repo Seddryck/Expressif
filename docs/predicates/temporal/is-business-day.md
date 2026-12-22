@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-business-day()
+temporal →
+is-business-day() → boolean
 ```
 
 Returns `true` if the date passed as the argument doesn't correspond to a Saturday or a Sunday. Returns `false` otherwise.
@@ -26,6 +27,8 @@ Returns `true` if the date passed as the argument doesn't correspond to a Saturd
 
 This predicate has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -33,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-business-day → #true
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

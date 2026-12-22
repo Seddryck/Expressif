@@ -3,7 +3,7 @@ layout: docs
 title: "recode"
 parent: "Special functions"
 grand_parent: "Functions library"
-nav_order: 130
+nav_order: 140
 has_toc: false
 permalink: /functions/special/recode/
 tags:
@@ -42,6 +42,9 @@ Returns the dictionary value associated with the input key, or preserves the inp
 {code := "A", status-codes := !{("A" => 1)}} | .code | recode(^.status-codes) → 1
 ```
 {% endraw %}
+
+
+
 
 ## Argument evaluation
 

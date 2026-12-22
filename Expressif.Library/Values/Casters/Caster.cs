@@ -25,6 +25,7 @@ public class Caster
             { typeof(bool), () => new BooleanCaster().Cast(value) },
             { typeof(DateOnly), () => new DateOnlyCaster().Cast(value) },
             { typeof(DateTime), () => new DateTimeCaster().Cast(value) },
+            { typeof(DateTimeOffset), () => new DateTimeOffsetCaster().Cast(value) },
             { typeof(int), () => new IntegerCaster().Cast(value) },
             { typeof(decimal), () => new NumericCaster().Cast(value) },
             { typeof(OrderingValue), () => new OrderingCaster().Cast(value) },
@@ -108,6 +109,8 @@ public class Caster
             result = date;
         else if (targetType == typeof(DateTime) && new DateTimeCaster().TryCast(value, out var dateTime))
             result = dateTime;
+        else if (targetType == typeof(DateTimeOffset) && new DateTimeOffsetCaster().TryCast(value, out var offset))
+            result = offset;
         else if (targetType == typeof(int) && new IntegerCaster().TryCast(value, out var integer))
             result = integer;
         else if (targetType == typeof(decimal) && new NumericCaster().TryCast(value, out var numeric))

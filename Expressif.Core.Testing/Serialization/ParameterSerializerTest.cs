@@ -35,6 +35,7 @@ public class ParameterSerializerTest
     [TestCase("#\"2026-08-17\"", "#\"2026-08-17\"")]
     [TestCase("#\"2026-08-17T14:30:00\"", "#\"2026-08-17T14:30:00\"")]
     [TestCase("#\"14:30:00\"", "#\"14:30:00\"")]
+    [TestCase("#\"2026-08-17T14:30:00.1234567-03:30\"", "#\"2026-08-17T14:30:00.1234567-03:30\"")]
     public void Serialize_TemporalLiteral_PreservesCanonicalSyntax(string source, string expected)
     {
         var parameter = ExpressifBinderFactory.Create().BindParameter(ExpressionParser.Parse(source));
@@ -83,6 +84,7 @@ public class ParameterSerializerTest
     [TestCase("I]1, 10]", "I(1, 10]")]
     [TestCase("I]1, 10[", "I(1, 10)")]
     [TestCase("I[-INF, +INF]", "I[-INF, +INF]")]
+    [TestCase("I[#\"2022-12-10T00:00:00+02:00\", #\"2022-12-31T00:00:00+02:00\"]", "I[#\"2022-12-10T00:00:00+02:00\", #\"2022-12-31T00:00:00+02:00\"]")]
     [TestCase("I[#\"2022-12-10\", #\"2022-12-31\"[", "I[#\"2022-12-10\", #\"2022-12-31\")")]
     public void Serialize_IntervalParameter_NormalizesAliases(string source, string expected)
     {

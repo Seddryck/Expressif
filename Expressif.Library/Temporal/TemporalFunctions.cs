@@ -7,10 +7,13 @@ using Expressif.Values.Special;
 namespace Expressif.Library.Temporal;
 
 [Function(prefix: "dateTime")]
-public abstract class BaseTemporalFunction<TOut> : IFunction<DateTime?, TOut?>
+public abstract class BaseTemporalFunction<TOut, TOffsetOut> : IFunction<DateTime?, TOut?>, IFunction<DateTimeOffset?, TOffsetOut?>
 {
     TOut? IFunction<DateTime?, TOut?>.Evaluate(DateTime? value)
         => Evaluate((object?)value) is TOut result ? result : default;
+
+    TOffsetOut? IFunction<DateTimeOffset?, TOffsetOut?>.Evaluate(DateTimeOffset? value)
+        => Evaluate((object?)value) is TOffsetOut result ? result : default;
 
     public object? Evaluate(object? value)
     {
@@ -20,7 +23,7 @@ public abstract class BaseTemporalFunction<TOut> : IFunction<DateTime?, TOut?>
             DBNull _ => EvaluateNull(),
             DateOnly date => EvaluateDateTime(date.ToDateTime(TimeOnly.MinValue)),
             DateTime dt => EvaluateDateTime(dt),
-            DateTimeOffset dto => EvaluateDateTime(dto.UtcDateTime),
+            DateTimeOffset dto => EvaluateDateTimeOffset(dto),
             _ => EvaluateUncasted(value),
         };
     }
@@ -37,10 +40,22 @@ public abstract class BaseTemporalFunction<TOut> : IFunction<DateTime?, TOut?>
 
     protected virtual object? EvaluateNull() => null;
     protected abstract object EvaluateDateTime(DateTime value);
+    protected virtual object? EvaluateDateTimeOffset(DateTimeOffset value) => EvaluateDateTime(value.DateTime);
 }
 
-public abstract class BaseTemporalFunction : BaseTemporalFunction<DateTime?>
+public abstract class BaseTemporalFunction<TOut> : BaseTemporalFunction<TOut, TOut>
 { }
+
+public abstract class BaseTemporalFunction : BaseTemporalFunction<DateTime?, DateTimeOffset?>
+{
+    protected override object? EvaluateDateTimeOffset(DateTimeOffset value)
+    {
+        var result = EvaluateDateTime(value.DateTime);
+        return result is DateTime dateTime
+            ? new DateTimeOffset(DateTime.SpecifyKind(dateTime, DateTimeKind.Unspecified), value.Offset)
+            : result;
+    }
+}
 
 /// <summary>
 /// Returns the completed years between the argument dateTime and the current date. Returns `null` for null or future dates. In a non-leap year, a February 29 birthday is reached on February 28.
@@ -119,16 +134,40 @@ public class PreviousYear : BaseTemporalFunction
 [Function(prefix: "dateTime", aliases: ["dateTime-to-clip"])]
 public class Clamp : BaseTemporalFunction
 {
-    public Func<DateTime> Min { get; }
-    public Func<DateTime> Max { get; }
+    public Func<object?> Min { get; }
+    public Func<object?> Max { get; }
 
     /// <param name="min">value returned in case the argument value is before than it</param>
     /// <param name="max">value returned in case the argument value is after than it</param>
-    public Clamp(Func<DateTime> min, Func<DateTime> max)
+    public Clamp(Func<object?> min, Func<object?> max)
         => (Min, Max) = (min, max);
 
     protected override object EvaluateDateTime(DateTime value)
-        => (value < Min.Invoke()) ? Min.Invoke() : (value > Max.Invoke()) ? Max.Invoke() : value;
+    {
+        var min = Min.Invoke();
+        if (min is DateTimeOffset)
+            return null!;
+        var caster = new Caster();
+        if (value < caster.Cast<DateTime>(min))
+        {
+            var bound = Min.Invoke();
+            return bound is DateTimeOffset ? null! : caster.Cast<DateTime>(bound);
+        }
+        var max = Max.Invoke();
+        if (max is DateTimeOffset)
+            return null!;
+        if (value <= caster.Cast<DateTime>(max))
+            return value;
+        var upper = Max.Invoke();
+        return upper is DateTimeOffset ? null! : caster.Cast<DateTime>(upper);
+    }
+
+    protected override object? EvaluateDateTimeOffset(DateTimeOffset value)
+    {
+        if (Min.Invoke() is not DateTimeOffset min || Max.Invoke() is not DateTimeOffset max)
+            return null;
+        return (value < min ? min : value > max ? max : value).ToOffset(value.Offset);
+    }
 }
 
 /// <summary>
@@ -151,10 +190,13 @@ public class DurationBetween : BaseTemporalFunction<TimeSpan?>
     protected override object EvaluateDateTime(DateTime value)
     {
         var previous = Previous.Invoke();
-        return previous is not null && new DateTimeCaster().TryCast(previous, out var dateTime)
+        return previous is not DateTimeOffset && previous is not null && new DateTimeCaster().TryCast(previous, out var dateTime)
             ? value - dateTime
             : null!;
     }
+
+    protected override object? EvaluateDateTimeOffset(DateTimeOffset value)
+        => Previous.Invoke() is DateTimeOffset previous ? value - previous : null;
 }
 
 /// <summary>

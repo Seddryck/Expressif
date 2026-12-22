@@ -3,7 +3,7 @@ layout: docs
 title: "coerce-numeric"
 parent: "Special functions"
 grand_parent: "Functions library"
-nav_order: 80
+nav_order: 90
 has_toc: false
 permalink: /functions/special/coerce-numeric/
 tags:
@@ -27,6 +27,8 @@ Attempts to convert the input to a numeric value. Returns `null` when the input 
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,10 @@ This function has no parameters.
 "Hello World" | coerce-numeric → #null
 ```
 {% endraw %}
+
+
+
+
 
 **Kind:** Function  
 **Scope:** `special`  

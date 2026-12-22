@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-in-the-future-or-now()
+temporal →
+is-in-the-future-or-now() → boolean
 ```
 
 Returns true if the dateTime passed as argument is after now. If a Date is passed as argument, it returns true if the date is today or after. Returns false otherwise.
@@ -25,6 +26,9 @@ Returns true if the dateTime passed as argument is after now. If a Date is passe
 
 
 This predicate has no parameters.
+
+
+
 ## Examples
 
 {% raw %}
@@ -32,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-in-the-future-or-now → #false
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input is compared by instant.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

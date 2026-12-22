@@ -3608,7 +3608,7 @@
         "Evaluation": {
           "Frequency": "custom",
           "Source": "enclosing",
-          "Summary": "Evaluated in the enclosing context to check the lower bound, then evaluated again if that bound is returned."
+          "Summary": "For offsetless input, evaluated in the enclosing context to check the lower bound and again if returned. For offset-bearing input, evaluated once."
         }
       },
       {
@@ -3619,7 +3619,7 @@
         "Evaluation": {
           "Frequency": "custom",
           "Source": "enclosing",
-          "Summary": "Evaluated in the enclosing context when the lower-bound check allows it, then evaluated again if the upper bound is returned."
+          "Summary": "For offsetless input, evaluated when the lower-bound check allows it, then again if returned. For offset-bearing input, evaluated once when the lower bound is compatible."
         }
       }
     ],
@@ -4543,18 +4543,18 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "ordering",
     "Summary": "Compares two values after datetime coercion and returns their relative ordering.",
     "Parameters": [
       {
         "Name": "right",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "The value compared with the input value."
       }
     ],
-    "Behavior": "Both values are coerced to datetime. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.",
+    "Behavior": "Offset-bearing values compare by instant. Mixed offsetless and offset-bearing values return null. Offsetless values use datetime coercion.",
     "Schema": {
       "Classification": "fixed"
     }
@@ -4585,7 +4585,7 @@
         "Summary": "The comparison domain; defaults to :text."
       }
     ],
-    "Behavior": ":text routes to ordinal comparison; :integer, :decimal, and :numeric route to numeric comparison; :date, :time, and :datetime route to their temporal comparisons. Unsupported domains fail clearly. Returns #null when either value is null or cannot be coerced to the selected domain.",
+    "Behavior": ":text routes to ordinal comparison; :integer, :decimal, and :numeric route to numeric comparison; :date, :time, and :datetime route to their temporal comparisons. :datetimeoffset compares represented instants. Mixed temporal types require explicit conversion. Unsupported domains fail clearly. Returns #null when either value is null or cannot be coerced to the selected domain.",
     "Schema": {
       "Classification": "fixed"
     }
@@ -5198,7 +5198,7 @@
       "special-to-coerce-date"
     ],
     "Scope": "special",
-    "Input": "date | date-time | text | year-month",
+    "Input": "date | date-time | datetimeoffset | text | year-month",
     "Output": "date",
     "Summary": "Attempts to convert the input to a date value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
@@ -5207,7 +5207,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses the represented local date and clock components."
   },
   {
     "Name": "coerce-datetime",
@@ -5216,12 +5217,33 @@
       "special-to-coerce-datetime"
     ],
     "Scope": "special",
-    "Input": "date | date-time | text | year-month",
+    "Input": "date | date-time | datetimeoffset | text | year-month",
     "Output": "date-time",
     "Summary": "Attempts to convert the input to a date-time value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
     "Examples": [
       "\"Hello World\" | coerce-datetime → #null"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    },
+    "Behavior": "Explicit conversion from datetimeoffset discards its offset and retains the represented local date and clock time. Use datetimeoffset-to-utc-datetime to retain the UTC clock time instead."
+  },
+  {
+    "Name": "coerce-datetimeoffset",
+    "IsPublic": true,
+    "Aliases": [
+      "special-to-coerce-datetime-offset",
+      "special-to-coerce-datetimeoffset"
+    ],
+    "Scope": "special",
+    "Input": "datetimeoffset | text",
+    "Output": "datetimeoffset",
+    "Summary": "Attempts to convert text with an explicit UTC offset to a datetimeoffset value. Returns null when the input cannot be converted.",
+    "Parameters": [],
+    "Behavior": "Preserves offset-bearing values and parses ISO 8601 text with Z or a signed UTC offset. Offsetless text and datetime values require an explicit offset assignment.",
+    "Examples": [
+      "\"2026-07-15T10:00:00+02:00\" | coerce-datetimeoffset → #\"2026-07-15T10:00:00+02:00\""
     ],
     "Schema": {
       "Classification": "fixed"
@@ -5270,7 +5292,7 @@
       "special-to-coerce-text"
     ],
     "Scope": "special",
-    "Input": "boolean | date | date-time | integer | numeric | text | year-month",
+    "Input": "boolean | date | date-time | datetimeoffset | integer | numeric | text | year-month",
     "Output": "text",
     "Summary": "Attempts to convert the input to a text value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
@@ -5279,7 +5301,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing datetime values are formatted using invariant ISO 8601 notation, preserving fractional seconds and the UTC offset."
   },
   {
     "Name": "coerce-time",
@@ -5288,7 +5311,7 @@
       "special-to-coerce-time"
     ],
     "Scope": "special",
-    "Input": "date | date-time | text | time",
+    "Input": "date | date-time | datetimeoffset | text | time",
     "Output": "time",
     "Summary": "Attempts to convert the input to a time value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
@@ -5297,7 +5320,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses the represented local date and clock components."
   },
   {
     "Name": "neutral",
@@ -6408,7 +6432,7 @@
       "date-to-age"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "Returns the completed years between the argument dateTime and the current date. Returns `null` for null or future dates. In a non-leap year, a February 29 birthday is reached on February 28.",
     "Parameters": [],
@@ -6417,7 +6441,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "backward",
@@ -6427,8 +6452,8 @@
       "dateTime-to-subtract"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns a dateTime that subtract the timestamp passed as parameter to the argument. If times is specified this operation is reproduced.",
     "Parameters": [
       {
@@ -6463,8 +6488,11 @@
       "#\"2024-01-15 12:30:00\" | backward(\"01:30:00\", 2) → #\"2024-01-15 09:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "ceiling-hour",
@@ -6473,16 +6501,19 @@
       "dateTime-to-ceiling-hour"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime passed as argument value with the minutes, seconds and milliseconds set to zero and an hour added.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | ceiling-hour → #\"2024-01-15 13:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "ceiling-minute",
@@ -6491,16 +6522,19 @@
       "dateTime-to-ceiling-minute"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime passed as argument value with the seconds and milliseconds set to zero and a minute added.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | ceiling-minute → #\"2024-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "change-of-hour",
@@ -6509,8 +6543,8 @@
       "dateTime-to-change-of-hour"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "returns a temporal value corresponding to the same instant of the argument value but with a new value for the second part.",
     "Parameters": [
       {
@@ -6529,8 +6563,11 @@
       "#\"2024-01-15 12:30:45\" | change-of-hour(8) → #\"2024-01-15 08:30:45\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "change-of-minute",
@@ -6539,8 +6576,8 @@
       "dateTime-to-change-of-minute"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "returns a temporal value corresponding to the same instant of the argument value but with a new value for the second part.",
     "Parameters": [
       {
@@ -6559,8 +6596,11 @@
       "#\"2024-01-15 12:30:45\" | change-of-minute(15) → #\"2024-01-15 12:15:45\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "change-of-month",
@@ -6569,8 +6609,8 @@
       "dateTime-to-change-of-month"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "returns a temporal value corresponding to the same day and year of the argument value but of the month passed as the parameter. If the original day is 29, 30, or 31 and the new month passed as a parameter has fewer days then it returns the last day of the corresponding month.",
     "Parameters": [
       {
@@ -6589,8 +6629,11 @@
       "#\"2024-01-15 12:30:45\" | change-of-month(6) → #\"2024-06-15 12:30:45\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "change-of-second",
@@ -6599,8 +6642,8 @@
       "dateTime-to-change-of-second"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "returns a temporal value corresponding to the same instant of the argument value but with a new value for the second part.",
     "Parameters": [
       {
@@ -6619,8 +6662,11 @@
       "#\"2024-01-15 12:30:45\" | change-of-second(10) → #\"2024-01-15 12:30:10\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "change-of-year",
@@ -6629,8 +6675,8 @@
       "dateTime-to-change-of-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "returns a temporal value corresponding to the same day and month of the argument value but of the year passed as the parameter. If the original date was the 29th of February and the year passed as a parameter is not a leap year then it returns the 28th of February.",
     "Parameters": [
       {
@@ -6649,8 +6695,11 @@
       "#\"2024-01-15 12:30:45\" | change-of-year(2025) → #\"2025-01-15 12:30:45\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "clamp",
@@ -6660,30 +6709,30 @@
       "dateTime-to-clip"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the value of an argument dateTime, unless it is before min (in which case it returns min), or after max (in which case it returns max).",
     "Parameters": [
       {
         "Name": "min",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "value returned in case the argument value is before than it",
         "Evaluation": {
           "Frequency": "custom",
           "Source": "enclosing",
-          "Summary": "Evaluated in the enclosing context to check the lower bound, then evaluated again if that bound is returned."
+          "Summary": "For offsetless input, evaluated in the enclosing context to check the lower bound and again if returned. For offset-bearing input, evaluated once."
         }
       },
       {
         "Name": "max",
-        "Type": "date-time",
+        "Type": "date-time | datetimeoffset",
         "Optional": false,
         "Summary": "value returned in case the argument value is after than it",
         "Evaluation": {
           "Frequency": "custom",
           "Source": "enclosing",
-          "Summary": "Evaluated in the enclosing context when the lower-bound check allows it, then evaluated again if the upper bound is returned."
+          "Summary": "For offsetless input, evaluated when the lower-bound check allows it, then again if returned. For offset-bearing input, evaluated once when the lower bound is compatible."
         }
       }
     ],
@@ -6691,8 +6740,11 @@
       "#\"2024-01-15 12:30:00\" | clamp(#\"2024-01-01 00:00:00\", #\"2024-01-31 00:00:00\") → #\"2024-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing bounds must both carry explicit offsets. Bounds are compared by instant and the result retains the input offset. Mixed offsetless and offset-bearing values return null."
   },
   {
     "Name": "circular-distance",
@@ -6730,7 +6782,7 @@
       "dateTime-to-day-of-month"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the day of the month of the date passed as the argument",
     "Parameters": [],
@@ -6739,7 +6791,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "day-of-week",
@@ -6748,7 +6801,7 @@
       "dateTime-to-day-of-week"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the day of the week (1 being Monday and 7 being Sunday) of the date passed as the argument",
     "Parameters": [],
@@ -6757,7 +6810,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "day-of-year",
@@ -6766,7 +6820,7 @@
       "dateTime-to-day-of-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the day position within the year of the date passed as the argument",
     "Parameters": [],
@@ -6775,20 +6829,21 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "duration-between",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "duration",
     "Summary": "Returns the signed duration between the current temporal value and a previous temporal value. Returns `null` when either value cannot be evaluated or the temporal values are incompatible.",
     "Parameters": [
       {
         "Name": "previous",
-        "Type": "date | date-time | year-month",
+        "Type": "date | date-time | datetimeoffset | year-month",
         "Optional": false,
         "Summary": "The previous temporal value to subtract from the current input.",
         "Evaluation": {
@@ -6803,7 +6858,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing operands are compared using their represented instants. Mixed offsetless and offset-bearing values return null."
   },
   {
     "Name": "floor-hour",
@@ -6812,16 +6868,19 @@
       "dateTime-to-floor-hour"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime passed as argument value with the minutes, seconds and milliseconds set to zero.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | floor-hour → #\"2024-01-15 12:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "floor-minute",
@@ -6830,16 +6889,19 @@
       "dateTime-to-floor-minute"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime passed as argument value with the seconds and milliseconds set to zero.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | floor-minute → #\"2024-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "forward",
@@ -6849,8 +6911,8 @@
       "dateTime-to-add"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns a dateTime that adds the timestamp passed as parameter to the argument. If times is specified this operation is reproduced.",
     "Parameters": [
       {
@@ -6885,8 +6947,11 @@
       "#\"2024-01-15 12:30:00\" | forward(\"01:30:00\", 2) → #\"2024-01-15 15:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "hour",
@@ -6895,7 +6960,7 @@
       "dateTime-to-hour"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format hh (24 hours format) representing the hours of the dateTime passed as the argument",
     "Parameters": [],
@@ -6904,7 +6969,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "hour-minute",
@@ -6913,7 +6979,7 @@
       "dateTime-to-hour-minute"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format hh:mm (24 hours format) representing the hours and minutes of the dateTime passed as the argument",
     "Parameters": [],
@@ -6922,7 +6988,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "hour-minute-second",
@@ -6931,7 +6998,7 @@
       "dateTime-to-hour-minute-second"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format hh:mm:ss (24 hours format) representing the hours, minutes, and seconds of the dateTime passed as the argument",
     "Parameters": [],
@@ -6940,7 +7007,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "hour-of-day",
@@ -6949,7 +7017,7 @@
       "dateTime-to-hour-of-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the hours of the date passed as the argument",
     "Parameters": [],
@@ -6958,7 +7026,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "iso-day-of-year",
@@ -6967,7 +7036,7 @@
       "dateTime-to-iso-day-of-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the day position within the year of the date passed as the argument",
     "Parameters": [],
@@ -6976,7 +7045,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "iso-week-of-year",
@@ -6985,7 +7055,7 @@
       "dateTime-to-iso-week-of-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a textual value at format YYYY-Www representing the year and week number (according to ISO 8601) of the date passed as the argument",
     "Parameters": [],
@@ -6994,7 +7064,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "iso-year-day",
@@ -7003,7 +7074,7 @@
       "dateTime-to-iso-year-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format YYYY-ddd representing the year, and the day number of the date passed as the argument (both according to ISO 8601)",
     "Parameters": [],
@@ -7012,7 +7083,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "iso-year-week",
@@ -7021,7 +7093,7 @@
       "dateTime-to-iso-year-week"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format YYYY-Www representing the year and week number (according to ISO 8601) of the date passed as the argument",
     "Parameters": [],
@@ -7030,7 +7102,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "iso-year-week-day",
@@ -7039,7 +7112,7 @@
       "dateTime-to-iso-year-week-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format YYYY-Www-D representing the year and week number (according to ISO 8601), and the day number (1 being Monday) of the date passed as the argument",
     "Parameters": [],
@@ -7048,16 +7121,17 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "local-to-utc",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument and set in the time zone passed as parameter converted to UTC.",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Converts a datetime in the supplied time zone to UTC.",
     "Parameters": [
       {
         "Name": "timeZoneLabel",
@@ -7072,11 +7146,12 @@
       }
     ],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | local-to-utc(\"UTC\") → #\"2024-01-15 12:30:00\""
+      "#\"2024-01-15 12:30:00\" | local-to-utc(\"UTC\") → #\"2024-01-15T12:30:00+00:00\""
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "An offset-bearing input must have the offset applicable to that instant in the supplied time zone. Invalid local times are rejected. An ambiguous offsetless local time is interpreted using the standard offset."
   },
   {
     "Name": "minute-of-day",
@@ -7085,7 +7160,7 @@
       "dateTime-to-minute-of-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the minutes of the date passed as the argument",
     "Parameters": [],
@@ -7094,7 +7169,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "minute-of-hour",
@@ -7103,7 +7179,7 @@
       "dateTime-to-minute-of-hour"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the minutes of the hour passed as the argument",
     "Parameters": [],
@@ -7112,7 +7188,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "month",
@@ -7121,7 +7198,7 @@
       "dateTime-to-month"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format MM representing the month of the date passed as the argument",
     "Parameters": [],
@@ -7130,7 +7207,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "month-day",
@@ -7139,7 +7217,7 @@
       "dateTime-to-month-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format MM-DD representing the month and day of the date passed as the argument",
     "Parameters": [],
@@ -7148,7 +7226,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "month-of-year",
@@ -7157,7 +7236,7 @@
       "dateTime-to-month-of-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the month of the date passed as the argument",
     "Parameters": [],
@@ -7166,7 +7245,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "next-business-days",
@@ -7177,7 +7257,7 @@
       "add-business-days"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the date passed as the argument, counting forward the business days (being weekdays different of Saturday and Sunday) specified as the parameter. It always returns a business day, as such if the date passed as the argument is a weekend, it considers that this date was the Friday before the argument value.",
     "Parameters": [
@@ -7198,7 +7278,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "next-day",
@@ -7207,16 +7288,19 @@
       "dateTime-to-next-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the day immediately following the dateTime passed as argument value.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | next-day → #\"2024-01-16 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "next-month",
@@ -7225,16 +7309,19 @@
       "dateTime-to-next-month"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime that adds a month to the dateTime passed as argument value.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | next-month → #\"2024-02-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "next-weekday",
@@ -7243,7 +7330,7 @@
       "dateTime-to-next-weekday"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the occurrence of the weekday, passed as a parameter, following the date passed as the argument.",
     "Parameters": [
@@ -7264,7 +7351,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "next-weekday-or-same",
@@ -7273,7 +7361,7 @@
       "dateTime-to-next-weekday-or-same"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the occurrence of the weekday passed as a parameter following the date passed as the argument except if this date corresponds to the expected weekday then it returns this date.",
     "Parameters": [
@@ -7294,7 +7382,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "next-year",
@@ -7303,16 +7392,19 @@
       "dateTime-to-next-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime that adds a year to the dateTime passed as argument value.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | next-year → #\"2025-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "previous-business-days",
@@ -7323,7 +7415,7 @@
       "subtract-business-days"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the date passed as the argument, counting backward the business days (being weekdays different of Saturday and Sunday) specified as the parameter. It always returns a business day, as such if the date passed as the argument is a weekend, it considers that this date was the Friday before the argument value.",
     "Parameters": [
@@ -7344,7 +7436,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "previous-day",
@@ -7353,16 +7446,19 @@
       "dateTime-to-previous-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime that substract a day to the dateTime passed as argument value.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | previous-day → #\"2024-01-14 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "previous-month",
@@ -7371,16 +7467,19 @@
       "dateTime-to-previous-month"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime that substract a month to the dateTime passed as argument value.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | previous-month → #\"2023-12-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "previous-weekday",
@@ -7389,7 +7488,7 @@
       "dateTime-to-previous-weekday"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the occurrence of the weekday passed as a parameter preceding the date passed as the argument.",
     "Parameters": [
@@ -7410,7 +7509,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "previous-weekday-or-same",
@@ -7419,7 +7519,7 @@
       "dateTime-to-previous-weekday-or-same"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the occurrence of the weekday passed as a parameter preceding the date passed as the argument except if this date corresponds to the expected weekday then it returns this date.",
     "Parameters": [
@@ -7440,7 +7540,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "previous-year",
@@ -7449,16 +7550,19 @@
       "dateTime-to-previous-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime that substract a year to the dateTime passed as argument value.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | previous-year → #\"2023-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "second-of-day",
@@ -7467,7 +7571,7 @@
       "dateTime-to-second-of-day"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the seconds of the day of the date passed as the argument",
     "Parameters": [],
@@ -7476,7 +7580,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "second-of-hour",
@@ -7485,7 +7590,7 @@
       "dateTime-to-second-of-hour"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the seconds of the hour of the date passed as the argument",
     "Parameters": [],
@@ -7494,7 +7599,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "second-of-minute",
@@ -7503,7 +7609,7 @@
       "dateTime-to-second-of-minute"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the seconds of the minute of the date passed as the argument",
     "Parameters": [],
@@ -7512,7 +7618,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "set-time",
@@ -7521,8 +7628,8 @@
       "dateTime-to-set-time"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns a dateTime with the time part set to the value passed as parameter and the date part corresponding to the argument value.",
     "Parameters": [
       {
@@ -7541,6 +7648,78 @@
       "#\"2024-01-15 12:30:00\" | set-time(\"01:30:00\") → #\"2024-01-15 01:30:00\""
     ],
     "Schema": {
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
+  },
+  {
+    "Name": "set-to-offset",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Assigns a UTC offset while preserving the local date and clock time.",
+    "Parameters": [
+      {
+        "Name": "offset",
+        "Type": "text",
+        "Optional": false,
+        "Summary": "The UTC offset in signed HH:mm format.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context surrounding this `set-to-offset` call."
+        }
+      }
+    ],
+    "Examples": [
+      "#\"2026-07-15T10:00:00\" | set-to-offset(\"+02:00\") → #\"2026-07-15T10:00:00+02:00\""
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "to-offset",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal",
+    "Input": "datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Converts an offset-bearing datetime to the specified UTC offset while preserving the instant.",
+    "Parameters": [
+      {
+        "Name": "offset",
+        "Type": "text",
+        "Optional": false,
+        "Summary": "The UTC offset in signed HH:mm format.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context surrounding this `to-offset` call."
+        }
+      }
+    ],
+    "Examples": [
+      "#\"2026-07-15T10:00:00+02:00\" | to-offset(\"+00:00\") → #\"2026-07-15T08:00:00+00:00\""
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "offset",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal",
+    "Input": "datetimeoffset",
+    "Output": "duration",
+    "Summary": "Returns the UTC offset of the datetime as a signed duration.",
+    "Parameters": [],
+    "Schema": {
       "Classification": "fixed"
     }
   },
@@ -7549,28 +7728,26 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to local",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Assigns the system local UTC offset while preserving the local date and clock time.",
     "Parameters": [],
-    "Examples": [
-      "#\"2024-01-15 12:30:00\" | set-to-local → #\"2024-01-15 12:30:00\""
-    ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Invalid local times are rejected. Ambiguous local times use the standard offset."
   },
   {
     "Name": "set-to-utc",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to UTC",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Assigns UTC while preserving the local date and clock time.",
     "Parameters": [],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | set-to-utc → #\"2024-01-15 12:30:00\""
+      "#\"2024-01-15 12:30:00\" | set-to-utc → #\"2024-01-15T12:30:00+00:00\""
     ],
     "Schema": {
       "Classification": "fixed"
@@ -7581,9 +7758,9 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument and set in UTC converted to the time zone passed as parameter.",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Converts an instant to the supplied time zone, preserving its applicable UTC offset.",
     "Parameters": [
       {
         "Name": "timeZoneLabel",
@@ -7598,7 +7775,7 @@
       }
     ],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | utc-to-local(\"UTC\") → #\"2024-01-15 12:30:00\""
+      "#\"2024-01-15 12:30:00\" | utc-to-local(\"UTC\") → #\"2024-01-15T12:30:00+00:00\""
     ],
     "Schema": {
       "Classification": "fixed"
@@ -7611,7 +7788,7 @@
       "dateTime-to-year"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "text",
     "Summary": "returns a textual value at format YYYY representing the year of the date passed as the argument",
     "Parameters": [],
@@ -7620,7 +7797,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "year-of-era",
@@ -7629,7 +7807,7 @@
       "dateTime-to-year-of-era"
     ],
     "Scope": "temporal",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns a numeric value representing the year of the date passed as the argument",
     "Parameters": [],
@@ -7638,7 +7816,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "catholic-calendar",
@@ -7647,8 +7826,8 @@
       "calendar-catholic"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the date of the Catholic calendar event passed as parameter for the year specified by the argument. Returns `null` if the event is unknown.",
     "Parameters": [
       {
@@ -7682,8 +7861,11 @@
       "2024 | catholic-calendar(\"Easter Sunday\") → #\"2024-03-31 00:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "first-in-month",
@@ -7692,7 +7874,7 @@
       "dateTime-to-first-in-month"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new date value corresponding to the first occurrence of the weekday passed as a parameter of the month of the date passed as the argument.",
     "Parameters": [
@@ -7713,7 +7895,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "first-of-month",
@@ -7722,16 +7905,19 @@
       "dateTime-to-first-of-month"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the first day of the month of the same month/year than the argument dateTime.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | first-of-month → #\"2024-01-01 00:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "first-of-year",
@@ -7740,16 +7926,19 @@
       "dateTime-to-first-of-year"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the first of January of the same year than the argument dateTime.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | first-of-year → #\"2024-01-01 00:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "last-in-month",
@@ -7758,7 +7947,7 @@
       "dateTime-to-last-in-month"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns a new dateTime value corresponding to the last occurrence of the weekday passed as a parameter of the month of the date passed as the argument.",
     "Parameters": [
@@ -7779,7 +7968,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "last-of-month",
@@ -7788,16 +7978,19 @@
       "dateTime-to-last-of-month"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the last day of the month of the same month/year than the argument dateTime.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | last-of-month → #\"2024-01-31 00:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "last-of-year",
@@ -7806,16 +7999,19 @@
       "dateTime-to-last-of-year"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the 31st of December of the same year than the argument dateTime.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | last-of-year → #\"2024-12-31 00:00:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "length-of-month",
@@ -7824,7 +8020,7 @@
       "dateTime-to-length-of-month"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "returns the count of days within the month of the dateTime value passed as the argument. If the argument is not a dateTime but a text at format \"YYYY-MM\", it returns count of days of the month represented by this value. It returns a value between 28 and 31 (depending of leap year and month).",
     "Parameters": [],
@@ -7833,7 +8029,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "length-of-year",
@@ -7842,7 +8039,7 @@
       "dateTime-to-length-of-year"
     ],
     "Scope": "temporal/calendar",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "integer",
     "Summary": "Returns the count of days within the year of the dateTime value passed as the argument. If the argument is not a dateTime but an integer, returns count of days of the corresponding year. It returns 365 or 366 (for leap years).",
     "Parameters": [],
@@ -7851,7 +8048,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
     "Name": "datetime-to-date",
@@ -7860,12 +8058,30 @@
       "dateTime-to-date"
     ],
     "Scope": "temporal/conversion",
-    "Input": "date-time",
+    "Input": "date-time | datetimeoffset",
     "Output": "date",
     "Summary": "Returns the date at midnight of the argument dateTime.",
     "Parameters": [],
     "Examples": [
       "#\"2024-01-15 12:30:00\" | datetime-to-date → #\"2024-01-15 00:00:00\""
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    },
+    "Behavior": "Offset-bearing input uses its local date and clock components."
+  },
+  {
+    "Name": "datetimeoffset-to-utc-datetime",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal/conversion",
+    "Input": "datetimeoffset",
+    "Output": "date-time",
+    "Summary": "Returns the UTC date and clock time represented by an offset-bearing datetime, discarding the offset.",
+    "Parameters": [],
+    "Behavior": "Returns an offsetless datetime representing the UTC clock components. Returns null for a missing input.",
+    "Examples": [
+      "#\"2026-07-15T10:00:00+02:00\" | datetimeoffset-to-utc-datetime → #\"2026-07-15T08:00:00\""
     ],
     "Schema": {
       "Classification": "fixed"
@@ -7876,8 +8092,8 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal/conversion",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime argument except if the value is not a valid dateTime then it returns the parameter value.",
     "Parameters": [
       {
@@ -7896,16 +8112,19 @@
       "#\"2024-01-15 12:30:00\" | invalid-to-date(#\"2024-01-01 00:00:00\") → #\"2024-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "null-to-date",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal/conversion",
-    "Input": "date-time",
-    "Output": "date-time",
+    "Input": "date-time | datetimeoffset",
+    "Output": "date-time | datetimeoffset",
     "Summary": "Returns the dateTime argument except if the value is `null` then it returns the parameter value.",
     "Parameters": [
       {
@@ -7924,8 +8143,11 @@
       "#\"2024-01-15 12:30:00\" | null-to-date(#\"2024-01-01 00:00:00\") → #\"2024-01-15 12:30:00\""
     ],
     "Schema": {
-      "Classification": "fixed"
-    }
+      "Classification": "contract",
+      "Input": "T",
+      "Output": "T"
+    },
+    "Behavior": "Offset-bearing input uses local clock components and preserves its UTC offset in the result."
   },
   {
     "Name": "after-substring",
@@ -11093,17 +11315,18 @@
     "Scope": "array/aggregation",
     "Schema": {
       "Classification": "contract",
-      "Input": "numeric",
-      "Output": "nullable<numeric>"
+      "Input": "union<numeric,datetimeoffset>",
+      "Output": "nullable<union<numeric,datetimeoffset>>"
     },
-    "Summary": "Tracks the greatest numeric value found during accumulation.",
+    "Summary": "Tracks the greatest numeric value or latest offset-bearing instant found during accumulation.",
     "Parameters": [],
     "Examples": [
       "{10, 30, 20} | fold(max) → 30"
     ],
     "Incremental": true,
     "Input": "array",
-    "Output": "any"
+    "Output": "any",
+    "Behavior": "Offset-bearing items are ordered by instant and retain the selected original value. Mixed numeric and offset-bearing items are rejected."
   },
   {
     "Name": "min",
@@ -11112,17 +11335,18 @@
     "Scope": "array/aggregation",
     "Schema": {
       "Classification": "contract",
-      "Input": "numeric",
-      "Output": "nullable<numeric>"
+      "Input": "union<numeric,datetimeoffset>",
+      "Output": "nullable<union<numeric,datetimeoffset>>"
     },
-    "Summary": "Tracks the smallest numeric value found during accumulation.",
+    "Summary": "Tracks the smallest numeric value or earliest offset-bearing instant found during accumulation.",
     "Parameters": [],
     "Examples": [
       "{10, 30, 20} | fold(min) → 10"
     ],
     "Incremental": true,
     "Input": "array",
-    "Output": "any"
+    "Output": "any",
+    "Behavior": "Offset-bearing items are ordered by instant and retain the selected original value. Mixed numeric and offset-bearing items are rejected."
   },
   {
     "Name": "reduce",

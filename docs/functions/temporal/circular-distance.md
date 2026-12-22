@@ -42,6 +42,9 @@ Returns the shortest unsigned duration between the current time and a reference 
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`reference`:** Evaluated once in the enclosing context.

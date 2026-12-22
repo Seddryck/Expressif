@@ -9,7 +9,10 @@ internal sealed class CoerceDateTimeDescriptor : CoercionDescriptor
         : base(
             "coerce-datetime",
             typeof(DateTime?),
-            [typeof(DateTime), typeof(DateOnly), typeof(YearMonth), typeof(string)],
+            [typeof(DateTime), typeof(DateTimeOffset), typeof(DateOnly), typeof(YearMonth), typeof(string)],
             _ => typeof(CoerceDateTime),
             _ => new CoerceDateTime()) { }
+
+    public override bool SupportsImplicit(Type sourceType, Type targetType)
+        => sourceType != typeof(DateTimeOffset) && base.SupportsImplicit(sourceType, targetType);
 }

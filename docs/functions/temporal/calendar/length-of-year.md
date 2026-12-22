@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 length-of-year() → integer
 ```
 
@@ -27,6 +27,8 @@ Returns the count of days within the year of the dateTime value passed as the ar
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,15 @@ This function has no parameters.
 #"2024-01-15 12:30:00" | length-of-year → 366
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  

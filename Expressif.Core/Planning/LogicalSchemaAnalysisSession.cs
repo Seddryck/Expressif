@@ -1168,7 +1168,7 @@ internal sealed partial class LogicalSchemaAnalysisSession
             var members = normalized.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             if (members.All(member => member is "integer" or "decimal" or "numeric"))
                 return new ScalarLogicalSchema("numeric");
-            if (members.All(member => member is "date" or "datetime" or "time" or "temporal"))
+            if (members.All(member => member is "date" or "datetime" or "datetimeoffset" or "time" or "temporal"))
                 return new ScalarLogicalSchema("temporal");
             return new AnyLogicalSchema();
         }

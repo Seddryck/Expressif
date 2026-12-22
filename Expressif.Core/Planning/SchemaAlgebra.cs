@@ -382,5 +382,5 @@ internal sealed class SchemaAlgebra(ICollection<SchemaAnalysisDiagnostic> diagno
 
     private static bool IsNumeric(string type) => Normalize(type) is "integer" or "decimal" or NumericTypeName;
 
-    private static bool IsTemporal(string type) => Normalize(type) is "date" or "datetime" or "time" or TemporalTypeName;
+    private static bool IsTemporal(string type) => Normalize(type) is "date" or "datetime" or "datetimeoffset" or "time" or TemporalTypeName;
 }

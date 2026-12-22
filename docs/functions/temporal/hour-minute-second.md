@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 hour-minute-second() → text
 ```
 
@@ -27,6 +27,8 @@ returns a textual value at format hh:mm:ss (24 hours format) representing the ho
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,15 @@ This function has no parameters.
 #"2024-01-15 12:30:00" | hour-minute-second → "12:30:00"
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  

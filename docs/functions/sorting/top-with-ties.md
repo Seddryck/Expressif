@@ -59,8 +59,6 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 Uses the shared full SortTable comparator to include every row tied with the selection boundary. Results retain table order and stable source order within ties. Zero count and empty input return an empty array; oversized count returns all rows. Negative count fails with an argument error. Uses partial selection followed by a boundary scan and ordering of selected rows; invalid comparer results fail as for sort.
 
-
-
 **Kind:** Function  
 **Scope:** `sorting`  
 **Aliases:** None

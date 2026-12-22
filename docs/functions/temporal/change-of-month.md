@@ -13,10 +13,10 @@ generated: true
 ---
 
 ```
-date-time →
+T →
 change-of-month(
     month: integer
-) → date-time
+) → T
 ```
 
 returns a temporal value corresponding to the same day and year of the argument value but of the month passed as the parameter. If the original day is 29, 30, or 31 and the new month passed as a parameter has fewer days then it returns the last day of the corresponding month.
@@ -33,8 +33,6 @@ returns a temporal value corresponding to the same day and year of the argument 
 
 
 
-
-
 ## Examples
 
 {% raw %}
@@ -43,9 +41,25 @@ returns a temporal value corresponding to the same day and year of the argument 
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 ## Argument evaluation
 
 - **`month`:** Evaluated once in the context surrounding this `change-of-month` call.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal`  

@@ -44,6 +44,7 @@ Forwards only items satisfying the predicate to the wrapped accumulator.
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `T`

@@ -10,6 +10,7 @@ public class TimeOnlyCaster : ICaster<TimeOnly>, IParser<TimeOnly>
         {
             TimeOnly time => (value = time) == value,
             DateOnly => (value = TimeOnly.MinValue) == value,
+            DateTimeOffset offset => (value = TimeOnly.FromDateTime(offset.DateTime)) == value,
             DateTime dateTime => (value = TimeOnly.FromDateTime(dateTime)) == value,
             string text => TryParse(text, out value),
             _ => (value = default) != value,

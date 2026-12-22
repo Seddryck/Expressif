@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-leap-year()
+temporal →
+is-leap-year() → boolean
 ```
 
 Returns true if the year of the dateTime value passed as the argument is a leap year. If the argument is not a dateTime but a numeric, returns true if the integer part of this value corresponds to a year that is a leap year. Returns false otherwise.
@@ -25,6 +26,9 @@ Returns true if the year of the dateTime value passed as the argument is a leap 
 
 
 This predicate has no parameters.
+
+
+
 ## Examples
 
 {% raw %}
@@ -32,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-leap-year → #true
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

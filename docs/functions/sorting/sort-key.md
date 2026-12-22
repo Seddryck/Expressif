@@ -35,11 +35,11 @@ Creates a non-empty ordered sort key from one or more sort terms.
 
 
 
+
+
 ## Behavior
 
 Every value must be a SortTerm. Declaration order is significant, nested SortKey values are rejected, and no implicit flattening occurs.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-tomorrow()
+temporal →
+is-tomorrow() → boolean
 ```
 
 Returns true if the date passed as argument is representing the next date compared to the current date. Returns false otherwise.
@@ -25,6 +26,9 @@ Returns true if the date passed as argument is representing the next date compar
 
 
 This predicate has no parameters.
+
+
+
 ## Examples
 
 {% raw %}
@@ -32,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-tomorrow → #false
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

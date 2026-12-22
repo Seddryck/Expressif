@@ -13,11 +13,11 @@ generated: true
 ---
 
 ```
-numeric →
-max() → nullable<numeric>
+union<numeric,datetimeoffset> →
+max() → nullable<union<numeric,datetimeoffset>>
 ```
 
-Tracks the greatest numeric value found during accumulation.
+Tracks the greatest numeric value or latest offset-bearing instant found during accumulation.
 
 
 
@@ -37,10 +37,11 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
 ## Value shape
 
-- Pipeline input: `numeric`
-- Returns: `nullable<numeric>`
+- Pipeline input: `union<numeric,datetimeoffset>`
+- Returns: `nullable<union<numeric,datetimeoffset>>`
 
 
 
@@ -49,6 +50,13 @@ This function has no parameters.
 ## Aggregation support
 
 This function supports incremental aggregation and can be used with `fold`, `scan`, and `broadcast`.
+
+
+
+
+## Behavior
+
+Offset-bearing items are ordered by instant and retain the selected original value. Mixed numeric and offset-bearing items are rejected.
 
 **Kind:** Function  
 **Scope:** `array/aggregation`  

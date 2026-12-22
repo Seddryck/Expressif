@@ -120,7 +120,7 @@ public class FirstOfYear : BaseTemporalFunction
 [Scope("temporal/calendar")]
 public class LastOfMonth : BaseTemporalFunction
 {
-    protected override object EvaluateDateTime(DateTime value) => new DateTime(value.Year, value.Month, 1).AddMonths(1).AddDays(-1);
+    protected override object EvaluateDateTime(DateTime value) => new DateTime(value.Year, value.Month, DateTime.DaysInMonth(value.Year, value.Month));
 }
 
 /// <summary>

@@ -461,7 +461,7 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
         _ => throw Unsupported(syntax),
     };
 
-    private IParameter BindQuotedTypedLiteral(QuotedTypedLiteralSyntax syntax)
+    private LiteralParameter BindQuotedTypedLiteral(QuotedTypedLiteralSyntax syntax)
     {
         var typeName = syntax.Type?.Name ?? string.Empty;
         var literal = quotedLiteralRegistry.Parse(syntax.Representation.Value, typeName, typeRegistry);
@@ -518,14 +518,14 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
         return new TupleParameter(elements);
     }
 
-    private static IntervalBinding BindInterval(IntervalLiteralSyntax syntax)
+    private IntervalBinding BindInterval(IntervalLiteralSyntax syntax)
         => new(
             BindIntervalBound(syntax.LowerBound),
             BindIntervalBound(syntax.UpperBound),
             syntax.IsLowerInclusive,
             syntax.IsUpperInclusive);
 
-    private static IntervalBoundBinding BindIntervalBound(IntervalBound bound)
+    private IntervalBoundBinding BindIntervalBound(IntervalBound bound)
         => bound.Kind switch
         {
             IntervalBoundKind.NegativeInfinity => new(IntervalBoundBindingKind.NegativeInfinity),
@@ -536,11 +536,12 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
             _ => throw new BindingException($"Unsupported interval bound kind '{bound.Kind}'."),
         };
 
-    private static object BindIntervalBoundValue(ValueSyntax syntax) => syntax switch
+    private object BindIntervalBoundValue(ValueSyntax syntax) => syntax switch
     {
         NumericLiteralSyntax numeric => numeric.Value,
         DateLiteralSyntax date => date.Value,
         DateTimeLiteralSyntax dateTime => dateTime.Value,
+        QuotedTypedLiteralSyntax quoted => BindQuotedTypedLiteral(quoted).Value ?? throw Unsupported(syntax),
         TimeLiteralSyntax time => time.Value,
         _ => throw Unsupported(syntax),
     };

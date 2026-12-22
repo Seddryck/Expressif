@@ -13,13 +13,13 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 local-to-utc(
     timeZoneLabel: text
-) → date-time
+) → datetimeoffset
 ```
 
-Returns the dateTime passed as argument and set in the time zone passed as parameter converted to UTC.
+Converts a datetime in the supplied time zone to UTC.
 
 
 
@@ -33,19 +33,25 @@ Returns the dateTime passed as argument and set in the time zone passed as param
 
 
 
-
-
 ## Examples
 
 {% raw %}
 ```expressif
-#"2024-01-15 12:30:00" | local-to-utc("UTC") → #"2024-01-15 12:30:00"
+#"2024-01-15 12:30:00" | local-to-utc("UTC") → #"2024-01-15T12:30:00+00:00"
 ```
 {% endraw %}
+
+
+
 
 ## Argument evaluation
 
 - **`timeZoneLabel`:** Evaluated once in the context surrounding this `local-to-utc` call.
+
+
+## Behavior
+
+An offset-bearing input must have the offset applicable to that instant in the supplied time zone. Invalid local times are rejected. An ambiguous offsetless local time is interpreted using the standard offset.
 
 **Kind:** Function  
 **Scope:** `temporal`  

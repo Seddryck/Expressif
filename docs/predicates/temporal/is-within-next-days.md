@@ -13,9 +13,10 @@ generated: true
 ---
 
 ```
+temporal →
 is-within-next-days(
     count: integer
-)
+) → boolean
 ```
 
 Returns true if the date passed as argument is between tomorrow and the count of days after the current date. Returns false otherwise.
@@ -40,9 +41,17 @@ Returns true if the date passed as argument is between tomorrow and the count of
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`count`:** Evaluated once in the enclosing context only when the date passes the lower-bound check.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

@@ -31,11 +31,11 @@ This function has no parameters.
 
 
 
+
+
 ## Behavior
 
 Only the ascending flag is changed; applying the modifier repeatedly is idempotent.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

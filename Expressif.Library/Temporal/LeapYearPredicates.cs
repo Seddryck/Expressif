@@ -20,6 +20,7 @@ public abstract class BaseTemporalLeapYearPredicate : BaseDateTimePredicate
             null => EvaluateNull(),
             DBNull => EvaluateNull(),
             DateTime dt => EvaluateDateTime(dt),
+            DateTimeOffset offset => EvaluateDateTimeOffset(offset),
             DateOnly d => EvaluateDate(d),
             YearMonth ym => EvaluateYearMonth(ym),
             int year => EvaluateYear(year),

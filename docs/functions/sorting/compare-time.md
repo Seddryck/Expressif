@@ -35,11 +35,11 @@ Compares two values after time coercion and returns their relative ordering.
 
 
 
+
+
 ## Behavior
 
 Both values are coerced to time. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

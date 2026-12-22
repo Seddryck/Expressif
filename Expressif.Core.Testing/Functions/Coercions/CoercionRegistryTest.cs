@@ -53,7 +53,21 @@ public class CoercionRegistryTest
         Assert.That(
             descriptions,
             Has.All.Matches<CoercionInfo>(info =>
-                registry.TryResolve(info.SourceType, info.TargetType, out var name) && name == info.Name));
+                registry.TryResolve(info.Name, out var target) && target == info.TargetType));
+    }
+
+    [Test]
+    public void Registry_OffsetConversionsRequireExplicitSelection()
+    {
+        var registry = new CoercionRegistry(typeof(Coerce).Assembly);
+        Assert.Multiple(() =>
+        {
+            Assert.That(registry.TryResolve(typeof(DateTimeOffset), typeof(DateTime?), out _), Is.False);
+            Assert.That(registry.TryCreate(typeof(DateTimeOffset), typeof(DateTime?), out _), Is.True);
+            Assert.That(registry.TryResolve(typeof(string), typeof(DateTimeOffset?), out _), Is.False);
+            Assert.That(registry.TryCreate(typeof(string), typeof(DateTimeOffset?), out _), Is.True);
+            Assert.That(registry.TryCreate(typeof(DateTime), typeof(DateTimeOffset?), out _), Is.False);
+        });
     }
 
     [Test]

@@ -3,7 +3,7 @@ layout: docs
 title: "set-to-local"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 440
+nav_order: 450
 has_toc: false
 permalink: /functions/temporal/set-to-local/
 tags:
@@ -13,11 +13,11 @@ generated: true
 ---
 
 ```
-date-time →
-set-to-local() → date-time
+date-time | datetimeoffset →
+set-to-local() → datetimeoffset
 ```
 
-Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to local
+Assigns the system local UTC offset while preserving the local date and clock time.
 
 
 
@@ -27,13 +27,15 @@ Returns the dateTime passed as argument without changing the current hours/minut
 
 This function has no parameters.
 
-## Examples
 
-{% raw %}
-```expressif
-#"2024-01-15 12:30:00" | set-to-local → #"2024-01-15 12:30:00"
-```
-{% endraw %}
+
+
+
+
+
+## Behavior
+
+Invalid local times are rejected. Ambiguous local times use the standard offset.
 
 **Kind:** Function  
 **Scope:** `temporal`  

@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-within-current-year()
+temporal →
+is-within-current-year() → boolean
 ```
 
 Returns true if the date passed as argument is part of the same year than the current date. Returns false otherwise.
@@ -26,6 +27,8 @@ Returns true if the date passed as argument is part of the same year than the cu
 
 This predicate has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -33,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-within-current-year → #false
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

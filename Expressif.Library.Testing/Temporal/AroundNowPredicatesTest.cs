@@ -8,6 +8,20 @@ namespace Expressif.Testing.Temporal;
 [TestFixture]
 public class AroundNowPredicatesTest
 {
+    [Test]
+    public void OffsetPredicates_CompareWithCurrentInstant()
+    {
+        var now = new DateTime(2026, 7, 15, 8, 0, 0, DateTimeKind.Utc);
+        var same = new DateTimeOffset(now).ToOffset(TimeSpan.FromHours(2));
+        Assert.Multiple(() =>
+        {
+            Assert.That(new InTheFutureOrNow(now).Evaluate(same), Is.True);
+            Assert.That(new InThePastOrNow(now).Evaluate(same), Is.True);
+            Assert.That(new InThePast(now).Evaluate(same.AddTicks(-1)), Is.True);
+            Assert.That(new InThePast(now).Evaluate(same), Is.False);
+        });
+    }
+
     public AroundNowPredicatesTest()
     {
         TypeDescriptor.AddAttributes(

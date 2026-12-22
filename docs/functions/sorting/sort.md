@@ -52,8 +52,6 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 Rows are compared lexicographically by headers. Null placement is resolved before invoking a comparer; descending direction reverses only non-equal ordering results. Comparers are invoked only for two non-null values and must return a non-null ordering value. Equal keys preserve original row order.
 
-
-
 **Kind:** Function  
 **Scope:** `sorting`  
 **Aliases:** None

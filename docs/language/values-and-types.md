@@ -26,11 +26,20 @@ Common values can be written directly in an expression.
 | aggregated dimension | `#all` | `#all` |
 | date | `#"yyyy-MM-dd"` or `#"yyyy-MM-dd":date` | `#"2025-12-16"` |
 | datetime | `#"yyyy-MM-ddTHH:mm:ss"` or `#"yyyy-MM-ddTHH:mm:ss":datetime` | `#"2025-12-16T14:30:00"` |
+| datetimeoffset | `#"yyyy-MM-ddTHH:mm:ss+HH:mm"` or `#"yyyy-MM-ddTHH:mm:ssZ"` | `#"2025-12-16T14:30:00+02:00"` |
 | time | `#"HH:mm:ss"` or `#"HH:mm:ss":time` | `#"14:30:00"` |
 | duration | `#"P[nD][T[nH][nM][nS]]"` | `#"P2DT3H30M"` |
 
 Numeric and temporal literals use invariant notation: the decimal separator is always `.`, and temporal components use the formats shown above. Quotation marks are part of the syntax for text and temporal literals.
-The `:date`, `:datetime`, and `:time` suffixes are optional for these built-in formats. An explicit suffix is preserved when an expression is serialized; custom or ambiguous quoted literals require a suffix.
+The `:date`, `:datetime`, `:datetimeoffset`, and `:time` suffixes are optional for these built-in formats. An explicit suffix is preserved when an expression is serialized; custom or ambiguous quoted literals require a suffix.
+
+An explicit UTC offset, including `Z`, selects `datetimeoffset`. The literal retains its local clock time and offset. For example, `#"2025-12-16T14:30:00+02:00"` retains 14:30 and +02:00.
+
+Offset-aware arithmetic preserves the offset and calendar operations use local date and clock components. Comparison, ordering and hashing use the represented instant. An offsetless datetime must be explicitly converted before comparing it with an offset-bearing value.
+
+Use `set-to-offset("+02:00")` to assign an offset without changing the clock, or `to-offset("+02:00")` to convert an instant to a different offset. `coerce-datetimeoffset` parses text containing an explicit offset. `coerce-datetime` discards the offset and preserves the local clock, while `datetimeoffset-to-utc-datetime` returns the UTC clock components. `coerce-date`, `coerce-time` and `coerce-text` extract the local date, time or offset-preserving text.
+
+In v3.0, existing literals with explicit offsets retain their offsets. Expressions that depended on automatic UTC normalization can use `datetimeoffset-to-utc-datetime` for the previous UTC clock representation.
 
 ## Scalar types
 
@@ -48,6 +57,7 @@ flowchart TD
     G --> H[date]
     G --> I[datetime]
     G --> J[time]
+    G --> M[datetimeoffset]
     A --> K[duration]
 ```
 
@@ -266,7 +276,7 @@ Use `is-type(:type)` to test the current value against a first-class Expressif t
 #"2026-08-30T14:30:00" | is-type(:date)     // #false
 ```
 
-`:numeric` includes `:integer` and `:decimal`. `:temporal` includes `:date`, `:datetime`, and `:time`, while those specific temporal types remain distinct from one another. `:duration` is separate from `:temporal`. Structured values are also distinguished strictly: a tuple remains a tuple during inspection even though a function accepting an array may coerce it to an array. An array is not implicitly coerced to a tuple, and records are not treated as either arrays or tuples.
+`:numeric` includes `:integer` and `:decimal`. `:temporal` includes `:date`, `:datetime`, `:datetimeoffset`, and `:time`, while those specific temporal types remain distinct from one another. `:duration` is separate from `:temporal`. Structured values are also distinguished strictly: a tuple remains a tuple during inspection even though a function accepting an array may coerce it to an array. An array is not implicitly coerced to a tuple, and records are not treated as either arrays or tuples.
 
 Text that resembles another type remains text until it is explicitly converted:
 

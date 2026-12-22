@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace Expressif.Values.Casters;
@@ -21,6 +21,7 @@ public class TextCaster : ICaster<string>, IParser<string>
         return obj switch
         {
             YearMonth yearMonth => (value = yearMonth.ToString()) is not null,
+            DateTimeOffset offset => (value = offset.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture)) == value,
             DateTime dt => (value = dt.ToString(DateTimeFormat)) == value,
             DateOnly d => (value = d.ToString(DateFormat)) == value,
             string s => (value = s) == value,

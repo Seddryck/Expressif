@@ -13,7 +13,8 @@ generated: true
 ---
 
 ```
-is-in-the-past()
+temporal →
+is-in-the-past() → boolean
 ```
 
 Returns true if the date passed as argument is before today. Returns false otherwise.
@@ -25,6 +26,9 @@ Returns true if the date passed as argument is before today. Returns false other
 
 
 This predicate has no parameters.
+
+
+
 ## Examples
 
 {% raw %}
@@ -32,6 +36,15 @@ This predicate has no parameters.
 #"2024-01-15 12:30:00" | is-in-the-past → #true
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input is compared by instant.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

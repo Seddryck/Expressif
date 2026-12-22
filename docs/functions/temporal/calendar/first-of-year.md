@@ -13,8 +13,8 @@ generated: true
 ---
 
 ```
-date-time →
-first-of-year() → date-time
+T →
+first-of-year() → T
 ```
 
 Returns the first of January of the same year than the argument dateTime.
@@ -27,6 +27,8 @@ Returns the first of January of the same year than the argument dateTime.
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,23 @@ This function has no parameters.
 #"2024-01-15 12:30:00" | first-of-year → #"2024-01-01 00:00:00"
 ```
 {% endraw %}
+
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  

@@ -13,10 +13,10 @@ generated: true
 ---
 
 ```
-date-time →
+T →
 change-of-second(
     second: integer
-) → date-time
+) → T
 ```
 
 returns a temporal value corresponding to the same instant of the argument value but with a new value for the second part.
@@ -33,8 +33,6 @@ returns a temporal value corresponding to the same instant of the argument value
 
 
 
-
-
 ## Examples
 
 {% raw %}
@@ -43,9 +41,25 @@ returns a temporal value corresponding to the same instant of the argument value
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 ## Argument evaluation
 
 - **`second`:** Evaluated once in the context surrounding this `change-of-second` call.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal`  

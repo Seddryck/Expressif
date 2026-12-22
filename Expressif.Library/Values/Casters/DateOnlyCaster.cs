@@ -9,6 +9,7 @@ public class DateOnlyCaster : ICaster<DateOnly>, IParser<DateOnly>
         => obj switch
         {
             DateOnly date => (value = date) == value,
+            DateTimeOffset offset => (value = DateOnly.FromDateTime(offset.DateTime)) == value,
             DateTime dateTime => (value = DateOnly.FromDateTime(dateTime)) == value,
             YearMonth yearMonth => (value = new DateOnly(yearMonth.Year, yearMonth.Month, 1)) == value,
             string text => TryParse(text, out value),

@@ -12,6 +12,7 @@ public class LogicalPlanJsonTest
         [
             new LogicalLiteral("date", new DateOnly(2026, 9, 13)),
             new LogicalLiteral("datetime", new DateTime(2026, 9, 13, 12, 30, 0, DateTimeKind.Utc)),
+            new LogicalLiteral("datetimeoffset", new DateTimeOffset(2026, 9, 13, 12, 30, 0, TimeSpan.FromHours(2)).AddTicks(1234567)),
             new LogicalLiteral("time", new TimeOnly(12, 30, 1, 250)),
             new LogicalLiteral("duration", TimeSpan.FromMinutes(90)),
             new LogicalLiteral("null", null),
@@ -42,6 +43,7 @@ public class LogicalPlanJsonTest
             new LogicalLiteral("integer", 13L),
             new LogicalLiteral("date", new DateOnly(2026, 9, 13)),
             new LogicalLiteral("datetime", new DateTime(2026, 9, 13, 12, 30, 0, DateTimeKind.Utc)),
+            new LogicalLiteral("datetimeoffset", new DateTimeOffset(2026, 9, 13, 12, 30, 0, TimeSpan.FromHours(2)).AddTicks(1234567)),
             new LogicalLiteral("time", new TimeOnly(12, 30, 1, 250)),
             new LogicalLiteral("duration", TimeSpan.FromMinutes(90)),
         ];
@@ -55,7 +57,7 @@ public class LogicalPlanJsonTest
         Assert.That(serialized, Is.EqualTo(new[]
         {
             string.Empty, "True", "value", "12.5", "12", "13", "2026-09-13",
-            "2026-09-13T12:30:00.0000000Z", "12:30:01.2500000", "01:30:00",
+            "2026-09-13T12:30:00.0000000Z", "2026-09-13T12:30:00.1234567+02:00", "12:30:01.2500000", "01:30:00",
         }));
     }
 

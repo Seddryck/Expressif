@@ -754,7 +754,7 @@ public sealed class LogicalPlanner
         var literal = quotedLiterals.Parse(syntax.Representation.Value, typeName);
         return new LogicalLiteral(
             literal.TypeName,
-            new QuotedLiteralRepresentation(syntax.Representation.Value));
+            literal.Value is DateTimeOffset offset ? offset : new QuotedLiteralRepresentation(syntax.Representation.Value));
     }
 
     private LogicalLiteral PlanType(TypeLiteralSyntax syntax)

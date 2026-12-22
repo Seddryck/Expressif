@@ -59,8 +59,6 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 Uses the shared SortTable comparator and stable source order to cut boundary ties strictly at count. Results retain table order. Zero count and empty input return an empty array; oversized count returns all rows. Negative count fails with an argument error. Partial selection does not require sorting unselected rows; invalid comparer results fail as for sort.
 
-
-
 **Kind:** Function  
 **Scope:** `sorting`  
 **Aliases:** None

@@ -35,8 +35,6 @@ Combines array elements in source order by repeatedly evaluating an expression a
 
 
 
-
-
 ## Examples
 
 {% raw %}
@@ -46,6 +44,9 @@ Combines array elements in source order by repeatedly evaluating an expression a
 {20, 3, 2} | reduce(subtract~) → 15
 ```
 {% endraw %}
+
+
+
 
 ## Aggregation support
 

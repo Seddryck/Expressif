@@ -13,9 +13,10 @@ generated: true
 ---
 
 ```
+temporal →
 is-after(
-    reference: date-time
-)
+    reference: date-time | datetimeoffset
+) → boolean
 ```
 
 Returns true if the temporal value passed as argument is chronologically after the temporal value passed as parameter. Returns `false` otherwise.
@@ -28,7 +29,7 @@ Returns true if the temporal value passed as argument is chronologically after t
 
 | Name | Type | Required | Description |
 |:-----|:-----|:---------|:------------|
-| `reference` | `date-time` | Yes | A temporal value to compare to the argument. |
+| `reference` | `date-time | datetimeoffset` | Yes | A temporal value to compare to the argument. |
 
 
 
@@ -40,9 +41,17 @@ Returns true if the temporal value passed as argument is chronologically after t
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`reference`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

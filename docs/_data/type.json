@@ -57,6 +57,20 @@
     }
   },
   {
+    "Name": "datetimeoffset",
+    "Summary": "A calendar date and time with an explicit UTC offset.",
+    "Parent": "temporal",
+    "Literal": {
+      "Syntax": "#\"yyyy-MM-ddTHH:mm:sszzz\":datetimeoffset",
+      "Examples": [
+        "#\"2025-12-16T14:30:00+02:00\":datetimeoffset"
+      ]
+    },
+    "Bindings": {
+      "dotnet": "System.DateTimeOffset"
+    }
+  },
+  {
     "Name": "decimal",
     "Summary": "A decimal is a numeric value written with a decimal separator.",
     "Parent": "numeric",

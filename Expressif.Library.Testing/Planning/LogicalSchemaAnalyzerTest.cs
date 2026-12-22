@@ -237,8 +237,8 @@ public class LogicalSchemaAnalyzerTest
                 Is.EqualTo(new ArrayLogicalSchema(new ScalarLogicalSchema("boolean"))));
             Assert.That(every.Output, Is.EqualTo(new ScalarLogicalSchema("boolean")));
             Assert.That(last.Output, Is.EqualTo(new ScalarLogicalSchema("decimal", true)));
-            Assert.That(maximum.Output, Is.EqualTo(new ScalarLogicalSchema("numeric", true)));
-            Assert.That(minimum.Output, Is.EqualTo(new ScalarLogicalSchema("numeric", true)));
+            Assert.That(maximum.Output, Is.TypeOf<UnionLogicalSchema>());
+            Assert.That(minimum.Output, Is.TypeOf<UnionLogicalSchema>());
             Assert.That(closest.Output, Is.EqualTo(new ScalarLogicalSchema("decimal", true)));
             Assert.That(only.Output, Is.EqualTo(new ScalarLogicalSchema("numeric")));
             Assert.That(reduce.Completeness, Is.EqualTo(SchemaAnalysisCompleteness.Dynamic));

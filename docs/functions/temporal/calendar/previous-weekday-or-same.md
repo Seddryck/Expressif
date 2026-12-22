@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 previous-weekday-or-same(
     weekday: weekday
 ) → date
@@ -41,9 +41,17 @@ Returns a new date value corresponding to the occurrence of the weekday passed a
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`weekday`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  

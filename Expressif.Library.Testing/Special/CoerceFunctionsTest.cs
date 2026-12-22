@@ -12,6 +12,63 @@ namespace Expressif.Testing.Special;
 public class CoerceFunctionsTest
 {
     [Conformance]
+    public void CoerceDatetimeoffset_Valid(string input, DateTimeOffset? expected)
+    {
+        var result = new CoerceDateTimeOffset().Evaluate(input);
+        Assert.That(result.HasValue, Is.EqualTo(expected.HasValue));
+        if (result.HasValue && expected.HasValue)
+            Assert.That(result.Value.EqualsExact(expected.Value), Is.True);
+    }
+
+    [Test]
+    public void OffsetConversions_PreserveTheRequestedComponents()
+    {
+        var input = new DateTimeOffset(2026, 7, 15, 0, 30, 0, TimeSpan.FromHours(2)).AddTicks(1234567);
+        Assert.Multiple(() =>
+        {
+            Assert.That(TestExpression.Create("coerce(:date)").Evaluate(input), Is.EqualTo(new DateOnly(2026, 7, 15)));
+            Assert.That(TestExpression.Create("coerce(:time)").Evaluate(input), Is.EqualTo(TimeOnly.FromDateTime(input.DateTime)));
+            Assert.That(TestExpression.Create("coerce(:datetime)").Evaluate(input), Is.EqualTo(input.DateTime));
+            Assert.That(TestExpression.Create("coerce-datetime").Evaluate(input), Is.EqualTo(input.DateTime));
+            Assert.That(TestExpression.Create("datetimeoffset-to-utc-datetime").Evaluate(input), Is.EqualTo(input.UtcDateTime));
+            Assert.That(TestExpression.Create("coerce-text").Evaluate(input), Is.EqualTo("2026-07-15T00:30:00.1234567+02:00"));
+            Assert.That(((DateTimeOffset)TestExpression.Create("coerce-text | coerce(:datetimeoffset)").Evaluate(input)!).EqualsExact(input), Is.True);
+            Assert.That(TestExpression.Create("coerce(:datetimeoffset)").Evaluate(input.DateTime), Is.Null);
+            Assert.That(TestExpression.Create("coerce-datetimeoffset").Evaluate("2026-07-15T00:30:00"), Is.Null);
+        });
+    }
+
+    [Test]
+    public void OffsetConversions_ExposeTypedContractsAndCasterSemantics()
+    {
+        var value = new DateTimeOffset(2026, 7, 15, 0, 30, 0, TimeSpan.FromHours(2)).AddTicks(1234567);
+        var text = "2026-07-15T00:30:00.1234567+02:00";
+        IFunction<DateTimeOffset, DateTimeOffset?> identity = new CoerceDateTimeOffset();
+        IFunction<string, DateTimeOffset?> parse = new CoerceDateTimeOffset();
+        IFunction<DateTimeOffset, DateTime?> datetime = new CoerceDateTime();
+        IFunction<DateTimeOffset, DateOnly?> date = new CoerceDate();
+        IFunction<DateTimeOffset, TimeOnly?> time = new CoerceTime();
+        IFunction<DateTimeOffset, string?> format = new CoerceText();
+        var caster = new DateTimeOffsetCaster();
+        Assert.Multiple(() =>
+        {
+            Assert.That(identity.Evaluate(value)!.Value.EqualsExact(value), Is.True);
+            Assert.That(parse.Evaluate(text)!.Value.EqualsExact(value), Is.True);
+            Assert.That(datetime.Evaluate(value), Is.EqualTo(value.DateTime));
+            Assert.That(date.Evaluate(value), Is.EqualTo(DateOnly.FromDateTime(value.DateTime)));
+            Assert.That(time.Evaluate(value), Is.EqualTo(TimeOnly.FromDateTime(value.DateTime)));
+            Assert.That(format.Evaluate(value), Is.EqualTo(text));
+            Assert.That(caster.Cast(value).EqualsExact(value), Is.True);
+            Assert.That(caster.Cast(text).EqualsExact(value), Is.True);
+            Assert.That(caster.Parse(text).EqualsExact(value), Is.True);
+            Assert.That(caster.TryCast(value.DateTime, out _), Is.False);
+            Assert.That(() => caster.Cast(value.DateTime), Throws.TypeOf<InvalidCastException>());
+            Assert.That(() => caster.Parse("invalid"), Throws.TypeOf<FormatException>());
+            Assert.That(new Caster().Cast<DateTimeOffset>(text).EqualsExact(value), Is.True);
+        });
+    }
+
+    [Conformance]
     public void Coerce_Valid_TypeDirected(object? value, string expression, string expected)
     {
         var input = value is string text
