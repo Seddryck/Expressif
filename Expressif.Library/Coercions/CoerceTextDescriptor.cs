@@ -10,7 +10,7 @@ internal sealed class CoerceTextDescriptor : CoercionDescriptor
             "coerce-text",
             typeof(string),
             CoercionDescriptorSupport.NumericSourceTypes.Concat(
-                [typeof(string), typeof(bool), typeof(DateOnly), typeof(DateTime), typeof(YearMonth)]),
+                [typeof(string), typeof(bool), typeof(DateOnly), typeof(DateTime), typeof(DateTimeOffset), typeof(YearMonth)]),
             sourceType => CoercionDescriptorSupport.GetNumericOrFallbackType(
                 typeof(CoerceText<>), typeof(CoerceText), sourceType),
             sourceType => CoercionDescriptorSupport.CreateNumericOrFallback(

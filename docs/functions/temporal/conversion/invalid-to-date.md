@@ -3,7 +3,7 @@ layout: docs
 title: "invalid-to-date"
 parent: "Conversion functions"
 grand_parent: "Temporal functions"
-nav_order: 20
+nav_order: 30
 has_toc: false
 permalink: /functions/temporal/conversion/invalid-to-date/
 tags:

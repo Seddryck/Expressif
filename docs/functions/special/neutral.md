@@ -3,7 +3,7 @@ layout: docs
 title: "neutral"
 parent: "Special functions"
 grand_parent: "Functions library"
-nav_order: 110
+nav_order: 120
 has_toc: false
 permalink: /functions/special/neutral/
 tags:
@@ -37,12 +37,17 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `T`
 - Returns: `T`
 
 `T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 
 **Kind:** Function  
 **Scope:** `special`  

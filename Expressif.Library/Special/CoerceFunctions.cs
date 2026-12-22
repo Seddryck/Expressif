@@ -94,6 +94,7 @@ public sealed class CoerceText : IFunction<object?, string?>,
     IFunction<bool, string?>,
     IFunction<DateOnly, string?>,
     IFunction<DateTime, string?>,
+    IFunction<DateTimeOffset, string?>,
     IFunction<YearMonth, string?>
 {
     private Caster Caster { get; } = new();
@@ -109,6 +110,7 @@ public sealed class CoerceText : IFunction<object?, string?>,
     string? IFunction<bool, string?>.Evaluate(bool value) => EvaluateTyped(value);
     string? IFunction<DateOnly, string?>.Evaluate(DateOnly value) => EvaluateTyped(value);
     string? IFunction<DateTime, string?>.Evaluate(DateTime value) => EvaluateTyped(value);
+    string? IFunction<DateTimeOffset, string?>.Evaluate(DateTimeOffset value) => EvaluateTyped(value);
     string? IFunction<YearMonth, string?>.Evaluate(YearMonth value) => EvaluateTyped(value);
 }
 
@@ -146,11 +148,13 @@ public sealed class CoerceBoolean<T> : Function<T, bool?>
 public sealed class CoerceDate : BaseCoerceValueFunction<DateOnly>,
     IFunction<DateOnly, DateOnly?>,
     IFunction<DateTime, DateOnly?>,
+    IFunction<DateTimeOffset, DateOnly?>,
     IFunction<YearMonth, DateOnly?>,
     IFunction<string, DateOnly?>
 {
     DateOnly? IFunction<DateOnly, DateOnly?>.Evaluate(DateOnly value) => value;
     DateOnly? IFunction<DateTime, DateOnly?>.Evaluate(DateTime value) => EvaluateTyped(value);
+    DateOnly? IFunction<DateTimeOffset, DateOnly?>.Evaluate(DateTimeOffset value) => EvaluateTyped(value);
     DateOnly? IFunction<YearMonth, DateOnly?>.Evaluate(YearMonth value) => EvaluateTyped(value);
     DateOnly? IFunction<string, DateOnly?>.Evaluate(string value) => EvaluateTyped(value);
 }
@@ -163,11 +167,13 @@ public sealed class CoerceTime : BaseCoerceValueFunction<TimeOnly>,
     IFunction<TimeOnly, TimeOnly?>,
     IFunction<DateOnly, TimeOnly?>,
     IFunction<DateTime, TimeOnly?>,
+    IFunction<DateTimeOffset, TimeOnly?>,
     IFunction<string, TimeOnly?>
 {
     TimeOnly? IFunction<TimeOnly, TimeOnly?>.Evaluate(TimeOnly value) => value;
     TimeOnly? IFunction<DateOnly, TimeOnly?>.Evaluate(DateOnly value) => EvaluateTyped(value);
     TimeOnly? IFunction<DateTime, TimeOnly?>.Evaluate(DateTime value) => EvaluateTyped(value);
+    TimeOnly? IFunction<DateTimeOffset, TimeOnly?>.Evaluate(DateTimeOffset value) => EvaluateTyped(value);
     TimeOnly? IFunction<string, TimeOnly?>.Evaluate(string value) => EvaluateTyped(value);
 }
 
@@ -177,12 +183,26 @@ public sealed class CoerceTime : BaseCoerceValueFunction<TimeOnly>,
 [Function]
 public sealed class CoerceDateTime : BaseCoerceValueFunction<DateTime>,
     IFunction<DateTime, DateTime?>,
+    IFunction<DateTimeOffset, DateTime?>,
     IFunction<DateOnly, DateTime?>,
     IFunction<YearMonth, DateTime?>,
     IFunction<string, DateTime?>
 {
+    public override DateTime? Evaluate(object? value) => value is DateTimeOffset offset ? offset.DateTime : base.Evaluate(value);
+
     DateTime? IFunction<DateTime, DateTime?>.Evaluate(DateTime value) => value;
+    DateTime? IFunction<DateTimeOffset, DateTime?>.Evaluate(DateTimeOffset value) => value.DateTime;
     DateTime? IFunction<DateOnly, DateTime?>.Evaluate(DateOnly value) => EvaluateTyped(value);
     DateTime? IFunction<YearMonth, DateTime?>.Evaluate(YearMonth value) => EvaluateTyped(value);
     DateTime? IFunction<string, DateTime?>.Evaluate(string value) => EvaluateTyped(value);
+}
+
+/// <summary>Attempts to convert text with an explicit UTC offset to a datetimeoffset value. Returns null when the input cannot be converted.</summary>
+[Function(aliases: ["special-to-coerce-datetimeoffset"], Name = "coerce-datetimeoffset")]
+public sealed class CoerceDateTimeOffset : BaseCoerceValueFunction<DateTimeOffset>,
+    IFunction<DateTimeOffset, DateTimeOffset?>,
+    IFunction<string, DateTimeOffset?>
+{
+    DateTimeOffset? IFunction<DateTimeOffset, DateTimeOffset?>.Evaluate(DateTimeOffset value) => value;
+    DateTimeOffset? IFunction<string, DateTimeOffset?>.Evaluate(string value) => EvaluateTyped(value);
 }

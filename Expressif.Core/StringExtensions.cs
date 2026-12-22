@@ -13,6 +13,7 @@ static class StringExtensions
     public static string ToPascalCase(this string value)
         => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value.Trim().ToLowerInvariant().Replace("-", " "))
             .Replace(" ", "")
+            .Replace("Datetimeoffset", "DateTimeOffset")
             .Replace("Datetime", "DateTime")
             .Replace("Timespan", "TimeSpan");
 

@@ -35,6 +35,12 @@ The `:date`, `:datetime`, `:datetimeoffset`, and `:time` suffixes are optional f
 
 An explicit UTC offset, including `Z`, selects `datetimeoffset`. The literal retains its local clock time and offset. For example, `#"2025-12-16T14:30:00+02:00"` retains 14:30 and +02:00.
 
+Offset-aware arithmetic preserves the offset and calendar operations use local date and clock components. Comparison, ordering and hashing use the represented instant. An offsetless datetime must be explicitly converted before comparing it with an offset-bearing value.
+
+Use `set-to-offset("+02:00")` to assign an offset without changing the clock, or `to-offset("+02:00")` to convert an instant to a different offset. `coerce-datetimeoffset` parses text containing an explicit offset. `coerce-datetime` discards the offset and preserves the local clock, while `datetimeoffset-to-utc-datetime` returns the UTC clock components. `coerce-date`, `coerce-time` and `coerce-text` extract the local date, time or offset-preserving text.
+
+In v3.0, existing literals with explicit offsets retain their offsets. Expressions that depended on automatic UTC normalization can use `datetimeoffset-to-utc-datetime` for the previous UTC clock representation.
+
 ## Scalar types
 
 The main scalar type families can be viewed as:

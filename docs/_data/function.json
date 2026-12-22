@@ -5198,7 +5198,7 @@
       "special-to-coerce-date"
     ],
     "Scope": "special",
-    "Input": "date | date-time | text | year-month",
+    "Input": "date | date-time | datetimeoffset | text | year-month",
     "Output": "date",
     "Summary": "Attempts to convert the input to a date value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
@@ -5207,7 +5207,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses the represented local date and clock components."
   },
   {
     "Name": "coerce-datetime",
@@ -5216,12 +5217,33 @@
       "special-to-coerce-datetime"
     ],
     "Scope": "special",
-    "Input": "date | date-time | text | year-month",
+    "Input": "date | date-time | datetimeoffset | text | year-month",
     "Output": "date-time",
     "Summary": "Attempts to convert the input to a date-time value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
     "Examples": [
       "\"Hello World\" | coerce-datetime → #null"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    },
+    "Behavior": "Explicit conversion from datetimeoffset discards its offset and retains the represented local date and clock time. Use datetimeoffset-to-utc-datetime to retain the UTC clock time instead."
+  },
+  {
+    "Name": "coerce-datetimeoffset",
+    "IsPublic": true,
+    "Aliases": [
+      "special-to-coerce-datetime-offset",
+      "special-to-coerce-datetimeoffset"
+    ],
+    "Scope": "special",
+    "Input": "datetimeoffset | text",
+    "Output": "datetimeoffset",
+    "Summary": "Attempts to convert text with an explicit UTC offset to a datetimeoffset value. Returns null when the input cannot be converted.",
+    "Parameters": [],
+    "Behavior": "Preserves offset-bearing values and parses ISO 8601 text with Z or a signed UTC offset. Offsetless text and datetime values require an explicit offset assignment.",
+    "Examples": [
+      "\"2026-07-15T10:00:00+02:00\" | coerce-datetimeoffset → #\"2026-07-15T10:00:00+02:00\""
     ],
     "Schema": {
       "Classification": "fixed"
@@ -5270,7 +5292,7 @@
       "special-to-coerce-text"
     ],
     "Scope": "special",
-    "Input": "boolean | date | date-time | integer | numeric | text | year-month",
+    "Input": "boolean | date | date-time | datetimeoffset | integer | numeric | text | year-month",
     "Output": "text",
     "Summary": "Attempts to convert the input to a text value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
@@ -5279,7 +5301,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing datetime values are formatted using invariant ISO 8601 notation, preserving fractional seconds and the UTC offset."
   },
   {
     "Name": "coerce-time",
@@ -5288,7 +5311,7 @@
       "special-to-coerce-time"
     ],
     "Scope": "special",
-    "Input": "date | date-time | text | time",
+    "Input": "date | date-time | datetimeoffset | text | time",
     "Output": "time",
     "Summary": "Attempts to convert the input to a time value. Returns `null` when the input cannot be converted.",
     "Parameters": [],
@@ -5297,7 +5320,8 @@
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "Offset-bearing input uses the represented local date and clock components."
   },
   {
     "Name": "neutral",
@@ -8045,6 +8069,23 @@
       "Classification": "fixed"
     },
     "Behavior": "Offset-bearing input uses its local date and clock components."
+  },
+  {
+    "Name": "datetimeoffset-to-utc-datetime",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal/conversion",
+    "Input": "datetimeoffset",
+    "Output": "date-time",
+    "Summary": "Returns the UTC date and clock time represented by an offset-bearing datetime, discarding the offset.",
+    "Parameters": [],
+    "Behavior": "Returns an offsetless datetime representing the UTC clock components. Returns null for a missing input.",
+    "Examples": [
+      "#\"2026-07-15T10:00:00+02:00\" | datetimeoffset-to-utc-datetime → #\"2026-07-15T08:00:00\""
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
   },
   {
     "Name": "invalid-to-date",

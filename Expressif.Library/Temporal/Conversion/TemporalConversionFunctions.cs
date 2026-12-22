@@ -60,3 +60,11 @@ public class InvalidToDate : BaseTemporalFunction
         catch { return Default.Invoke(); }
     }
 }
+
+/// <summary>Returns the UTC date and clock time represented by an offset-bearing datetime, discarding the offset.</summary>
+[Function(prefix: "", Name = "datetimeoffset-to-utc-datetime")]
+[Scope("temporal/conversion")]
+public sealed class DateTimeOffsetToUtcDateTime : Function<DateTimeOffset?, DateTime?>
+{
+    public override DateTime? Evaluate(DateTimeOffset? value) => value?.UtcDateTime;
+}

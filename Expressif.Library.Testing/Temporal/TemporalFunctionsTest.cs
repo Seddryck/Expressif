@@ -128,6 +128,10 @@ public class TemporalFunctionsTest
     }
 
     [Conformance]
+    public void DatetimeoffsetToUtcDatetime_Valid(DateTimeOffset value, DateTime expected)
+        => Assert.That(new DateTimeOffsetToUtcDateTime().Evaluate(value), Is.EqualTo(expected));
+
+    [Conformance]
     public void Clamp_Valid(object value, DateTime min, DateTime max, DateTime expected)
         => Assert.That(new Clamp(() => min, () => max)
             .Evaluate(value), Is.EqualTo(expected));

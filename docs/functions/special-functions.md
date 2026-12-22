@@ -24,6 +24,7 @@ Reference documentation for Expressif functions in the `special` scope.
 | [`coerce-boolean`]({{ '/functions/special/coerce-boolean/' | relative_url }}) | Attempts to convert the input to a boolean value. Returns `null` when the input cannot be converted. |
 | [`coerce-date`]({{ '/functions/special/coerce-date/' | relative_url }}) | Attempts to convert the input to a date value. Returns `null` when the input cannot be converted. |
 | [`coerce-datetime`]({{ '/functions/special/coerce-datetime/' | relative_url }}) | Attempts to convert the input to a date-time value. Returns `null` when the input cannot be converted. |
+| [`coerce-datetimeoffset`]({{ '/functions/special/coerce-datetimeoffset/' | relative_url }}) | Attempts to convert text with an explicit UTC offset to a datetimeoffset value. Returns null when the input cannot be converted. |
 | [`coerce-int`]({{ '/functions/special/coerce-int/' | relative_url }}) | Attempts to convert the input to an integer value. Returns `null` when the input cannot be converted without loss. |
 | [`coerce-numeric`]({{ '/functions/special/coerce-numeric/' | relative_url }}) | Attempts to convert the input to a numeric value. Returns `null` when the input cannot be converted. |
 | [`coerce-text`]({{ '/functions/special/coerce-text/' | relative_url }}) | Attempts to convert the input to a text value. Returns `null` when the input cannot be converted. |
