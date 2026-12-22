@@ -141,24 +141,24 @@ public class TemporalFunctionsTest
         => Assert.That(((DateTime)new CatholicCalendar(() => "Christmas", () => expected.ToString()).Evaluate(2023)!).Kind, Is.EqualTo(expected));
 
     [Conformance]
-    public void UtcToLocal_Valid_RomanceStandardTime(object value, string timeZone, DateTime expected)
+    public void UtcToLocal_Valid_RomanceStandardTime(object value, string timeZone, DateTimeOffset expected)
         => Assert.That(new UtcToLocal(() => timeZone).Evaluate(value)
-        , Is.EqualTo(expected));
+        , Is.EqualTo(expected).WithSameOffset);
 
     [Conformance]
-    public void UtcToLocal_Valid_CityName(object value, string city, DateTime expected)
+    public void UtcToLocal_Valid_CityName(object value, string city, DateTimeOffset expected)
         => Assert.That(new UtcToLocal(() => city).Evaluate(value)
-            , Is.EqualTo(expected));
+            , Is.EqualTo(expected).WithSameOffset);
 
     [Conformance]
-    public void LocalToUtc_Valid_RomanceStandardTime(object value, string timeZone, DateTime expected)
+    public void LocalToUtc_Valid_RomanceStandardTime(object value, string timeZone, DateTimeOffset expected)
         => Assert.That(new LocalToUtc(() => timeZone).Evaluate(value)
-            , Is.EqualTo(expected));
+            , Is.EqualTo(expected).WithSameOffset);
 
     [Conformance]
-    public void LocalToUtc_Valid_CityName(object value, string city, DateTime expected)
+    public void LocalToUtc_Valid_CityName(object value, string city, DateTimeOffset expected)
         => Assert.That(new LocalToUtc(() => city).Evaluate(value)
-            , Is.EqualTo(expected));
+            , Is.EqualTo(expected).WithSameOffset);
 
     [Conformance]
     public void DateTimeToDate_Valid(object value, DateTime expected)
@@ -270,8 +270,8 @@ public class TemporalFunctionsTest
         var result = utcToLocal.Evaluate(textToDateTime.Evaluate(value));
         Assert.Multiple(() =>
         {
-            Assert.That(result, Is.EqualTo(expected));
-            Assert.That(((DateTime)result!).Kind, Is.EqualTo(DateTimeKind.Unspecified));
+            Assert.That(((DateTimeOffset)result!).DateTime, Is.EqualTo(expected));
+            Assert.That(((DateTimeOffset)result!).UtcDateTime, Is.EqualTo(DateTime.Parse(value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal)));
         });
     }
 }

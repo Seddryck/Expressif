@@ -3,7 +3,7 @@ layout: docs
 title: "utc-to-local"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 460
+nav_order: 490
 has_toc: false
 permalink: /functions/temporal/utc-to-local/
 tags:
@@ -13,13 +13,13 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 utc-to-local(
     timeZoneLabel: text
-) → date-time
+) → datetimeoffset
 ```
 
-Returns the dateTime passed as argument and set in UTC converted to the time zone passed as parameter.
+Converts an instant to the supplied time zone, preserving its applicable UTC offset.
 
 
 
@@ -33,15 +33,16 @@ Returns the dateTime passed as argument and set in UTC converted to the time zon
 
 
 
-
-
 ## Examples
 
 {% raw %}
 ```expressif
-#"2024-01-15 12:30:00" | utc-to-local("UTC") → #"2024-01-15 12:30:00"
+#"2024-01-15 12:30:00" | utc-to-local("UTC") → #"2024-01-15T12:30:00+00:00"
 ```
 {% endraw %}
+
+
+
 
 ## Argument evaluation
 

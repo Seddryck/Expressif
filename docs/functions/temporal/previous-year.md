@@ -3,7 +3,7 @@ layout: docs
 title: "previous-year"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 390
+nav_order: 400
 has_toc: false
 permalink: /functions/temporal/previous-year/
 tags:

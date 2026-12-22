@@ -3,7 +3,7 @@ layout: docs
 title: "second-of-day"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 400
+nav_order: 410
 has_toc: false
 permalink: /functions/temporal/second-of-day/
 tags:

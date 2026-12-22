@@ -3,7 +3,7 @@ layout: docs
 title: "previous-month"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 380
+nav_order: 390
 has_toc: false
 permalink: /functions/temporal/previous-month/
 tags:

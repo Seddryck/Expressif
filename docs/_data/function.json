@@ -7055,9 +7055,9 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument and set in the time zone passed as parameter converted to UTC.",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Converts a datetime in the supplied time zone to UTC.",
     "Parameters": [
       {
         "Name": "timeZoneLabel",
@@ -7072,11 +7072,12 @@
       }
     ],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | local-to-utc(\"UTC\") → #\"2024-01-15 12:30:00\""
+      "#\"2024-01-15 12:30:00\" | local-to-utc(\"UTC\") → #\"2024-01-15T12:30:00+00:00\""
     ],
     "Schema": {
       "Classification": "fixed"
-    }
+    },
+    "Behavior": "An offset-bearing input must have the offset applicable to that instant in the supplied time zone. Invalid local times are rejected. An ambiguous offsetless local time is interpreted using the standard offset."
   },
   {
     "Name": "minute-of-day",
@@ -7545,32 +7546,99 @@
     }
   },
   {
-    "Name": "set-to-local",
+    "Name": "set-to-offset",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to local",
-    "Parameters": [],
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Assigns a UTC offset while preserving the local date and clock time.",
+    "Parameters": [
+      {
+        "Name": "offset",
+        "Type": "text",
+        "Optional": false,
+        "Summary": "The UTC offset in signed HH:mm format.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context surrounding this `set-to-offset` call."
+        }
+      }
+    ],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | set-to-local → #\"2024-01-15 12:30:00\""
+      "#\"2026-07-15T10:00:00\" | set-to-offset(\"+02:00\") → #\"2026-07-15T10:00:00+02:00\""
     ],
     "Schema": {
       "Classification": "fixed"
     }
   },
   {
+    "Name": "to-offset",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal",
+    "Input": "datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Converts an offset-bearing datetime to the specified UTC offset while preserving the instant.",
+    "Parameters": [
+      {
+        "Name": "offset",
+        "Type": "text",
+        "Optional": false,
+        "Summary": "The UTC offset in signed HH:mm format.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context surrounding this `to-offset` call."
+        }
+      }
+    ],
+    "Examples": [
+      "#\"2026-07-15T10:00:00+02:00\" | to-offset(\"+00:00\") → #\"2026-07-15T08:00:00+00:00\""
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "offset",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal",
+    "Input": "datetimeoffset",
+    "Output": "duration",
+    "Summary": "Returns the UTC offset of the datetime as a signed duration.",
+    "Parameters": [],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "set-to-local",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "temporal",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Assigns the system local UTC offset while preserving the local date and clock time.",
+    "Parameters": [],
+    "Schema": {
+      "Classification": "fixed"
+    },
+    "Behavior": "Invalid local times are rejected. Ambiguous local times use the standard offset."
+  },
+  {
     "Name": "set-to-utc",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to UTC",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Assigns UTC while preserving the local date and clock time.",
     "Parameters": [],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | set-to-utc → #\"2024-01-15 12:30:00\""
+      "#\"2024-01-15 12:30:00\" | set-to-utc → #\"2024-01-15T12:30:00+00:00\""
     ],
     "Schema": {
       "Classification": "fixed"
@@ -7581,9 +7649,9 @@
     "IsPublic": true,
     "Aliases": [],
     "Scope": "temporal",
-    "Input": "date-time",
-    "Output": "date-time",
-    "Summary": "Returns the dateTime passed as argument and set in UTC converted to the time zone passed as parameter.",
+    "Input": "date-time | datetimeoffset",
+    "Output": "datetimeoffset",
+    "Summary": "Converts an instant to the supplied time zone, preserving its applicable UTC offset.",
     "Parameters": [
       {
         "Name": "timeZoneLabel",
@@ -7598,7 +7666,7 @@
       }
     ],
     "Examples": [
-      "#\"2024-01-15 12:30:00\" | utc-to-local(\"UTC\") → #\"2024-01-15 12:30:00\""
+      "#\"2024-01-15 12:30:00\" | utc-to-local(\"UTC\") → #\"2024-01-15T12:30:00+00:00\""
     ],
     "Schema": {
       "Classification": "fixed"

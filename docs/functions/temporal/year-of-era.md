@@ -3,7 +3,7 @@ layout: docs
 title: "year-of-era"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 480
+nav_order: 510
 has_toc: false
 permalink: /functions/temporal/year-of-era/
 tags:

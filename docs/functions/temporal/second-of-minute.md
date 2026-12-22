@@ -3,7 +3,7 @@ layout: docs
 title: "second-of-minute"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 420
+nav_order: 430
 has_toc: false
 permalink: /functions/temporal/second-of-minute/
 tags:

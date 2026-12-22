@@ -56,7 +56,7 @@ Reference documentation for Expressif functions in the `temporal` scope.
 | [`last-of-year`]({{ '/functions/temporal/calendar/last-of-year/' | relative_url }}) | Returns the 31st of December of the same year than the argument dateTime. |
 | [`length-of-month`]({{ '/functions/temporal/calendar/length-of-month/' | relative_url }}) | returns the count of days within the month of the dateTime value passed as the argument. If the argument is not a dateTime but a text at format "YYYY-MM", it returns count of days of the month represented by this value. It returns a value between 28 and 31 (depending of leap year and month). |
 | [`length-of-year`]({{ '/functions/temporal/calendar/length-of-year/' | relative_url }}) | Returns the count of days within the year of the dateTime value passed as the argument. If the argument is not a dateTime but an integer, returns count of days of the corresponding year. It returns 365 or 366 (for leap years). |
-| [`local-to-utc`]({{ '/functions/temporal/local-to-utc/' | relative_url }}) | Returns the dateTime passed as argument and set in the time zone passed as parameter converted to UTC. |
+| [`local-to-utc`]({{ '/functions/temporal/local-to-utc/' | relative_url }}) | Converts a datetime in the supplied time zone to UTC. |
 | [`minute-of-day`]({{ '/functions/temporal/minute-of-day/' | relative_url }}) | returns a numeric value representing the minutes of the date passed as the argument |
 | [`minute-of-hour`]({{ '/functions/temporal/minute-of-hour/' | relative_url }}) | returns a numeric value representing the minutes of the hour passed as the argument |
 | [`month`]({{ '/functions/temporal/month/' | relative_url }}) | returns a textual value at format MM representing the month of the date passed as the argument |
@@ -69,6 +69,7 @@ Reference documentation for Expressif functions in the `temporal` scope.
 | [`next-weekday-or-same`]({{ '/functions/temporal/calendar/next-weekday-or-same/' | relative_url }}) | Returns a new date value corresponding to the occurrence of the weekday passed as a parameter following the date passed as the argument except if this date corresponds to the expected weekday then it returns this date. |
 | [`next-year`]({{ '/functions/temporal/next-year/' | relative_url }}) | Returns the dateTime that adds a year to the dateTime passed as argument value. |
 | [`null-to-date`]({{ '/functions/temporal/conversion/null-to-date/' | relative_url }}) | Returns the dateTime argument except if the value is `null` then it returns the parameter value. |
+| [`offset`]({{ '/functions/temporal/offset/' | relative_url }}) | Returns the UTC offset of the datetime as a signed duration. |
 | [`previous-business-days`]({{ '/functions/temporal/calendar/previous-business-days/' | relative_url }}) | Returns a new date value corresponding to the date passed as the argument, counting backward the business days (being weekdays different of Saturday and Sunday) specified as the parameter. It always returns a business day, as such if the date passed as the argument is a weekend, it considers that this date was the Friday before the argument value. |
 | [`previous-day`]({{ '/functions/temporal/previous-day/' | relative_url }}) | Returns the dateTime that substract a day to the dateTime passed as argument value. |
 | [`previous-month`]({{ '/functions/temporal/previous-month/' | relative_url }}) | Returns the dateTime that substract a month to the dateTime passed as argument value. |
@@ -79,8 +80,10 @@ Reference documentation for Expressif functions in the `temporal` scope.
 | [`second-of-hour`]({{ '/functions/temporal/second-of-hour/' | relative_url }}) | returns a numeric value representing the seconds of the hour of the date passed as the argument |
 | [`second-of-minute`]({{ '/functions/temporal/second-of-minute/' | relative_url }}) | returns a numeric value representing the seconds of the minute of the date passed as the argument |
 | [`set-time`]({{ '/functions/temporal/set-time/' | relative_url }}) | Returns a dateTime with the time part set to the value passed as parameter and the date part corresponding to the argument value. |
-| [`set-to-local`]({{ '/functions/temporal/set-to-local/' | relative_url }}) | Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to local |
-| [`set-to-utc`]({{ '/functions/temporal/set-to-utc/' | relative_url }}) | Returns the dateTime passed as argument without changing the current hours/minutes and sets the kind to UTC |
-| [`utc-to-local`]({{ '/functions/temporal/utc-to-local/' | relative_url }}) | Returns the dateTime passed as argument and set in UTC converted to the time zone passed as parameter. |
+| [`set-to-local`]({{ '/functions/temporal/set-to-local/' | relative_url }}) | Assigns the system local UTC offset while preserving the local date and clock time. |
+| [`set-to-offset`]({{ '/functions/temporal/set-to-offset/' | relative_url }}) | Assigns a UTC offset while preserving the local date and clock time. |
+| [`set-to-utc`]({{ '/functions/temporal/set-to-utc/' | relative_url }}) | Assigns UTC while preserving the local date and clock time. |
+| [`to-offset`]({{ '/functions/temporal/to-offset/' | relative_url }}) | Converts an offset-bearing datetime to the specified UTC offset while preserving the instant. |
+| [`utc-to-local`]({{ '/functions/temporal/utc-to-local/' | relative_url }}) | Converts an instant to the supplied time zone, preserving its applicable UTC offset. |
 | [`year`]({{ '/functions/temporal/year/' | relative_url }}) | returns a textual value at format YYYY representing the year of the date passed as the argument |
 | [`year-of-era`]({{ '/functions/temporal/year-of-era/' | relative_url }}) | returns a numeric value representing the year of the date passed as the argument |

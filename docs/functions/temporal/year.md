@@ -3,7 +3,7 @@ layout: docs
 title: "year"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 470
+nav_order: 500
 has_toc: false
 permalink: /functions/temporal/year/
 tags:

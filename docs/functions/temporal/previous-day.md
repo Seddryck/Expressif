@@ -3,7 +3,7 @@ layout: docs
 title: "previous-day"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 370
+nav_order: 380
 has_toc: false
 permalink: /functions/temporal/previous-day/
 tags:
