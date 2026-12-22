@@ -42,6 +42,10 @@ public sealed class DateTypeDescriptor : ExpressifTypeDefinition<DateOnly> { }
 [ExpressifType(Name = "datetime", Parent = "temporal", LiteralSyntax = "#\"yyyy-MM-ddTHH:mm:ss\"", LiteralExamples = ["#\"2025-12-16T14:30:00\""])]
 public sealed class DateTimeTypeDescriptor : ExpressifTypeDefinition<DateTime> { }
 
+/// <summary>A calendar date and time with an explicit UTC offset.</summary>
+[ExpressifType(Name = "datetimeoffset", Parent = "temporal", LiteralSyntax = "#\"yyyy-MM-ddTHH:mm:sszzz\"", LiteralExamples = ["#\"2025-12-16T14:30:00+02:00\""])]
+public sealed class DateTimeOffsetTypeDescriptor : ExpressifTypeDefinition<DateTimeOffset> { }
+
 /// <summary>A time of day without a date component.</summary>
 [ExpressifType(Parent = "temporal", LiteralSyntax = "#\"HH:mm:ss\"", LiteralExamples = ["#\"14:30:00\""])]
 public sealed class TimeTypeDescriptor : ExpressifTypeDefinition<TimeOnly> { }

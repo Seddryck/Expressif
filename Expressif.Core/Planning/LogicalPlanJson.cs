@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Expressif.Types;
 
 namespace Expressif.Planning;
 
@@ -304,6 +305,9 @@ public static class LogicalPlanJson
                 break;
             case DateOnly date:
                 writer.WriteStringValue(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                break;
+            case DateTimeOffset offset:
+                writer.WriteStringValue(offset.ToString("O", CultureInfo.InvariantCulture));
                 break;
             case DateTime dateTime:
                 writer.WriteStringValue(dateTime.ToString("O", CultureInfo.InvariantCulture));
@@ -639,6 +643,7 @@ public static class LogicalPlanJson
             "decimal" => value.GetDecimal(),
             "integer" => value.GetInt64(),
             "date" => DateOnly.ParseExact(value.GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture),
+            "datetimeoffset" => QuotedLiteralRegistry.Default.Parse(value.GetString()!, "datetimeoffset").Value,
             "datetime" => DateTime.Parse(value.GetString()!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
             "time" => TimeOnly.Parse(value.GetString()!, CultureInfo.InvariantCulture),
             "duration" => TimeSpan.ParseExact(value.GetString()!, "c", CultureInfo.InvariantCulture),

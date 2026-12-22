@@ -48,6 +48,14 @@ public sealed class LogicalPlanBinderTest
         Assert.That(expression.Evaluate(Normalize(input)), Is.EqualTo(Normalize(expected)));
     }
 
+    [Test]
+    public void Bind_RoundTrippedOffsetLiteral_PreservesLocalClockAndOffset()
+    {
+        var expression = ExpressionBinder.Bind(RoundTrip("#\"2026-07-15T00:30:00.1234567+02:00\""));
+        var expected = new DateTimeOffset(2026, 7, 15, 0, 30, 0, TimeSpan.FromHours(2)).AddTicks(1234567);
+        Assert.That(((DateTimeOffset)expression.Evaluate(null)!).EqualsExact(expected), Is.True);
+    }
+
     [TestCase("$0", 0, false)]
     [TestCase("$^1", 1, true)]
     [TestCase("$^0", 0, true)]

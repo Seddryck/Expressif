@@ -150,6 +150,7 @@ internal sealed class ParameterSerializer
                         && (literalTypeIsExplicit
                             || !quotedLiteralRegistry.CanInferWithoutTypeSuffix(typed, literalType))),
             DateOnly date => $"#\"{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}\"",
+            DateTimeOffset offset => quotedLiteralRegistry.Serialize(offset, includeTypeSuffix: false),
             DateTime dateTime => $"#\"{dateTime.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)}\"",
             TimeOnly time => $"#\"{time.ToString("HH:mm:ss", CultureInfo.InvariantCulture)}\"",
             string text when RecordSyntax.IsBareToken(text) => text,
@@ -170,5 +171,5 @@ internal sealed class ParameterSerializer
     };
 
     private static bool IsBuiltInQuotedLiteral(object value)
-        => value is DateOnly or DateTime or TimeOnly;
+        => value is DateOnly or DateTime or DateTimeOffset or TimeOnly;
 }

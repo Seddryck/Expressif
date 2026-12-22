@@ -17,6 +17,13 @@ public class ValueFormatterTest
     }
 
     [Test]
+    public void Format_DateTimeOffset_PreservesOffsetAndFractionalSeconds()
+    {
+        var value = new DateTimeOffset(2026, 8, 17, 14, 30, 0, TimeSpan.FromMinutes(-210)).AddTicks(1234567);
+        Assert.That(ValueFormatter.Format(value), Is.EqualTo("#\"2026-08-17T14:30:00.1234567-03:30\""));
+    }
+
+    [Test]
     public void Format_Record_QuotesStringsWithoutTypeAmbiguity()
     {
         var record = new RecordValue();

@@ -12,6 +12,7 @@ public class QuotedLiteralRegistryTest
     [
         Descriptor("date", typeof(DateOnly)),
         Descriptor("datetime", typeof(DateTime)),
+        Descriptor("datetimeoffset", typeof(DateTimeOffset)),
         Descriptor("time", typeof(TimeOnly)),
         Descriptor("text", typeof(string)),
         Descriptor("numeric", typeof(decimal)),
@@ -20,6 +21,8 @@ public class QuotedLiteralRegistryTest
     [TestCase("#\"2025-12-16\"", typeof(DateOnly), "date", false)]
     [TestCase("#\"2025-12-16T14:30:00\"", typeof(DateTime), "datetime", false)]
     [TestCase("#\"14:30:00\"", typeof(TimeOnly), "time", false)]
+    [TestCase("#\"2025-12-16T14:30:00+02:00\"", typeof(DateTimeOffset), "datetimeoffset", false)]
+    [TestCase("#\"2025-12-16T14:30:00Z\"", typeof(DateTimeOffset), "datetimeoffset", false)]
     public void Binder_BuiltInQuotedLiteral_ReturnsSelectedTypedValue(
         string source, Type runtimeType, string typeName, bool isTypeExplicit)
     {
@@ -30,6 +33,23 @@ public class QuotedLiteralRegistryTest
             Assert.That(parameter.Value, Is.TypeOf(runtimeType));
             Assert.That(parameter.LiteralType, Is.EqualTo(typeName));
             Assert.That(parameter.IsLiteralTypeExplicit, Is.EqualTo(isTypeExplicit));
+        });
+    }
+
+    [TestCase("2025-12-16T14:30:00.1234567+02:30", 150)]
+    [TestCase("2025-12-16T14:30:00.1234567-03:30", -210)]
+    [TestCase("2025-12-16T14:30:00.1234567Z", 0)]
+    public void Parse_OffsetLiteral_PreservesClockOffsetAndPrecision(string text, int minutes)
+    {
+        var registry = QuotedLiteralRegistry.Default;
+        var parsed = (DateTimeOffset)registry.Parse(text).Value!;
+        Assert.Multiple(() =>
+        {
+            Assert.That(parsed.Offset, Is.EqualTo(TimeSpan.FromMinutes(minutes)));
+            Assert.That(parsed.Hour, Is.EqualTo(14));
+            Assert.That(parsed.Ticks % TimeSpan.TicksPerSecond, Is.EqualTo(1234567));
+            var roundTrip = (DateTimeOffset)registry.Parse(registry.Parsers.Single(x => x.TypeName == "datetimeoffset").Format(parsed)).Value!;
+            Assert.That(roundTrip.EqualsExact(parsed), Is.True);
         });
     }
 

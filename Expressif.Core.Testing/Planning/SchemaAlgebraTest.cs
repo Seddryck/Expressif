@@ -5,6 +5,27 @@ namespace Expressif.Testing.Planning;
 public class SchemaAlgebraTest
 {
     [Test]
+    public void Intersect_TemporalFamily_AcceptsDateTimeOffset()
+    {
+        var algebra = new SchemaAlgebra([]);
+        var offset = new ScalarLogicalSchema("datetimeoffset");
+        var temporal = new ScalarLogicalSchema("temporal");
+        Assert.Multiple(() =>
+        {
+            Assert.That(algebra.Intersect(temporal, offset, "root"), Is.EqualTo(offset));
+            Assert.That(algebra.Intersect(offset, temporal, "root"), Is.EqualTo(offset));
+        });
+    }
+
+    [Test]
+    public void Analyze_TemporalUnion_RecognizesDateTimeOffset()
+    {
+        var call = new LogicalCall(new PlannerFunctionDescriptor("test-temporal", "datetime | datetimeoffset", "datetimeoffset"), []);
+        var analysis = LogicalSchemaAnalyzer.Analyze(new LogicalPlan(new LogicalPipeline([call])));
+        Assert.That(analysis.Input, Is.EqualTo(new ScalarLogicalSchema("temporal")));
+    }
+
+    [Test]
     public void Intersect_SpecialSchemas_PreservesIdentityAndNullability()
     {
         var algebra = new SchemaAlgebra([]);

@@ -47,6 +47,7 @@ public class TypeRegistryTest
     [TestCase("decimal", "numeric")]
     [TestCase("date", "temporal")]
     [TestCase("datetime", "temporal")]
+    [TestCase("datetimeoffset", "temporal")]
     [TestCase("time", "temporal")]
     [TestCase("pair", "tuple")]
     public void Registry_ParentMatchesCanonicalHierarchy(string name, string parent)
@@ -58,6 +59,7 @@ public class TypeRegistryTest
     [TestCase("text", typeof(string))]
     [TestCase("date", typeof(DateOnly))]
     [TestCase("datetime", typeof(DateTime))]
+    [TestCase("datetimeoffset", typeof(DateTimeOffset))]
     [TestCase("time", typeof(TimeOnly))]
     [TestCase("ordering", typeof(OrderingValue))]
     public void Registry_DotNetBindingMatchesCanonicalRuntimeType(string name, Type expected)
@@ -69,6 +71,7 @@ public class TypeRegistryTest
     [TestCase("text", typeof(string))]
     [TestCase("date", typeof(DateOnly))]
     [TestCase("datetime", typeof(DateTime))]
+    [TestCase("datetimeoffset", typeof(DateTimeOffset))]
     [TestCase("date-time", typeof(DateTime))]
     [TestCase("tuple", typeof(Expressif.Values.TupleValue))]
     [TestCase("vector", typeof(VectorValue))]

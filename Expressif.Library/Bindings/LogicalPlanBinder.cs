@@ -512,6 +512,7 @@ internal sealed class LogicalPlanBinder
             "decimal" when literal.Value is decimal => new LiteralParameter(literal.Value),
             "integer" when IsInteger(literal.Value) => new LiteralParameter(literal.Value),
             "date" when literal.Value is DateOnly => new LiteralParameter(literal.Value, "date"),
+            "datetimeoffset" when literal.Value is DateTimeOffset => new LiteralParameter(literal.Value, "datetimeoffset"),
             "datetime" when literal.Value is DateTime => new LiteralParameter(literal.Value, "datetime"),
             "time" when literal.Value is TimeOnly => new LiteralParameter(literal.Value, "time"),
             "duration" when literal.Value is TimeSpan => new LiteralParameter(literal.Value, "duration"),
