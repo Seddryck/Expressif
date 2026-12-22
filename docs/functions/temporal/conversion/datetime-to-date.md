@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 datetime-to-date() → date
 ```
 
@@ -27,6 +27,8 @@ Returns the date at midnight of the argument dateTime.
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,15 @@ This function has no parameters.
 #"2024-01-15 12:30:00" | datetime-to-date → #"2024-01-15 00:00:00"
 ```
 {% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal/conversion`  

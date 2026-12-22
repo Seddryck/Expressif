@@ -51,7 +51,7 @@ public class ChangeOfYear : BaseDatePartChangeFunction
         if (newYear < 1 || newYear > 9999)
             return Expressif.Values.Special.Null.Instance;
         var newDay = value.Month == 2 && value.Day == 29 && !DateTime.IsLeapYear(newYear) ? 28 : value.Day;
-        return new DateTime(newYear, value.Month, newDay, value.Hour, value.Minute, value.Second, value.Millisecond);
+        return new DateTime(newYear, value.Month, newDay, value.Hour, value.Minute, value.Second, value.Millisecond).AddTicks(value.Ticks % TimeSpan.TicksPerMillisecond);
     }
     protected override object? EvaluateInteger(int numeric) => Year.Invoke();
     protected override object? EvaluateYearMonth(YearMonth yearMonth) => new YearMonth(Year.Invoke(), yearMonth.Month);
@@ -73,9 +73,9 @@ public class ChangeOfMonth : BaseDatePartChangeFunction
         var newMonth = Month.Invoke();
         if (newMonth < 1 || newMonth > 12)
             return Expressif.Values.Special.Null.Instance;
-        var lastDayOfMonth = new DateTime(value.Year, newMonth, 1).AddMonths(1).AddDays(-1).Day;
+        var lastDayOfMonth = DateTime.DaysInMonth(value.Year, newMonth);
         var newDay = value.Day > lastDayOfMonth ? lastDayOfMonth : value.Day;
-        return new DateTime(value.Year, newMonth, newDay, value.Hour, value.Minute, value.Second, value.Millisecond);
+        return new DateTime(value.Year, newMonth, newDay, value.Hour, value.Minute, value.Second, value.Millisecond).AddTicks(value.Ticks % TimeSpan.TicksPerMillisecond);
     }
     protected override object? EvaluateYearMonth(YearMonth yearMonth)
     {

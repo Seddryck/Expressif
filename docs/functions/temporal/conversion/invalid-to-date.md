@@ -13,10 +13,10 @@ generated: true
 ---
 
 ```
-date-time →
+T →
 invalid-to-date(
     default: date-time
-) → date-time
+) → T
 ```
 
 Returns the dateTime argument except if the value is not a valid dateTime then it returns the parameter value.
@@ -41,9 +41,25 @@ Returns the dateTime argument except if the value is not a valid dateTime then i
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 ## Argument evaluation
 
 - **`default`:** Evaluated once in the enclosing context only when the fallback value is needed.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal/conversion`  

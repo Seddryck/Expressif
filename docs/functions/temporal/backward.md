@@ -13,11 +13,11 @@ generated: true
 ---
 
 ```
-date-time →
+T →
 backward(
     time: time,
     times: integer = 1
-) → date-time
+) → T
 ```
 
 Returns a dateTime that subtract the timestamp passed as parameter to the argument. If times is specified this operation is reproduced.
@@ -44,10 +44,26 @@ Returns a dateTime that subtract the timestamp passed as parameter to the argume
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 ## Argument evaluation
 
 - **`time`:** Evaluated once in the enclosing context.
 - **`times`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal`  

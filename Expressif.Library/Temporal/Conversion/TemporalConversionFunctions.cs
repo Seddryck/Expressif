@@ -12,7 +12,7 @@ namespace Expressif.Library.Temporal.Conversion;
 /// </summary>
 [Function(prefix: "", aliases: ["dateTime-to-date"])]
 [Scope("temporal/conversion")]
-public class DateTimeToDate : BaseTemporalFunction
+public class DateTimeToDate : BaseTemporalFunction<DateTime?>
 {
     protected override object EvaluateDateTime(DateTime value) => value.Date;
 }

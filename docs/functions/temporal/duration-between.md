@@ -13,9 +13,9 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 duration-between(
-    previous: date | date-time | year-month
+    previous: date | date-time | datetimeoffset | year-month
 ) → duration
 ```
 
@@ -29,7 +29,7 @@ Returns the signed duration between the current temporal value and a previous te
 
 | Name | Type | Required | Description |
 |:-----|:-----|:---------|:------------|
-| `previous` | `date | date-time | year-month` | Yes | The previous temporal value to subtract from the current input. |
+| `previous` | `date | date-time | datetimeoffset | year-month` | Yes | The previous temporal value to subtract from the current input. |
 
 
 
@@ -41,9 +41,17 @@ Returns the signed duration between the current temporal value and a previous te
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`previous`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing operands are compared using their represented instants. Mixed offsetless and offset-bearing values return null.
 
 **Kind:** Function  
 **Scope:** `temporal`  

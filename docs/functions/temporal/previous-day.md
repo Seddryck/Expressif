@@ -13,8 +13,8 @@ generated: true
 ---
 
 ```
-date-time →
-previous-day() → date-time
+T →
+previous-day() → T
 ```
 
 Returns the dateTime that substract a day to the dateTime passed as argument value.
@@ -27,6 +27,8 @@ Returns the dateTime that substract a day to the dateTime passed as argument val
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,23 @@ This function has no parameters.
 #"2024-01-15 12:30:00" | previous-day → #"2024-01-14 12:30:00"
 ```
 {% endraw %}
+
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal`  

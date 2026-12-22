@@ -13,8 +13,8 @@ generated: true
 ---
 
 ```
-date-time →
-first-of-month() → date-time
+T →
+first-of-month() → T
 ```
 
 Returns the first day of the month of the same month/year than the argument dateTime.
@@ -27,6 +27,8 @@ Returns the first day of the month of the same month/year than the argument date
 
 This function has no parameters.
 
+
+
 ## Examples
 
 {% raw %}
@@ -34,6 +36,23 @@ This function has no parameters.
 #"2024-01-15 12:30:00" | first-of-month → #"2024-01-01 00:00:00"
 ```
 {% endraw %}
+
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  

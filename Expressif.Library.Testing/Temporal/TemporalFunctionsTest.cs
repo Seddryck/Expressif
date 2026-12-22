@@ -50,6 +50,83 @@ public class TemporalFunctionsTest
     public void DurationBetween_Valid_Previous(object input, object previous, TimeSpan? expected)
         => Assert.That(new DurationBetween(() => previous).Evaluate(input), Is.EqualTo(expected));
 
+    [TestCase("#\"2026-07-15T00:30:00+02:00\" | hour-of-day", 0)]
+    [TestCase("#\"2026-07-15T00:30:00+02:00\" | day-of-month", 15)]
+    public void DateTimeOffset_LocalComponents(string expression, int expected)
+        => Assert.That(TestExpression.Create(expression).Evaluate(null), Is.EqualTo(expected));
+
+    [TestCase("#\"2026-01-31T23:59:59.1234567-03:30\" | next-month", "2026-02-28T23:59:59.1234567-03:30")]
+    [TestCase("#\"2024-02-29T01:00:00.1234567+02:00\" | change-of-year(2025)", "2025-02-28T01:00:00.1234567+02:00")]
+    [TestCase("#\"2026-07-15T00:30:00+02:00\" | first-of-month", "2026-07-01T00:00:00+02:00")]
+    [TestCase("#\"2026-07-15T00:30:00+02:00\" | floor-hour", "2026-07-15T00:00:00+02:00")]
+    [TestCase("#\"2026-07-15T00:30:00+02:00\" | next-day | to-offset(\"+00:00\")", "2026-07-15T22:30:00+00:00")]
+    [TestCase("#\"2026-07-15T00:30:00+02:00\" | clamp(#\"2026-07-15T00:00:00Z\", #\"2026-07-15T12:00:00Z\")", "2026-07-15T02:00:00+02:00")]
+    public void DateTimeOffset_ArithmeticPreservesOffset(string expression, string expected)
+    {
+        var result = (DateTimeOffset)TestExpression.Create(expression).Evaluate(null)!;
+        Assert.That(result.EqualsExact(DateTimeOffset.Parse(expected, CultureInfo.InvariantCulture)), Is.True);
+    }
+
+    [Test]
+    public void DateTimeOffset_DurationUsesInstants()
+    {
+        var result = TestExpression.Create("#\"2026-07-15T10:00:00+02:00\" | duration-between(#\"2026-07-15T07:00:00Z\")").Evaluate(null);
+        Assert.That(result, Is.EqualTo(TimeSpan.FromHours(1)));
+    }
+
+    [Test]
+    public void OffsetTemporalFunctions_ExposeTypedContractsAndPreserveNull()
+    {
+        var value = new DateTimeOffset(2026, 7, 15, 0, 30, 0, TimeSpan.FromHours(2));
+        IFunction<DateTimeOffset?, DateTimeOffset?> next = new NextDay();
+        IFunction<DateTimeOffset?, int?> hour = new HourOfDay();
+        Assert.Multiple(() =>
+        {
+            Assert.That(next.Evaluate(value)!.Value.EqualsExact(value.AddDays(1)), Is.True);
+            Assert.That(next.Evaluate(null), Is.Null);
+            Assert.That(hour.Evaluate(value), Is.EqualTo(0));
+            Assert.That(hour.Evaluate(null), Is.Null);
+            Assert.That(new ChangeOfHour(() => 24).Evaluate(value), Is.SameAs(Null.Instance));
+        });
+    }
+
+    [Test]
+    public void OffsetClamp_RejectsMixedBoundsAndPreservesInputOffset()
+    {
+        var value = new DateTimeOffset(2026, 7, 15, 10, 0, 0, TimeSpan.FromHours(2));
+        var min = value.AddHours(-1).ToUniversalTime();
+        var max = value.AddHours(1).ToUniversalTime();
+        Assert.Multiple(() =>
+        {
+            Assert.That(((DateTimeOffset)new Clamp(() => min, () => max).Evaluate(value)!).EqualsExact(value), Is.True);
+            Assert.That(((DateTimeOffset)new Clamp(() => min, () => max).Evaluate(value.AddHours(2))!).EqualsExact(max.ToOffset(value.Offset)), Is.True);
+            Assert.That(new Clamp(() => min.DateTime, () => max).Evaluate(value), Is.Null);
+            Assert.That(new Clamp(() => min, () => max.DateTime).Evaluate(value), Is.Null);
+            Assert.That(new Clamp(() => min, () => max).Evaluate(value.DateTime), Is.Null);
+            Assert.That(new Clamp(() => min.DateTime, () => max).Evaluate(value.DateTime), Is.Null);
+        });
+    }
+
+    [Conformance]
+    public void NextMonth_Valid_Offset(DateTimeOffset value, DateTimeOffset expected)
+        => Assert.That(((DateTimeOffset)new NextMonth().Evaluate(value)!).EqualsExact(expected), Is.True);
+
+    [Conformance]
+    public void DurationBetween_Valid_Offset(DateTimeOffset value, DateTimeOffset previous, TimeSpan expected)
+        => Assert.That(new DurationBetween(() => previous).Evaluate(value), Is.EqualTo(expected));
+
+    [Test]
+    public void DurationBetween_MixedTypes_ReturnsNull()
+    {
+        var value = new DateTime(2026, 7, 15, 10, 0, 0);
+        var offset = new DateTimeOffset(value, TimeSpan.FromHours(2));
+        Assert.Multiple(() =>
+        {
+            Assert.That(new DurationBetween(() => value).Evaluate(offset), Is.Null);
+            Assert.That(new DurationBetween(() => offset).Evaluate(value), Is.Null);
+        });
+    }
+
     [Conformance]
     public void Clamp_Valid(object value, DateTime min, DateTime max, DateTime expected)
         => Assert.That(new Clamp(() => min, () => max)

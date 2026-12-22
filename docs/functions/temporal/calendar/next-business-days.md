@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 next-business-days(
     count: integer
 ) → date
@@ -41,9 +41,17 @@ Returns a new date value corresponding to the date passed as the argument, count
 ```
 {% endraw %}
 
+
+
+
 ## Argument evaluation
 
 - **`count`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  
