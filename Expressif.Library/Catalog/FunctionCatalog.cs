@@ -199,20 +199,25 @@ public sealed class FunctionCatalog
                 if (parameter.Omission is null)
                     continue;
 
-                var hasValue = parameter.Omission.Value.ValueKind != JsonValueKind.Undefined;
-                var hasSource = !string.IsNullOrWhiteSpace(parameter.Omission.Source);
-                switch (parameter.Omission.Mode)
-                {
-                    case ParameterOmissionMode.Constant when !hasValue || hasSource:
-                        throw new InvalidOperationException($"{member} must declare exactly one constant omission value.");
-                    case ParameterOmissionMode.EmptyVariadic when !parameter.Variadic || hasValue || hasSource:
-                        throw new InvalidOperationException($"{member} can use empty-variadic omission only for a variadic parameter.");
-                    case ParameterOmissionMode.Absent when hasValue || hasSource:
-                        throw new InvalidOperationException($"{member} cannot attach a value or source to absent omission.");
-                    case ParameterOmissionMode.EnvironmentDerived when hasValue || !hasSource:
-                        throw new InvalidOperationException($"{member} must name the source of environment-derived omission.");
-                }
+                ValidateOmissionValue(parameter, member);
             }
+        }
+    }
+
+    private static void ValidateOmissionValue(FunctionParameterDocumentation parameter, string member)
+    {
+        var hasValue = parameter.Omission!.Value.ValueKind != JsonValueKind.Undefined;
+        var hasSource = !string.IsNullOrWhiteSpace(parameter.Omission.Source);
+        switch (parameter.Omission.Mode)
+        {
+            case ParameterOmissionMode.Constant when !hasValue || hasSource:
+                throw new InvalidOperationException($"{member} must declare exactly one constant omission value.");
+            case ParameterOmissionMode.EmptyVariadic when !parameter.Variadic || hasValue || hasSource:
+                throw new InvalidOperationException($"{member} can use empty-variadic omission only for a variadic parameter.");
+            case ParameterOmissionMode.Absent when hasValue || hasSource:
+                throw new InvalidOperationException($"{member} cannot attach a value or source to absent omission.");
+            case ParameterOmissionMode.EnvironmentDerived when hasValue || !hasSource:
+                throw new InvalidOperationException($"{member} must name the source of environment-derived omission.");
         }
     }
 
@@ -246,14 +251,7 @@ public sealed class FunctionCatalog
             }
             if (schema.Classification == "fixed")
             {
-                EnsureNoSchemaDetails(schema, member);
-                if (schema.DynamicReason is not null)
-                    throw new InvalidOperationException($"{member} can declare a dynamic reason only when classified as dynamic.");
-                if (string.IsNullOrWhiteSpace(function.Input) || string.IsNullOrWhiteSpace(function.Output))
-                {
-                    throw new InvalidOperationException(
-                        $"{member} must declare canonical input and output types on the function.");
-                }
+                ValidateFixedSchema(function, schema, member);
                 continue;
             }
             if (schema.Classification == "dynamic")
@@ -267,44 +265,73 @@ public sealed class FunctionCatalog
                 throw new InvalidOperationException($"{member} can declare a dynamic reason only when classified as dynamic.");
             if (schema.Classification == "intrinsic")
             {
-                if (string.IsNullOrWhiteSpace(schema.Intrinsic))
-                    throw new InvalidOperationException($"{member} must name its intrinsic.");
-                if (schema.Input is not null || schema.Output is not null
-                    || schema.Parameters is not null || schema.Nullability is not null
-                    || schema.NullableWhen is not null)
-                {
-                    throw new InvalidOperationException(
-                        $"{member} cannot combine an intrinsic with a declarative contract.");
-                }
+                ValidateIntrinsicSchema(schema, member);
                 continue;
             }
-            if (string.IsNullOrWhiteSpace(schema.Input) || string.IsNullOrWhiteSpace(schema.Output))
-                throw new InvalidOperationException($"{member} must declare both input and output expressions.");
-            if (schema.Intrinsic is not null)
-                throw new InvalidOperationException($"{member} cannot combine an intrinsic with a declarative contract.");
-            if (schema.Nullability is not null && schema.Nullability != "propagate-input")
-                throw new InvalidOperationException($"{member} has unsupported nullability policy '{schema.Nullability}'.");
-            if (schema.Nullability is not null && schema.NullableWhen is not null)
-                throw new InvalidOperationException($"{member} cannot combine legacy and conditional nullability policies.");
-            var parameterNames = function.Parameters.Select(parameter => parameter.Name).ToHashSet(StringComparer.Ordinal);
-            var invalidNullableSource = schema.NullableWhen?.FirstOrDefault(
-                source => source != "input" && !parameterNames.Contains(source));
-            if (invalidNullableSource is not null)
-                throw new InvalidOperationException($"{member} references unknown nullable source '{invalidNullableSource}'.");
-            var unknown = schema.Parameters?.Keys.FirstOrDefault(parameter => !parameterNames.Contains(parameter));
-            if (unknown is not null)
-            {
-                throw new InvalidOperationException($"{member} references unknown parameter '{unknown}'.");
-            }
-            var invalidCombination = schema.Parameters?.FirstOrDefault(parameter =>
-                parameter.Value.Combine is not null
-                && (parameter.Value.Output is null || parameter.Value.Combine is not ("union" or "tuple")));
-            if (invalidCombination is { Value.Combine: not null })
-            {
-                throw new InvalidOperationException(
-                    $"{member} parameter '{invalidCombination.Value.Key}' has unsupported combination "
-                    + $"'{invalidCombination.Value.Value.Combine}'.");
-            }
+            ValidateContractSchema(schema, member);
+            ValidateSchemaReferences(function, schema, member);
+            ValidateSchemaCombinations(schema, member);
+        }
+    }
+
+    private static void ValidateFixedSchema(FunctionDocumentation function, FunctionSchemaDocumentation schema, string member)
+    {
+        EnsureNoSchemaDetails(schema, member);
+        if (schema.DynamicReason is not null)
+            throw new InvalidOperationException($"{member} can declare a dynamic reason only when classified as dynamic.");
+        if (string.IsNullOrWhiteSpace(function.Input) || string.IsNullOrWhiteSpace(function.Output))
+            throw new InvalidOperationException($"{member} must declare canonical input and output types on the function.");
+    }
+
+    private static void ValidateIntrinsicSchema(FunctionSchemaDocumentation schema, string member)
+    {
+        if (string.IsNullOrWhiteSpace(schema.Intrinsic))
+            throw new InvalidOperationException($"{member} must name its intrinsic.");
+        if (schema.Input is not null || schema.Output is not null
+            || schema.Parameters is not null || schema.Nullability is not null
+            || schema.NullableWhen is not null)
+        {
+            throw new InvalidOperationException(
+                $"{member} cannot combine an intrinsic with a declarative contract.");
+        }
+    }
+
+    private static void ValidateContractSchema(FunctionSchemaDocumentation schema, string member)
+    {
+        if (string.IsNullOrWhiteSpace(schema.Input) || string.IsNullOrWhiteSpace(schema.Output))
+            throw new InvalidOperationException($"{member} must declare both input and output expressions.");
+        if (schema.Intrinsic is not null)
+            throw new InvalidOperationException($"{member} cannot combine an intrinsic with a declarative contract.");
+        if (schema.Nullability is not null && schema.Nullability != "propagate-input")
+            throw new InvalidOperationException($"{member} has unsupported nullability policy '{schema.Nullability}'.");
+        if (schema.Nullability is not null && schema.NullableWhen is not null)
+            throw new InvalidOperationException($"{member} cannot combine legacy and conditional nullability policies.");
+    }
+
+    private static void ValidateSchemaReferences(FunctionDocumentation function, FunctionSchemaDocumentation schema, string member)
+    {
+        var parameterNames = function.Parameters.Select(parameter => parameter.Name).ToHashSet(StringComparer.Ordinal);
+        var invalidNullableSource = schema.NullableWhen?.FirstOrDefault(
+            source => source != "input" && !parameterNames.Contains(source));
+        if (invalidNullableSource is not null)
+            throw new InvalidOperationException($"{member} references unknown nullable source '{invalidNullableSource}'.");
+        var unknown = schema.Parameters?.Keys.FirstOrDefault(parameter => !parameterNames.Contains(parameter));
+        if (unknown is not null)
+        {
+            throw new InvalidOperationException($"{member} references unknown parameter '{unknown}'.");
+        }
+    }
+
+    private static void ValidateSchemaCombinations(FunctionSchemaDocumentation schema, string member)
+    {
+        var invalidCombination = schema.Parameters?.FirstOrDefault(parameter =>
+            parameter.Value.Combine is not null
+            && (parameter.Value.Output is null || parameter.Value.Combine is not ("union" or "tuple")));
+        if (invalidCombination is { Value.Combine: not null })
+        {
+            throw new InvalidOperationException(
+                $"{member} parameter '{invalidCombination.Value.Key}' has unsupported combination "
+                + $"'{invalidCombination.Value.Value.Combine}'.");
         }
     }
 

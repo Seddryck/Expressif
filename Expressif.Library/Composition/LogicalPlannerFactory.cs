@@ -48,6 +48,60 @@ public static class LogicalPlannerFactory
         CoercionRegistry coercions,
         ITypeRegistry types) : ILogicalPlanningContext
     {
+        private static PlannerSchemaDescriptor? DescribeSchema(FunctionSchemaDocumentation? schema)
+            => schema is null
+                ? null
+                : new PlannerSchemaDescriptor(
+                    schema.Input,
+                    schema.Output,
+                    schema.Parameters?.ToDictionary(
+                        parameter => parameter.Key,
+                        parameter => new PlannerParameterSchemaDescriptor(
+                            parameter.Value.Input,
+                            parameter.Value.Output,
+                            parameter.Value.Combine),
+                        StringComparer.Ordinal),
+                    schema.Intrinsic,
+                    schema.Nullability,
+                    schema.Classification,
+                    schema.DynamicReason,
+                    schema.NullableWhen);
+
+        private static PlannerFunctionMetadata DescribeFunction(FunctionDocumentation function, string implementationKind)
+        {
+            return new PlannerFunctionMetadata(
+                new PlannerFunctionDescriptor(
+                    function.Name,
+                    string.IsNullOrWhiteSpace(function.Input) ? "any" : function.Input,
+                    string.IsNullOrWhiteSpace(function.Output) ? "any" : function.Output,
+                    function.Traversal is null
+                        ? null
+                        : new PlannerTraversalDescriptor(function.Traversal.Source, function.Traversal.Selection),
+                    function.Semantics is null
+                        ? null
+                        : new PlannerSemanticsDescriptor(
+                            function.Semantics.Cardinality,
+                            function.Semantics.Dependency,
+                            function.Semantics.Ordering),
+                    implementationKind,
+                    DescribeSchema(function.Schema),
+                    function.Namespace),
+                function.Parameters.Select(parameter => new PlannerParameterMetadata(
+                    new PlannerParameterDescriptor(
+                        parameter.Name,
+                        parameter.TypeOrKind,
+                        parameter.Optional,
+                        parameter.Variadic,
+                        parameter.MinimumCardinality,
+                        parameter.Evaluation is null
+                            ? null
+                            : new PlannerEvaluationDescriptor(
+                                parameter.Evaluation.Frequency,
+                                parameter.Evaluation.Source,
+                                parameter.Evaluation.Context)),
+                    DescribeOmission(parameter.Omission))).ToArray());
+        }
+
         public PlannerFunctionMetadata? FindFunction(
             string name,
             string? expectedKind = null,
@@ -65,53 +119,7 @@ public static class LogicalPlannerFactory
             var implementationKind = function is not null && function.Incremental
                 ? "accumulator"
                 : function?.Kind;
-            return function is null ? null : new PlannerFunctionMetadata(
-                new PlannerFunctionDescriptor(
-                    function.Name,
-                    string.IsNullOrWhiteSpace(function.Input) ? "any" : function.Input,
-                    string.IsNullOrWhiteSpace(function.Output) ? "any" : function.Output,
-                    function.Traversal is null
-                        ? null
-                        : new PlannerTraversalDescriptor(function.Traversal.Source, function.Traversal.Selection),
-                    function.Semantics is null
-                        ? null
-                        : new PlannerSemanticsDescriptor(
-                            function.Semantics.Cardinality,
-                            function.Semantics.Dependency,
-                            function.Semantics.Ordering),
-                    implementationKind!,
-                    function.Schema is null
-                        ? null
-                        : new PlannerSchemaDescriptor(
-                            function.Schema.Input,
-                            function.Schema.Output,
-                            function.Schema.Parameters?.ToDictionary(
-                                parameter => parameter.Key,
-                                parameter => new PlannerParameterSchemaDescriptor(
-                                    parameter.Value.Input,
-                                    parameter.Value.Output,
-                                    parameter.Value.Combine),
-                                StringComparer.Ordinal),
-                            function.Schema.Intrinsic,
-                            function.Schema.Nullability,
-                            function.Schema.Classification,
-                            function.Schema.DynamicReason,
-                            function.Schema.NullableWhen),
-                    function.Namespace),
-                function.Parameters.Select(parameter => new PlannerParameterMetadata(
-                    new PlannerParameterDescriptor(
-                        parameter.Name,
-                        parameter.TypeOrKind,
-                        parameter.Optional,
-                        parameter.Variadic,
-                        parameter.MinimumCardinality,
-                        parameter.Evaluation is null
-                            ? null
-                            : new PlannerEvaluationDescriptor(
-                                parameter.Evaluation.Frequency,
-                                parameter.Evaluation.Source,
-                                parameter.Evaluation.Context)),
-                    DescribeOmission(parameter.Omission))).ToArray());
+            return function is null ? null : DescribeFunction(function, implementationKind!);
         }
 
         private FunctionDocumentation? Find(string name, string? kind, int? argumentCount)

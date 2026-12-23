@@ -415,40 +415,29 @@ public sealed class LogicalPlanner
                 arguments.Add(Raw(name, value));
                 continue;
             }
-            var reference = value switch
-            {
-                TupleBindingShorthandSyntax direct => direct,
-                OpenExpressionSyntax { Source: null, Pipeline: [TupleBindingShorthandSyntax nested] } => nested,
-                _ => null,
-            };
-            if (reference is null || reference.Direction == TupleBindingDirection.Prefix)
-                throw Error("The comparer for 'sort-term' must be a tuple-bound callable reference such as compare-numeric~.", value);
-            arguments.Add(Raw(name, SyntheticCall(
-                "callable-reference",
-                ("name", new LogicalLiteral("text", reference.Name)))));
+            arguments.Add(PlanComparerReference(name, value));
         }
         return arguments;
     }
 
+    private RawArgument PlanComparerReference(string? name, ExpressionSyntax value)
+    {
+        var reference = value switch
+        {
+            TupleBindingShorthandSyntax direct => direct,
+            OpenExpressionSyntax { Source: null, Pipeline: [TupleBindingShorthandSyntax nested] } => nested,
+            _ => null,
+        };
+        if (reference is null || reference.Direction == TupleBindingDirection.Prefix)
+            throw Error("The comparer for 'sort-term' must be a tuple-bound callable reference such as compare-numeric~.", value);
+        return Raw(name, SyntheticCall(
+            "callable-reference",
+            ("name", new LogicalLiteral("text", reference.Name))));
+    }
+
     private LogicalCall PlanSortCriterion(ExpressionSyntax syntax)
     {
-        BinaryExpressionSyntax? mapping = null;
-        IReadOnlyList<ExpressionSyntax> modifiers = [];
-        if (syntax is BinaryExpressionSyntax direct)
-        {
-            mapping = direct;
-        }
-        else if (syntax is OpenExpressionSyntax { Source: BinaryExpressionSyntax source } open)
-        {
-            mapping = source;
-            modifiers = open.Pipeline;
-        }
-        else if (syntax is OpenExpressionSyntax { Source: null } openWithoutSource
-            && openWithoutSource.Pipeline.FirstOrDefault() is BinaryExpressionSyntax first)
-        {
-            mapping = first;
-            modifiers = openWithoutSource.Pipeline.Skip(1).ToArray();
-        }
+        var (mapping, modifiers) = GetSortMapping(syntax);
         if (mapping is not { Operator.Text: "->", Right: TypeLiteralSyntax type })
             throw Error("A sort-by criterion must use the form expression -> :type.", syntax);
         var ascending = true;
@@ -472,6 +461,28 @@ public sealed class LogicalPlanner
             ("type", PlanType(type)),
             ("ascending", Literal(ascending)),
             ("nulls-first", Literal(nullsFirst)));
+    }
+
+    private static (BinaryExpressionSyntax? Mapping, IReadOnlyList<ExpressionSyntax> Modifiers) GetSortMapping(ExpressionSyntax syntax)
+    {
+        BinaryExpressionSyntax? mapping = null;
+        IReadOnlyList<ExpressionSyntax> modifiers = [];
+        if (syntax is BinaryExpressionSyntax direct)
+        {
+            mapping = direct;
+        }
+        else if (syntax is OpenExpressionSyntax { Source: BinaryExpressionSyntax source } open)
+        {
+            mapping = source;
+            modifiers = open.Pipeline;
+        }
+        else if (syntax is OpenExpressionSyntax { Source: null } openWithoutSource
+            && openWithoutSource.Pipeline.FirstOrDefault() is BinaryExpressionSyntax first)
+        {
+            mapping = first;
+            modifiers = openWithoutSource.Pipeline.Skip(1).ToArray();
+        }
+        return (mapping, modifiers);
     }
 
     private LogicalValue PlanArgument(ExpressionSyntax syntax, string? expectedKind = null)
@@ -794,6 +805,35 @@ public sealed class LogicalPlanner
                 throw new LogicalPlanningException($"Function '{functionName}' does not accept arguments.");
             return [];
         }
+        var associated = AssociateArguments(functionName, parameters, supplied);
+        var result = new List<LogicalArgument>();
+        foreach (var parameter in parameters)
+        {
+            var matches = associated.Where(item => ReferenceEquals(item.Parameter, parameter)).ToArray();
+            foreach (var match in matches)
+                result.Add(PlanExplicitArgument(parameter, match.Argument, match.EntryName));
+            if (matches.Length == 0)
+            {
+                if (!parameter.Descriptor.Optional)
+                {
+                    if (allowMissingRequired || parameter.Descriptor.Variadic)
+                        continue;
+                    throw new LogicalPlanningException(
+                        $"Required parameter '{parameter.Descriptor.Name}' was not supplied to '{functionName}'.");
+                }
+                result.Add(new LogicalArgument(
+                    parameter.Descriptor,
+                    null,
+                    IsSpread: false,
+                    IsExplicit: false,
+                    parameter.Omission));
+            }
+        }
+        return result;
+    }
+
+    private static List<(PlannerParameterMetadata Parameter, RawArgument Argument, string? EntryName)> AssociateArguments(string functionName, IReadOnlyList<PlannerParameterMetadata> parameters, IReadOnlyList<RawArgument> supplied)
+    {
         var associated = new List<(PlannerParameterMetadata Parameter, RawArgument Argument, string? EntryName)>();
         var positionalIndex = 0;
         foreach (var argument in supplied)
@@ -830,43 +870,19 @@ public sealed class LogicalPlanner
             }
             associated.Add((parameter, argument, entryName));
         }
-        var result = new List<LogicalArgument>();
-        foreach (var parameter in parameters)
-        {
-            var matches = associated.Where(item => ReferenceEquals(item.Parameter, parameter)).ToArray();
-            foreach (var match in matches)
-            {
-                var value = match.Argument.Value
-                    ?? (parameter.Descriptor.Type == "text"
-                        && TryGetBareFunctionName(match.Argument.Syntax!, out var bareName)
-                            ? new LogicalLiteral("text", bareName)
-                            : PlanArgument(match.Argument.Syntax!, ExpectedKind(parameter)));
-                if (match.EntryName is not null)
-                    value = PlanNamedEntry(match.EntryName, value);
-                result.Add(new LogicalArgument(
-                    parameter.Descriptor,
-                    value,
-                    match.Argument.IsSpread,
-                    IsExplicit: true));
-            }
-            if (matches.Length == 0)
-            {
-                if (!parameter.Descriptor.Optional)
-                {
-                    if (allowMissingRequired || parameter.Descriptor.Variadic)
-                        continue;
-                    throw new LogicalPlanningException(
-                        $"Required parameter '{parameter.Descriptor.Name}' was not supplied to '{functionName}'.");
-                }
-                result.Add(new LogicalArgument(
-                    parameter.Descriptor,
-                    null,
-                    IsSpread: false,
-                    IsExplicit: false,
-                    parameter.Omission));
-            }
-        }
-        return result;
+        return associated;
+    }
+
+    private LogicalArgument PlanExplicitArgument(PlannerParameterMetadata parameter, RawArgument argument, string? entryName)
+    {
+        var value = argument.Value
+            ?? (parameter.Descriptor.Type == "text"
+                && TryGetBareFunctionName(argument.Syntax!, out var bareName)
+                    ? new LogicalLiteral("text", bareName)
+                    : PlanArgument(argument.Syntax!, ExpectedKind(parameter)));
+        if (entryName is not null)
+            value = PlanNamedEntry(entryName, value);
+        return new LogicalArgument(parameter.Descriptor, value, argument.IsSpread, IsExplicit: true);
     }
 
     private LogicalCall SyntheticCall(string name, params (string Name, LogicalValue Value)[] arguments)

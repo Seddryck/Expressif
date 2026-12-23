@@ -78,10 +78,7 @@ public sealed class LegacyTupleBindingAnalyzer
             || !LegacyTupleBindingRules.IsCandidate(consumer, operation.Expression)) return;
         var callable = operation.Expression.Members.First();
         if (!functions.TryResolve(callable.Name, out var type) && !predicates.TryResolve(callable.Name, out type)) return;
-        var directional = consumer is MapOver or MapWith;
-        if (!directional && !LegacyTupleBindingRules.HasBinarySignature(type)) return;
-        var candidates = TupleBindingCapabilities.Describe(type).Where(signature => directional
-            || signature.Constructor.GetParameters().Length == 1).ToArray();
+        var candidates = SelectCandidates(consumer, type);
         if (candidates.Length == 0) return;
         var invocations = KnownInvocations(consumer, input, parameters.ElementAtOrDefault(1));
         var analyzer = new TupleBindingAnalyzer(functions);
@@ -90,6 +87,15 @@ public sealed class LegacyTupleBindingAnalyzer
             && invocations.All(tuple => IsKnown(tuple) && analyzer.Inspect(bind, tuple).Failure is null);
         var selected = SelectSignatures(type, candidates, invocations, ref valid);
         uses.Add(CreateUse(consumer, callable, type, candidates, selected, valid));
+    }
+
+    private static TupleBindingSignature[] SelectCandidates(string consumer, Type type)
+    {
+        var directional = consumer is MapOver or MapWith;
+        if (!directional && !LegacyTupleBindingRules.HasBinarySignature(type)) return [];
+        var candidates = TupleBindingCapabilities.Describe(type).Where(signature => directional
+            || signature.Constructor.GetParameters().Length == 1).ToArray();
+        return candidates;
     }
 
     private static LegacyTupleBindingUse CreateUse(string consumer, BoundFunction callable, Type type,

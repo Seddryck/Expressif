@@ -55,29 +55,7 @@ public class MetadataCompletenessTest
             if (!hasOmission)
                 continue;
 
-            var mode = omission.GetProperty("Mode").GetString();
-            var hasValue = omission.TryGetProperty("Value", out _);
-            var hasSource = omission.TryGetProperty("Source", out var source)
-                && !string.IsNullOrWhiteSpace(source.GetString());
-            switch (mode)
-            {
-                case "constant" when !hasValue || hasSource:
-                    failures.Add($"{description} must declare exactly one constant omission value.");
-                    break;
-                case "empty-variadic" when hasValue || hasSource
-                    || !parameter.TryGetProperty("Variadic", out var variadic) || !variadic.GetBoolean():
-                    failures.Add($"{description} can use empty-variadic omission only without a value or source on a variadic parameter.");
-                    break;
-                case "absent" when hasValue || hasSource:
-                    failures.Add($"{description} cannot attach a value or source to absent omission.");
-                    break;
-                case "environment-derived" when hasValue || !hasSource:
-                    failures.Add($"{description} must name the source of environment-derived omission.");
-                    break;
-                case not ("constant" or "empty-variadic" or "absent" or "environment-derived"):
-                    failures.Add($"{description} uses unsupported omission mode '{mode}'.");
-                    break;
-            }
+            ValidateOmission(parameter, omission, description, failures);
         }
 
         Assert.That(failures, Is.Empty, string.Join(Environment.NewLine, failures));
@@ -95,6 +73,33 @@ public class MetadataCompletenessTest
             .ToArray();
 
         Assert.That(failures, Is.Empty, string.Join(", ", failures));
+    }
+
+    private static void ValidateOmission(JsonElement parameter, JsonElement omission, string description, List<string> failures)
+    {
+        var mode = omission.GetProperty("Mode").GetString();
+        var hasValue = omission.TryGetProperty("Value", out _);
+        var hasSource = omission.TryGetProperty("Source", out var source)
+            && !string.IsNullOrWhiteSpace(source.GetString());
+        switch (mode)
+        {
+            case "constant" when !hasValue || hasSource:
+                failures.Add($"{description} must declare exactly one constant omission value.");
+                break;
+            case "empty-variadic" when hasValue || hasSource
+                || !parameter.TryGetProperty("Variadic", out var variadic) || !variadic.GetBoolean():
+                failures.Add($"{description} can use empty-variadic omission only without a value or source on a variadic parameter.");
+                break;
+            case "absent" when hasValue || hasSource:
+                failures.Add($"{description} cannot attach a value or source to absent omission.");
+                break;
+            case "environment-derived" when hasValue || !hasSource:
+                failures.Add($"{description} must name the source of environment-derived omission.");
+                break;
+            case not ("constant" or "empty-variadic" or "absent" or "environment-derived"):
+                failures.Add($"{description} uses unsupported omission mode '{mode}'.");
+                break;
+        }
     }
 
     private static void AssertComplete(string kind, IEnumerable<OperatorMetadata> runtimeOperators)

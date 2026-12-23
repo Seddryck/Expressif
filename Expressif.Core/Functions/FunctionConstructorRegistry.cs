@@ -86,39 +86,44 @@ internal sealed class FunctionConstructorRegistry
             {
                 foreach (var parameter in target.GetParameters())
                 {
-                    var attribute = parameter.GetCustomAttribute<AcceptedExpressionShapeAttribute>();
-                    if (attribute is null)
-                        continue;
-                    if (!Enum.IsDefined(attribute.Shape))
-                        throw InvalidShapeMetadata(type, parameter, "unknown expression shape");
-                    var expectedType = attribute.Shape switch
-                    {
-                        AcceptedExpressionShape.DirectFieldSelector => typeof(NamedFieldSelector),
-                        AcceptedExpressionShape.OpenExpression => typeof(Func<IFunction>),
-                        AcceptedExpressionShape.CallableReference => parameter.ParameterType,
-                        _ => throw InvalidShapeMetadata(type, parameter, "unknown expression shape"),
-                    };
-                    if (parameter.ParameterType != expectedType)
-                    {
-                        throw InvalidShapeMetadata(type, parameter,
-                            $"{attribute.Shape} requires a {expectedType.Name} runtime parameter");
-                    }
-                    if (attribute.Shape == AcceptedExpressionShape.CallableReference
-                        && (!parameter.ParameterType.IsGenericType
-                            || parameter.ParameterType.GetGenericTypeDefinition() != typeof(Func<>)))
-                    {
-                        throw InvalidShapeMetadata(type, parameter,
-                            "CallableReference requires a zero-input provider delegate");
-                    }
-                    var name = parameter.Name!.ToKebabCase();
-                    if (shapes.TryGetValue(name, out var previous) && previous != attribute.Shape)
-                        throw InvalidShapeMetadata(type, parameter, "equivalent overload parameters must use the same expression shape");
-                    shapes[name] = attribute.Shape;
+                    ValidateShape(type, parameter, shapes);
                 }
             }
             result.Add(type, targets);
         }
         return result;
+    }
+
+    private static void ValidateShape(Type type, ParameterInfo parameter, Dictionary<string, AcceptedExpressionShape> shapes)
+    {
+        var attribute = parameter.GetCustomAttribute<AcceptedExpressionShapeAttribute>();
+        if (attribute is null)
+            return;
+        if (!Enum.IsDefined(attribute.Shape))
+            throw InvalidShapeMetadata(type, parameter, "unknown expression shape");
+        var expectedType = attribute.Shape switch
+        {
+            AcceptedExpressionShape.DirectFieldSelector => typeof(NamedFieldSelector),
+            AcceptedExpressionShape.OpenExpression => typeof(Func<IFunction>),
+            AcceptedExpressionShape.CallableReference => parameter.ParameterType,
+            _ => throw InvalidShapeMetadata(type, parameter, "unknown expression shape"),
+        };
+        if (parameter.ParameterType != expectedType)
+        {
+            throw InvalidShapeMetadata(type, parameter,
+                $"{attribute.Shape} requires a {expectedType.Name} runtime parameter");
+        }
+        if (attribute.Shape == AcceptedExpressionShape.CallableReference
+            && (!parameter.ParameterType.IsGenericType
+                || parameter.ParameterType.GetGenericTypeDefinition() != typeof(Func<>)))
+        {
+            throw InvalidShapeMetadata(type, parameter,
+                "CallableReference requires a zero-input provider delegate");
+        }
+        var name = parameter.Name!.ToKebabCase();
+        if (shapes.TryGetValue(name, out var previous) && previous != attribute.Shape)
+            throw InvalidShapeMetadata(type, parameter, "equivalent overload parameters must use the same expression shape");
+        shapes[name] = attribute.Shape;
     }
 
     private static InvalidOperationException InvalidShapeMetadata(Type type, ParameterInfo parameter, string reason)
@@ -133,23 +138,7 @@ internal sealed class FunctionConstructorRegistry
             var omission = parameter.GetCustomAttribute<ArgumentOmissionAttribute>();
             if (omission is not null)
             {
-                if (!Enum.IsDefined(omission.Mode))
-                    throw InvalidContract(type, parameter, "unknown omission mode");
-                if (omission.Mode == ArgumentOmissionMode.EmptyVariadic
-                    && parameter.GetCustomAttribute<ArgumentPackingAttribute>() is not
-                        { Mode: ArgumentPackingMode.Variadic })
-                {
-                    throw InvalidContract(type, parameter, "empty-variadic omission requires variadic packing");
-                }
-                if (omission.Mode == ArgumentOmissionMode.Absent
-                    && (!parameter.IsOptional || nullability.Create(parameter).ReadState != NullabilityState.Nullable))
-                {
-                    throw InvalidContract(type, parameter, "absent omission requires an optional nullable parameter");
-                }
-                var name = parameter.Name!.ToKebabCase();
-                if (omissions.TryGetValue(name, out var previous) && previous != omission.Mode)
-                    throw InvalidContract(type, parameter, "equivalent overload parameters must use the same omission mode");
-                omissions[name] = omission.Mode;
+                ValidateOmission(type, parameter, omission, nullability, omissions);
             }
 
             var lifetime = parameter.GetCustomAttribute<ProviderLifetimeAttribute>();
@@ -167,6 +156,27 @@ internal sealed class FunctionConstructorRegistry
             if (role == ArgumentRole.Accumulator && lifetime.Lifetime != ProviderLifetime.FreshPerRequest)
                 throw InvalidContract(type, parameter, "accumulator providers must be fresh per request");
         }
+    }
+
+    private static void ValidateOmission(Type type, ParameterInfo parameter, ArgumentOmissionAttribute omission, NullabilityInfoContext nullability, Dictionary<string, ArgumentOmissionMode> omissions)
+    {
+        if (!Enum.IsDefined(omission.Mode))
+            throw InvalidContract(type, parameter, "unknown omission mode");
+        if (omission.Mode == ArgumentOmissionMode.EmptyVariadic
+            && parameter.GetCustomAttribute<ArgumentPackingAttribute>() is not
+                { Mode: ArgumentPackingMode.Variadic })
+        {
+            throw InvalidContract(type, parameter, "empty-variadic omission requires variadic packing");
+        }
+        if (omission.Mode == ArgumentOmissionMode.Absent
+            && (!parameter.IsOptional || nullability.Create(parameter).ReadState != NullabilityState.Nullable))
+        {
+            throw InvalidContract(type, parameter, "absent omission requires an optional nullable parameter");
+        }
+        var name = parameter.Name!.ToKebabCase();
+        if (omissions.TryGetValue(name, out var previous) && previous != omission.Mode)
+            throw InvalidContract(type, parameter, "equivalent overload parameters must use the same omission mode");
+        omissions[name] = omission.Mode;
     }
 
     private static InvalidOperationException InvalidContract(Type type, ParameterInfo parameter, string reason)
@@ -188,33 +198,38 @@ internal sealed class FunctionConstructorRegistry
             {
                 foreach (var parameter in target.GetParameters())
                 {
-                    var attribute = parameter.GetCustomAttribute<ArgumentRoleAttribute>()
-                        ?? throw InvalidRoleMetadata(type, parameter, "every parameter in a role-annotated constructor must declare a role");
-                    if (!Enum.IsDefined(attribute.Role))
-                        throw InvalidRoleMetadata(type, parameter, "unknown semantic role");
-                    if (attribute.AllowValueExpression && attribute.Role != ArgumentRole.Predicate)
-                        throw InvalidRoleMetadata(type, parameter, "value expressions are supported only for predicate roles");
-                    var expectedType = attribute.Role switch
-                    {
-                        ArgumentRole.Predicate => typeof(Func<Predicates.IPredicate>),
-                        ArgumentRole.Transformation => typeof(Func<IFunction>),
-                        ArgumentRole.Accumulator => typeof(Func<Accumulation.IIncrementalAggregation>),
-                        _ => throw InvalidRoleMetadata(type, parameter, "unknown semantic role"),
-                    };
-                    if (parameter.ParameterType != expectedType)
-                    {
-                        throw InvalidRoleMetadata(type, parameter,
-                            $"{attribute.Role} requires a {expectedType.Name} provider delegate");
-                    }
-                    var name = parameter.Name!.ToKebabCase();
-                    if (roles.TryGetValue(name, out var previous) && previous != attribute.Role)
-                        throw InvalidRoleMetadata(type, parameter, "equivalent overload parameters must use the same semantic role");
-                    roles[name] = attribute.Role;
+                    ValidateRole(type, parameter, roles);
                 }
             }
             result.Add(type, targets);
         }
         return result;
+    }
+
+    private static void ValidateRole(Type type, ParameterInfo parameter, Dictionary<string, ArgumentRole> roles)
+    {
+        var attribute = parameter.GetCustomAttribute<ArgumentRoleAttribute>()
+            ?? throw InvalidRoleMetadata(type, parameter, "every parameter in a role-annotated constructor must declare a role");
+        if (!Enum.IsDefined(attribute.Role))
+            throw InvalidRoleMetadata(type, parameter, "unknown semantic role");
+        if (attribute.AllowValueExpression && attribute.Role != ArgumentRole.Predicate)
+            throw InvalidRoleMetadata(type, parameter, "value expressions are supported only for predicate roles");
+        var expectedType = attribute.Role switch
+        {
+            ArgumentRole.Predicate => typeof(Func<Predicates.IPredicate>),
+            ArgumentRole.Transformation => typeof(Func<IFunction>),
+            ArgumentRole.Accumulator => typeof(Func<Accumulation.IIncrementalAggregation>),
+            _ => throw InvalidRoleMetadata(type, parameter, "unknown semantic role"),
+        };
+        if (parameter.ParameterType != expectedType)
+        {
+            throw InvalidRoleMetadata(type, parameter,
+                $"{attribute.Role} requires a {expectedType.Name} provider delegate");
+        }
+        var name = parameter.Name!.ToKebabCase();
+        if (roles.TryGetValue(name, out var previous) && previous != attribute.Role)
+            throw InvalidRoleMetadata(type, parameter, "equivalent overload parameters must use the same semantic role");
+        roles[name] = attribute.Role;
     }
 
     private static InvalidOperationException InvalidRoleMetadata(Type type, ParameterInfo parameter, string reason)
@@ -244,24 +259,29 @@ internal sealed class FunctionConstructorRegistry
                     throw InvalidPackingMetadata(type, variadic[1].Parameter, "only one positional variadic parameter is permitted per constructor");
                 foreach (var (parameter, attribute) in variadic)
                 {
-                    var typed = parameter.ParameterType.IsGenericType
-                        && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<>)
-                        && parameter.ParameterType.GetGenericArguments()[0].IsArray;
-                    if (parameter.ParameterType != typeof(Func<object?, object?[]>) && (!typed || attribute!.AllowSpread))
-                    {
-                        throw InvalidPackingMetadata(type, parameter,
-                            attribute!.AllowSpread
-                                ? "spread-aware variadic packing requires Func<object?, object?[]> delegate"
-                                : "variadic packing requires Func<object?, object?[]> or Func<T[]> delegate");
-                    }
-                    if (parameters.Length != 1)
-                        throw InvalidPackingMetadata(type, parameter, "variadic packing requires a single-parameter constructor");
-                    if (!result.TryAdd(type, constructor))
-                        throw InvalidPackingMetadata(type, parameter, "ambiguous variadic constructors");
+                    ValidateVariadic(type, constructor, parameter, attribute!, parameters.Length, result);
                 }
             }
         }
         return result;
+    }
+
+    private static void ValidateVariadic(Type type, ConstructorInfo constructor, ParameterInfo parameter, ArgumentPackingAttribute attribute, int parameterCount, Dictionary<Type, ConstructorInfo> result)
+    {
+        var typed = parameter.ParameterType.IsGenericType
+            && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<>)
+            && parameter.ParameterType.GetGenericArguments()[0].IsArray;
+        if (parameter.ParameterType != typeof(Func<object?, object?[]>) && (!typed || attribute!.AllowSpread))
+        {
+            throw InvalidPackingMetadata(type, parameter,
+                attribute!.AllowSpread
+                    ? "spread-aware variadic packing requires Func<object?, object?[]> delegate"
+                    : "variadic packing requires Func<object?, object?[]> or Func<T[]> delegate");
+        }
+        if (parameterCount != 1)
+            throw InvalidPackingMetadata(type, parameter, "variadic packing requires a single-parameter constructor");
+        if (!result.TryAdd(type, constructor))
+            throw InvalidPackingMetadata(type, parameter, "ambiguous variadic constructors");
     }
 
     private static InvalidOperationException InvalidPackingMetadata(Type type, ParameterInfo parameter, string reason)
@@ -285,56 +305,71 @@ internal sealed class FunctionConstructorRegistry
             {
                 foreach (var parameter in target.GetParameters())
                 {
-                    var attribute = parameter.GetCustomAttribute<ArgumentEvaluationAttribute>();
-                    if (attribute is null)
-                        throw InvalidMetadata(type, parameter, "every constructor parameter must declare an evaluation mode");
-                    if (!Enum.IsDefined(attribute.Mode))
-                        throw InvalidMetadata(type, parameter, $"unknown evaluation mode '{attribute.Mode}'");
-                    var validShape = attribute.Mode switch
-                    {
-                        ArgumentEvaluationMode.Ambient => parameter.ParameterType.IsGenericType
-                            && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<>),
-                        ArgumentEvaluationMode.Incoming or ArgumentEvaluationMode.Nested =>
-                            (parameter.ParameterType.IsGenericType
-                                && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<,>)
-                                && parameter.ParameterType.IsAssignableFrom(typeof(Func<object?, object?>)))
-                            || parameter.ParameterType == typeof(IEnumerable<Func<object?, object?>>)
-                            || TryGetNamedEvaluatorConstructor(parameter.ParameterType, out _),
-                        _ => false,
-                    };
-                    if (!validShape)
-                    {
-                        throw InvalidMetadata(type, parameter,
-                            $"{attribute.Mode} requires a compatible {(attribute.Mode == ArgumentEvaluationMode.Ambient ? "zero-input" : "one-input")} delegate");
-                    }
-                    if (nullability.Create(parameter).ReadState == NullabilityState.Nullable && !parameter.IsOptional)
-                        throw InvalidMetadata(type, parameter, "nullable delegates must be optional");
-                    if (parameter.ParameterType == typeof(IEnumerable<Func<object?, object?>>)
-                        && (target.GetParameters().Length != 1
-                            || target.GetCustomAttribute<Expressif.Bindings.ArgumentLayoutAttribute>() is not
-                                { Kind: Expressif.Bindings.ArgumentLayoutKind.Positional }))
-                    {
-                        throw InvalidMetadata(type, parameter,
-                            "expression collections require a single-parameter positional argument layout");
-                    }
-                    if (TryGetNamedEvaluatorConstructor(parameter.ParameterType, out _)
-                        && (target.GetParameters().Length != 1
-                            || target.GetCustomAttribute<Expressif.Bindings.ArgumentLayoutAttribute>() is not
-                                { Kind: Expressif.Bindings.ArgumentLayoutKind.Named }))
-                    {
-                        throw InvalidMetadata(type, parameter,
-                            "named evaluator collections require a single-parameter named argument layout");
-                    }
-
-                    var name = parameter.Name!.ToKebabCase();
-                    if (modes.TryGetValue(name, out var previous) && previous != attribute.Mode)
-                        throw InvalidMetadata(type, parameter, "equivalent overload parameters must use the same evaluation mode");
-                    modes[name] = attribute.Mode;
+                    ValidateEvaluation(type, target, parameter, nullability, modes);
                 }
             }
             result.Add(type, targets);
         }
         return result;
+    }
+
+    private static void ValidateEvaluation(Type type, ConstructorInfo target, ParameterInfo parameter, NullabilityInfoContext nullability, Dictionary<string, ArgumentEvaluationMode> modes)
+    {
+        var attribute = parameter.GetCustomAttribute<ArgumentEvaluationAttribute>();
+        if (attribute is null)
+            throw InvalidMetadata(type, parameter, "every constructor parameter must declare an evaluation mode");
+        if (!Enum.IsDefined(attribute.Mode))
+            throw InvalidMetadata(type, parameter, $"unknown evaluation mode '{attribute.Mode}'");
+        ValidateEvaluationShape(type, parameter, attribute);
+        if (nullability.Create(parameter).ReadState == NullabilityState.Nullable && !parameter.IsOptional)
+            throw InvalidMetadata(type, parameter, "nullable delegates must be optional");
+        ValidateEvaluationLayout(type, target, parameter);
+
+        var name = parameter.Name!.ToKebabCase();
+        if (modes.TryGetValue(name, out var previous) && previous != attribute.Mode)
+            throw InvalidMetadata(type, parameter, "equivalent overload parameters must use the same evaluation mode");
+        modes[name] = attribute.Mode;
+    }
+
+    private static void ValidateEvaluationShape(Type type, ParameterInfo parameter, ArgumentEvaluationAttribute attribute)
+    {
+        var validShape = attribute.Mode switch
+        {
+            ArgumentEvaluationMode.Ambient => parameter.ParameterType.IsGenericType
+                && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<>),
+            ArgumentEvaluationMode.Incoming or ArgumentEvaluationMode.Nested =>
+                (parameter.ParameterType.IsGenericType
+                    && parameter.ParameterType.GetGenericTypeDefinition() == typeof(Func<,>)
+                    && parameter.ParameterType.IsAssignableFrom(typeof(Func<object?, object?>)))
+                || parameter.ParameterType == typeof(IEnumerable<Func<object?, object?>>)
+                || TryGetNamedEvaluatorConstructor(parameter.ParameterType, out _),
+            _ => false,
+        };
+        if (!validShape)
+        {
+            throw InvalidMetadata(type, parameter,
+                $"{attribute.Mode} requires a compatible {(attribute.Mode == ArgumentEvaluationMode.Ambient ? "zero-input" : "one-input")} delegate");
+        }
+    }
+
+    private static void ValidateEvaluationLayout(Type type, ConstructorInfo target, ParameterInfo parameter)
+    {
+        if (parameter.ParameterType == typeof(IEnumerable<Func<object?, object?>>)
+            && (target.GetParameters().Length != 1
+                || target.GetCustomAttribute<Expressif.Bindings.ArgumentLayoutAttribute>() is not
+                    { Kind: Expressif.Bindings.ArgumentLayoutKind.Positional }))
+        {
+            throw InvalidMetadata(type, parameter,
+                "expression collections require a single-parameter positional argument layout");
+        }
+        if (TryGetNamedEvaluatorConstructor(parameter.ParameterType, out _)
+            && (target.GetParameters().Length != 1
+                || target.GetCustomAttribute<Expressif.Bindings.ArgumentLayoutAttribute>() is not
+                    { Kind: Expressif.Bindings.ArgumentLayoutKind.Named }))
+        {
+            throw InvalidMetadata(type, parameter,
+                "named evaluator collections require a single-parameter named argument layout");
+        }
     }
 
     private static InvalidOperationException InvalidMetadata(Type type, ParameterInfo parameter, string reason)

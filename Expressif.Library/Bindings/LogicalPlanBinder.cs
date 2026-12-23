@@ -191,24 +191,7 @@ internal sealed class LogicalPlanBinder
             return BindRecordFunction(call);
         if (call.Function.Name == "with")
             return BindWithFunction(call);
-        if (call.Function.Name is "label" or "label-conflicts"
-            && call.Arguments.Any(argument => argument.IsSpread))
-        {
-            throw new BindingException($"Function '{call.Function.Name}' does not support spread arguments.");
-        }
-        if (call.Function.Name is "drill-down" or "pick" or "expand"
-            && call.Arguments.Any(argument => argument.IsSpread))
-        {
-            throw new BindingException($"Function '{call.Function.Name}' does not support spread arguments.");
-        }
-        if (call.Function.Name == "drill-down"
-            && call.Arguments.Any(argument => argument.IsExplicit
-                && argument.Value is LogicalCall { Function.Name: "named-entry" }))
-        {
-            throw new MissingOrUnexpectedParametersFunctionException(
-                call.Function.Name,
-                call.Arguments.Count(argument => argument.IsExplicit));
-        }
+        ValidateSpecialArguments(call);
         if (call.Arguments.Count == 0 && call.Function.Name is "first-elements" or "last-elements")
         {
             var accumulator = call.Function.Name == "first-elements" ? "first" : "last";
@@ -396,6 +379,34 @@ internal sealed class LogicalPlanBinder
         _ => throw Error($"Logical value '{value.GetType().Name}' is not supported."),
     };
 
+    private static void ValidateSpecialArguments(LogicalCall call)
+    {
+        if (call.Function.Name is "label" or "label-conflicts"
+            && call.Arguments.Any(argument => argument.IsSpread))
+        {
+            throw new BindingException($"Function '{call.Function.Name}' does not support spread arguments.");
+        }
+        if (call.Function.Name is "drill-down" or "pick" or "expand"
+            && call.Arguments.Any(argument => argument.IsSpread))
+        {
+            throw new BindingException($"Function '{call.Function.Name}' does not support spread arguments.");
+        }
+        if (call.Function.Name == "drill-down"
+            && call.Arguments.Any(argument => argument.IsExplicit
+                && argument.Value is LogicalCall { Function.Name: "named-entry" }))
+        {
+            throw new MissingOrUnexpectedParametersFunctionException(
+                call.Function.Name,
+                call.Arguments.Count(argument => argument.IsExplicit));
+        }
+    }
+
+    private static bool IsClosedParameter(LogicalPipeline pipeline, bool traversalContext, bool enclosingContext)
+        => (!traversalContext && (pipeline.IsScalarReference || enclosingContext)
+                && pipeline.Items[0] is LogicalCall { ContextDepth: > 0 })
+            || pipeline.Items[0] is LogicalLiteral
+            || (pipeline.Items[0] is LogicalCall call && IsMaterializedRootValue(call));
+
     private IParameter BindExpressionParameter(
         LogicalPipeline pipeline,
         bool traversalContext = false,
@@ -410,17 +421,7 @@ internal sealed class LogicalPlanBinder
         if (pipeline.Items is [LogicalPipeline nested])
             return BindExpressionParameter(nested, traversalContext, enclosingContext);
 
-        if (!traversalContext
-            && (pipeline.IsScalarReference || enclosingContext)
-            && pipeline.Items[0] is LogicalCall { ContextDepth: > 0 })
-        {
-            return new InputExpressionParameter(new ClosedExpression(
-                BindValue(pipeline.Items[0]),
-                pipeline.Items.Skip(1).Select(item => BindPipelineCall(item, inputBound: false)).ToArray()));
-        }
-
-        if (pipeline.Items[0] is LogicalLiteral
-            || (pipeline.Items[0] is LogicalCall call && IsMaterializedRootValue(call)))
+        if (IsClosedParameter(pipeline, traversalContext, enclosingContext))
         {
             return new InputExpressionParameter(new ClosedExpression(
                 BindValue(pipeline.Items[0]),
@@ -502,6 +503,24 @@ internal sealed class LogicalPlanBinder
         };
     }
 
+    private static LiteralParameter? BindTemporalLiteral(LogicalLiteral literal) => literal.Type switch
+    {
+        "date" when literal.Value is DateOnly => new LiteralParameter(literal.Value, "date"),
+        "datetimeoffset" when literal.Value is DateTimeOffset => new LiteralParameter(literal.Value, "datetimeoffset"),
+        "datetime" when literal.Value is DateTime => new LiteralParameter(literal.Value, "datetime"),
+        "time" when literal.Value is TimeOnly => new LiteralParameter(literal.Value, "time"),
+        "duration" when literal.Value is TimeSpan => new LiteralParameter(literal.Value, "duration"),
+        _ => null,
+    };
+
+    private static LiteralParameter? BindOrderingLiteral(LogicalLiteral literal) => literal.Value switch
+    {
+        "#less" => new LiteralParameter(OrderingValue.Less),
+        "#equal" => new LiteralParameter(OrderingValue.Equal),
+        "#greater" => new LiteralParameter(OrderingValue.Greater),
+        _ => null,
+    };
+
     private IParameter BindLiteral(LogicalLiteral literal)
     {
         return literal.Type switch
@@ -511,16 +530,10 @@ internal sealed class LogicalPlanBinder
             "text" when literal.Value is string => new LiteralParameter(literal.Value),
             "decimal" when literal.Value is decimal => new LiteralParameter(literal.Value),
             "integer" when IsInteger(literal.Value) => new LiteralParameter(literal.Value),
-            "date" when literal.Value is DateOnly => new LiteralParameter(literal.Value, "date"),
-            "datetimeoffset" when literal.Value is DateTimeOffset => new LiteralParameter(literal.Value, "datetimeoffset"),
-            "datetime" when literal.Value is DateTime => new LiteralParameter(literal.Value, "datetime"),
-            "time" when literal.Value is TimeOnly => new LiteralParameter(literal.Value, "time"),
-            "duration" when literal.Value is TimeSpan => new LiteralParameter(literal.Value, "duration"),
+            _ when BindTemporalLiteral(literal) is { } temporal => temporal,
             "type" when literal.Value is string type => new LiteralParameter(types.Resolve(type)),
             "all" when Equals(literal.Value, "#all") => new LiteralParameter(AllDimension.Instance),
-            "ordering" when Equals(literal.Value, "#less") => new LiteralParameter(OrderingValue.Less),
-            "ordering" when Equals(literal.Value, "#equal") => new LiteralParameter(OrderingValue.Equal),
-            "ordering" when Equals(literal.Value, "#greater") => new LiteralParameter(OrderingValue.Greater),
+            "ordering" when BindOrderingLiteral(literal) is { } ordering => ordering,
             _ when literal.Value is QuotedLiteralRepresentation representation
                 => BindQuotedLiteral(literal.Type, representation.Value),
             _ when types.TryResolve(literal.Type, out var descriptor) && descriptor.IsInstance(literal.Value)
@@ -832,6 +845,20 @@ internal sealed class LogicalPlanBinder
         return BoundFunctionRole.Operator;
     }
 
+    private static SourceNotation ResolveFieldNotation(LogicalCall call, bool inputBound)
+    {
+        if (!call.IsReferenceShorthand)
+            return SourceNotation.StandardCall;
+        return call.ContextDepth switch
+        {
+            0 when inputBound && !call.IsReferenceContinuation => SourceNotation.InputFieldShorthand,
+            0 => SourceNotation.CurrentField,
+            1 => SourceNotation.RootField,
+            2 => SourceNotation.EnclosingRootField,
+            _ => throw Error($"Field context depth '{call.ContextDepth}' is not supported."),
+        };
+    }
+
     private SourceNotation ResolveNotation(LogicalCall call, bool inputBound)
     {
         if (call.SourceNotation != SourceNotation.StandardCall)
@@ -839,16 +866,7 @@ internal sealed class LogicalPlanBinder
 
         if (call.Function.Name == "field")
         {
-            if (!call.IsReferenceShorthand)
-                return SourceNotation.StandardCall;
-            return call.ContextDepth switch
-            {
-                0 when inputBound && !call.IsReferenceContinuation => SourceNotation.InputFieldShorthand,
-                0 => SourceNotation.CurrentField,
-                1 => SourceNotation.RootField,
-                2 => SourceNotation.EnclosingRootField,
-                _ => throw Error($"Field context depth '{call.ContextDepth}' is not supported."),
-            };
+            return ResolveFieldNotation(call, inputBound);
         }
         if (call.Function.Name == "tuple-at")
         {

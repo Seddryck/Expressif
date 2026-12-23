@@ -79,9 +79,14 @@ internal static class EvaluateCommand
                 result.GetValue(output), result.GetValue(raw), result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent),
                 out var serializer, out var formatting, out var outputError))
             return WriteError(outputError!, ExitCodes.InvalidExpressionOrInput);
-        using var observation = CliLineage.Create(expressionSource.Text, "evaluate", hasSource ? request.SourcePaths.FirstOrDefault() : null, configuration: configuration);
+        return ExecuteObserved(handler, request, serializer, formatting, configuration);
+    }
+
+    private static int ExecuteObserved(EvaluateHandler handler, EvaluateRequest request, IValueSerializer serializer, ValueFormattingOptions formatting, CliConfiguration configuration)
+    {
+        using var observation = CliLineage.Create(request.Source.Text, "evaluate", request.SourcePaths.Count > 0 ? request.SourcePaths[0] : null, configuration: configuration);
         using var activation = observation?.Activate();
-        var exitCode = WriteResult(handler.Execute(request), expressionSource, serializer, formatting);
+        var exitCode = WriteResult(handler.Execute(request), request.Source, serializer, formatting);
         if (exitCode == ExitCodes.Success)
             observation?.Complete();
         else
@@ -99,6 +104,11 @@ internal static class EvaluateCommand
             return "The --input option can only be specified once for evaluate.";
         if (hasInput && hasSource)
             return "The --source option cannot be combined with --input.";
+        return ValidateSourceOptions(hasSource, sourceCount, collect, scalar, hasSourceOptions);
+    }
+
+    private static string? ValidateSourceOptions(bool hasSource, int sourceCount, bool collect, bool scalar, bool hasSourceOptions)
+    {
         if (collect && !hasSource)
             return "The --collect option requires --source.";
         if (sourceCount > 1 && !collect)

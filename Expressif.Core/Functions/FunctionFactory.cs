@@ -395,8 +395,6 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
         if (function.Role == BoundFunctionRole.InputBinding
             && function.Parameters is [OpenExpressionParameter { Expression.InputBinding: { } binding }])
             return BuildInputBoundFunction(binding, context);
-        var name = function.Name.ToKebabCase();
-
         if (BuildReferenceFunction(function) is { } reference)
             return reference;
 
@@ -409,6 +407,14 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
             return BuildAccumulatorFunction(function, accumulatorType, context);
         }
 
+        if (TryInstantiateRegistered(function, context) is { } registered)
+            return registered;
+
+        return InstantiateDefault(function, context);
+    }
+
+    private IFunction? TryInstantiateRegistered(Bindings.Function function, IContext context)
+    {
         Type registeredType;
         var found = function.ImplementationKind switch
         {
@@ -430,7 +436,11 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
             if (constructors.TryGetVariadicPacked(registeredType, out var variadicPacked))
                 return InstantiateVariadicPacked(registeredType, variadicPacked, function, context);
         }
+        return null;
+    }
 
+    private IFunction InstantiateDefault(Bindings.Function function, IContext context)
+    {
         if (function.ImplementationKind == FunctionImplementationKind.Predicate)
             return predicationFactory.Instantiate(new SinglePredication(function), context);
 
@@ -493,34 +503,7 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
                 || FunctionConstructorRegistry.TryGetNamedEvaluatorConstructor(parameter.ParameterType, out _)));
         if (collection is not null)
         {
-            var parameter = collection.GetParameters()[0];
-            var mode = parameter.GetCustomAttribute<ArgumentEvaluationAttribute>()!.Mode;
-            var layout = ParameterArgumentBinder.BindLayout(type, function.Arguments);
-            object values;
-            if (parameter.ParameterType == typeof(IEnumerable<Func<object?, object?>>))
-            {
-                values = layout.Positional.Select(argument => mode == ArgumentEvaluationMode.Nested
-                    ? BuildNestedValueEvaluator(argument.Value, context)
-                    : BuildValueEvaluator(argument.Value, context)).ToArray();
-            }
-            else
-            {
-                FunctionConstructorRegistry.TryGetNamedEvaluatorConstructor(parameter.ParameterType, out var entry);
-                var entries = System.Array.CreateInstance(entry.DeclaringType!, layout.Named.Length);
-                for (var index = 0; index < layout.Named.Length; index++)
-                {
-                    var argument = layout.Named[index];
-                    var evaluator = mode == ArgumentEvaluationMode.Nested
-                        ? BuildNestedValueEvaluator(argument.Value, context)
-                        : BuildValueEvaluator(argument.Value, context);
-                    entries.SetValue(entry.Invoke([argument.Name!, evaluator]), index);
-                }
-                values = LinqExpression.Lambda(parameter.ParameterType,
-                    LinqExpression.Constant(entries, entries.GetType())).Compile();
-            }
-            return collection.Invoke([values]) as IFunction
-                ?? throw new InvalidOperationException(
-                    $"Annotated constructor for '{type.FullName}' did not create a function.");
+            return InstantiateAnnotatedCollection(type, collection, function, context);
         }
 
         var binding = ParameterArgumentBinder.Bind(type, function.Arguments, targets);
@@ -543,6 +526,38 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
                     };
         }
         return binding.Constructor.Invoke(callbacks) as IFunction
+            ?? throw new InvalidOperationException(
+                $"Annotated constructor for '{type.FullName}' did not create a function.");
+    }
+
+    private IFunction InstantiateAnnotatedCollection(Type type, ConstructorInfo collection, Bindings.Function function, IContext context)
+    {
+        var parameter = collection.GetParameters()[0];
+        var mode = parameter.GetCustomAttribute<ArgumentEvaluationAttribute>()!.Mode;
+        var layout = ParameterArgumentBinder.BindLayout(type, function.Arguments);
+        object values;
+        if (parameter.ParameterType == typeof(IEnumerable<Func<object?, object?>>))
+        {
+            values = layout.Positional.Select(argument => mode == ArgumentEvaluationMode.Nested
+                ? BuildNestedValueEvaluator(argument.Value, context)
+                : BuildValueEvaluator(argument.Value, context)).ToArray();
+        }
+        else
+        {
+            FunctionConstructorRegistry.TryGetNamedEvaluatorConstructor(parameter.ParameterType, out var entry);
+            var entries = System.Array.CreateInstance(entry.DeclaringType!, layout.Named.Length);
+            for (var index = 0; index < layout.Named.Length; index++)
+            {
+                var argument = layout.Named[index];
+                var evaluator = mode == ArgumentEvaluationMode.Nested
+                    ? BuildNestedValueEvaluator(argument.Value, context)
+                    : BuildValueEvaluator(argument.Value, context);
+                entries.SetValue(entry.Invoke([argument.Name!, evaluator]), index);
+            }
+            values = LinqExpression.Lambda(parameter.ParameterType,
+                LinqExpression.Constant(entries, entries.GetType())).Compile();
+        }
+        return collection.Invoke([values]) as IFunction
             ?? throw new InvalidOperationException(
                 $"Annotated constructor for '{type.FullName}' did not create a function.");
     }
@@ -705,6 +720,20 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
                 throw new MissingOrUnexpectedParametersFunctionException(function.Name, function.Parameters.Count);
             return new DelegatedFunction(value => value);
         }
+        if (BuildInputReference(function) is { } inputReference)
+            return inputReference;
+
+        if (function.Notation == SourceNotation.RootField)
+            return BuildRootFieldFunction(function);
+
+        if (function.Notation == SourceNotation.EnclosingRootField)
+            return BuildEnclosingRootFieldFunction(function);
+
+        return null;
+    }
+
+    private static IFunction? BuildInputReference(Bindings.Function function)
+    {
         if (function.Notation == SourceNotation.ScopedTupleProjectionShorthand
             && function.Parameters is [ScopedTupleProjectionParameter scoped])
             return new DelegatedFunction(_ => ResolveScopedTupleProjection(scoped));
@@ -720,13 +749,6 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
             return new DelegatedFunction(input => NamedValueAccessor.Get(
                 EvaluationRuntime.Frame is { IsInputBound: true } frame ? frame.Ambient : input, inputField));
         }
-
-        if (function.Notation == SourceNotation.RootField)
-            return BuildRootFieldFunction(function);
-
-        if (function.Notation == SourceNotation.EnclosingRootField)
-            return BuildEnclosingRootFieldFunction(function);
-
         return null;
     }
 

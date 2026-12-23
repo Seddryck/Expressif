@@ -175,6 +175,27 @@ public sealed class SemanticAnalyzer
             }
         }
 
+        private bool StructuredDefinitionArguments(BoundFunction function, SemanticSource input, ScopeFrame<SemanticSource> frame)
+        {
+            if (function.Parameters is [LetDefinitionParameter bindings])
+            {
+                foreach (var binding in bindings.Bindings)
+                    ValueParameter(binding.Value, input, frame);
+                return true;
+            }
+            if (function.Parameters is [WithDefinitionParameter definition])
+            {
+                WithArguments(function, definition, input, frame);
+                return true;
+            }
+            if (function.Parameters is [RecordDefinitionParameter record])
+            {
+                RecordArguments(record, input, frame);
+                return true;
+            }
+            return false;
+        }
+
         private bool StructuredArguments(BoundFunction function, SemanticSource input, ScopeFrame<SemanticSource> frame)
         {
             var construction = FunctionConstruction.Classify(function.Name);
@@ -193,23 +214,9 @@ public sealed class SemanticAnalyzer
                     ValueParameter(parameter, source, frame);
                 return true;
             }
-            if (function.Parameters is [LetDefinitionParameter bindings])
-            {
-                foreach (var binding in bindings.Bindings)
-                    ValueParameter(binding.Value, input, frame);
+            if (StructuredDefinitionArguments(function, input, frame))
                 return true;
-            }
-            if (function.Parameters is [WithDefinitionParameter definition])
-            {
-                WithArguments(function, definition, input, frame);
-                return true;
-            }
-            if (function.Parameters is [RecordDefinitionParameter record])
-            {
-                RecordArguments(record, input, frame);
-                return true;
-            }
-            if (FunctionConstruction.Classify(function.Name) == FunctionConstructionKind.Apply
+            if (construction == FunctionConstructionKind.Apply
                 && function.Parameters is [OpenExpressionParameter applied])
             {
                 Pipeline(applied.Expression.Members, input, frame.Derive(input));
