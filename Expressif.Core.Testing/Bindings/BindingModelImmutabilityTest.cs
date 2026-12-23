@@ -71,6 +71,7 @@ public class BindingModelImmutabilityTest
         T[] source,
         T replacement,
         Func<IEnumerable<T>, IReadOnlyList<T>> construct)
+        where T : class
     {
         var original = source[0];
         var frozen = construct(source);
