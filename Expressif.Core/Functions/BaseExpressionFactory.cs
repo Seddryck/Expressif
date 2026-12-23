@@ -4,7 +4,6 @@ using Expressif.Values;
 using Expressif.Discovery;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -27,29 +26,7 @@ internal abstract class BaseExpressionFactory
         => Instantiate<T>(Registry.Resolve(functionName), parameters, context);
 
     protected T Instantiate<T>(Type type, IParameter[] parameters, IContext context)
-    {
-        var ctor = GetMatchingConstructor(type, parameters.Length);
-
-        var zip = ctor.GetParameters().Zip(parameters, (x, y) => new { x.ParameterType, Value = y });
-        var typedFunctionParameters = new List<Delegate>();
-
-        foreach (var param in zip)
-        {
-            //If the parameter of the contextReference is a Func<>
-            if (param.ParameterType.IsGenericType && param.ParameterType.GetGenericTypeDefinition() == typeof(Func<>))
-            {
-                var scalarType = param.ParameterType.GenericTypeArguments[0];
-                var @delegate = CreateParameter(param.Value, scalarType, context);
-                typedFunctionParameters.Add(@delegate);
-            }
-            else
-            {
-                typedFunctionParameters.Add(() => param.Value);
-            }
-        }
-
-        return (T)ctor.Invoke(typedFunctionParameters.ToArray());
-    }
+        => Instantiate<T>(GetMatchingConstructor(type, parameters.Length), parameters, context);
 
     protected T Instantiate<T>(Type type, IReadOnlyList<FunctionArgument> arguments, IContext context)
     {
