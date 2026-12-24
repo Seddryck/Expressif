@@ -1,0 +1,36 @@
+suite: units
+kind: function
+operator: convert-unit
+tests:
+  - id: convert-unit.converts
+    cases:
+      - id: convert-unit.converts.metric-prefix
+        value: 1000
+        parameters: [m, km]
+        expected: 1
+      - id: convert-unit.converts.compound-units
+        value: 2
+        parameters: [m/s, cm/s]
+        expected: 200
+      - id: convert-unit.converts.negative-fraction
+        value: -1.5
+        parameters: [km, m]
+        expected: -1500
+  - id: convert-unit.returns-null
+    cases:
+      - id: convert-unit.returns-null.unknown-source
+        value: 1
+        parameters: [unrecognized-unit, m]
+        expected:
+      - id: convert-unit.returns-null.unknown-target
+        value: 1
+        parameters: [m, unrecognized-unit]
+        expected:
+      - id: convert-unit.returns-null.incompatible-dimensions
+        value: 1
+        parameters: [m, s]
+        expected:
+      - id: convert-unit.returns-null.null-input
+        value: (null)
+        parameters: [m, km]
+        expected:

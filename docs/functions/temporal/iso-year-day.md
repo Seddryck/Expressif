@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 iso-year-day() → text
 ```
 
 returns a textual value at format YYYY-ddd representing the year, and the day number of the date passed as the argument (both according to ISO 8601)
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  

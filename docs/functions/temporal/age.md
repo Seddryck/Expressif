@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 age() → integer
 ```
 
 Returns the completed years between the argument dateTime and the current date. Returns `null` for null or future dates. In a non-leap year, a February 29 birthday is reached on February 28.
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  

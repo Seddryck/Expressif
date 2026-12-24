@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date | date-time | text | year-month →
+date | date-time | datetimeoffset | text | year-month →
 coerce-datetime() → date-time
 ```
 
 Attempts to convert the input to a date-time value. Returns `null` when the input cannot be converted.
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Explicit conversion from datetimeoffset discards its offset and retains the represented local date and clock time. Use datetimeoffset-to-utc-datetime to retain the UTC clock time instead.
 
 **Kind:** Function  
 **Scope:** `special`  

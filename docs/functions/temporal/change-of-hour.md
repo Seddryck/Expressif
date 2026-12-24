@@ -13,20 +13,23 @@ generated: true
 ---
 
 ```
-date-time →
-change-of-hour() → date-time
+T →
+change-of-hour(
+    hour: integer
+) → T
 ```
 
 returns a temporal value corresponding to the same instant of the argument value but with a new value for the second part.
+
+
 
 ## Parameters
 
 
 
-This function has no parameters.
-
-
-
+| Name | Type | Required | Description |
+|:-----|:-----|:---------|:------------|
+| `hour` | `integer` | Yes | The hour to set. |
 
 
 
@@ -38,6 +41,25 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+## Argument evaluation
+
+- **`hour`:** Evaluated once in the context surrounding this `change-of-hour` call.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal`  

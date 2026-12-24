@@ -13,10 +13,13 @@ generated: true
 ---
 
 ```
-is-in-the-past-or-now()
+temporal →
+is-in-the-past-or-now() → boolean
 ```
 
 Returns true if the dateTime passed as argument is before now. If a Date is passed as argument, it returns true if the date is today or before. Returns false otherwise.
+
+
 
 ## Parameters
 
@@ -26,7 +29,22 @@ This predicate has no parameters.
 
 
 
+## Examples
 
+{% raw %}
+```expressif
+#"2024-01-15 12:30:00" | is-in-the-past-or-now → #true
+```
+{% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input is compared by instant.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

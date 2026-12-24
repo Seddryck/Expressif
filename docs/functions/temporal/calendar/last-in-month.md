@@ -13,13 +13,15 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 last-in-month(
     weekday: weekday
 ) → date
 ```
 
 Returns a new dateTime value corresponding to the last occurrence of the weekday passed as a parameter of the month of the date passed as the argument.
+
+
 
 ## Parameters
 
@@ -29,9 +31,7 @@ Returns a new dateTime value corresponding to the last occurrence of the weekday
 |:-----|:-----|:---------|:------------|
 | `weekday` | `weekday` | Yes | The day of week to compare to the argument. |
 
-## Argument evaluation
 
-- **`weekday`:** Evaluated once in the enclosing context.
 
 ## Examples
 
@@ -41,6 +41,17 @@ Returns a new dateTime value corresponding to the last occurrence of the weekday
 ```
 {% endraw %}
 
+
+
+
+## Argument evaluation
+
+- **`weekday`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  

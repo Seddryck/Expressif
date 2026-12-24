@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 hour-minute-second() → text
 ```
 
 returns a textual value at format hh:mm:ss (24 hours format) representing the hours, minutes, and seconds of the dateTime passed as the argument
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  

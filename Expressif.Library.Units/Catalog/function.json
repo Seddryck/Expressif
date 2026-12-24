@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "convert-unit",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "units",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Converts a numeric value between two UCUM units.",
+    "Behavior": "Available after registering Expressif.Library.Units. Unit codes are case-sensitive and use the syntax supported by Firely Fhir.Metrics. Returns null for a null input, a missing or unsupported unit code, incompatible dimensions, or a result outside the decimal range.",
+    "Parameters": [
+      {
+        "Name": "from",
+        "Type": "text",
+        "Optional": false,
+        "Summary": "The UCUM code for the unit of the numeric pipeline input.",
+        "Evaluation": {
+          "Frequency": "custom",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this convert-unit call when the pipeline input is numeric."
+        }
+      },
+      {
+        "Name": "to",
+        "Type": "text",
+        "Optional": false,
+        "Summary": "The UCUM code for the unit of the converted result.",
+        "Evaluation": {
+          "Frequency": "custom",
+          "Source": "enclosing",
+          "Summary": "Evaluated once after from, in the same enclosing context, when the pipeline input is numeric."
+        }
+      }
+    ],
+    "Examples": [
+      "1000 | convert-unit(\"m\", \"km\") → 1",
+      "2 | convert-unit(\"m/s\", \"cm/s\") → 200"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "nullable<numeric>",
+      "Output": "nullable<numeric>"
+    }
+  }
+]

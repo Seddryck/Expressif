@@ -35,11 +35,11 @@ Compares two values after date coercion and returns their relative ordering.
 
 
 
+
+
 ## Behavior
 
 Both values are coerced to date. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

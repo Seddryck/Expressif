@@ -3,7 +3,7 @@ layout: docs
 title: "second-of-minute"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 480
+nav_order: 430
 has_toc: false
 permalink: /functions/temporal/second-of-minute/
 tags:
@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 second-of-minute() → integer
 ```
 
 returns a numeric value representing the seconds of the minute of the date passed as the argument
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  

@@ -13,10 +13,13 @@ generated: true
 ---
 
 ```
-is-within-last-month()
+temporal →
+is-within-last-month() → boolean
 ```
 
 Returns true if the date passed as argument is part of the month preceding than the current month. Returns false otherwise.
+
+
 
 ## Parameters
 
@@ -26,7 +29,22 @@ This predicate has no parameters.
 
 
 
+## Examples
 
+{% raw %}
+```expressif
+#"2024-01-15 12:30:00" | is-within-last-month → #false
+```
+{% endraw %}
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components for calendar predicates.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

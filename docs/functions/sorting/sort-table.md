@@ -13,8 +13,8 @@ generated: true
 ---
 
 ```
-array →
-sort-table() → sort-table
+array<pair<sort-key, T>> →
+sort-table() → sort-table<T>
 ```
 
 Normalizes pairs of sort keys and original values into shared headers and data rows.
@@ -29,13 +29,22 @@ This function has no parameters.
 
 
 
+## Value shape
+
+- Pipeline input: `array<pair<sort-key, T>>`
+- Returns: `sort-table<T>`
+- Nullability: The result is nullable when the pipeline input is nullable.
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
 
 
 ## Behavior
 
 Every input item must be a pair whose key is a SortKey. All keys must have equal arity and matching comparer identity, direction, and null policy at each position. Header metadata is hoisted once; rows retain key values and original values. Empty input produces a headerless, rowless SortTable. No sorting is performed.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

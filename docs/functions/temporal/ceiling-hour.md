@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
-ceiling-hour() → date-time
+T →
+ceiling-hour() → T
 ```
 
 Returns the dateTime passed as argument value with the minutes, seconds and milliseconds set to zero and an hour added.
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,22 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal`  

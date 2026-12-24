@@ -3,7 +3,7 @@ layout: docs
 title: "null-to-value"
 parent: "Special functions"
 grand_parent: "Functions library"
-nav_order: 120
+nav_order: 130
 has_toc: false
 permalink: /functions/special/null-to-value/
 tags:
@@ -19,14 +19,13 @@ null-to-value() → text
 
 Returns the value passed as argument, except if the value is `null` then it returns `value`.
 
+
+
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -37,6 +36,9 @@ This function has no parameters.
 #null | null-to-value → "(value)"
 ```
 {% endraw %}
+
+
+
 
 
 **Kind:** Function  

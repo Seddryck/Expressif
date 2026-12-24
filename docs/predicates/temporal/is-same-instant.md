@@ -13,12 +13,15 @@ generated: true
 ---
 
 ```
+temporal →
 is-same-instant(
-    reference: date-time
-)
+    reference: date-time | datetimeoffset
+) → boolean
 ```
 
 Returns true if the temporal value passed as argument is equal to the temporal value passed as parameter.
+
+
 
 ## Parameters
 
@@ -26,11 +29,29 @@ Returns true if the temporal value passed as argument is equal to the temporal v
 
 | Name | Type | Required | Description |
 |:-----|:-----|:---------|:------------|
-| `reference` | `date-time` | Yes | A temporal value to compare to the argument. |
+| `reference` | `date-time | datetimeoffset` | Yes | A temporal value to compare to the argument. |
+
+
+
+## Examples
+
+{% raw %}
+```expressif
+#"2024-01-15 12:30:00" | is-same-instant(#"2024-01-14 12:30:00") → #false
+```
+{% endraw %}
+
+
+
 
 ## Argument evaluation
 
 - **`reference`:** Evaluated once in the enclosing context.
+
+
+## Behavior
+
+Offset-bearing values compare by instant. Mixed offsetless and offset-bearing comparisons return false.
 
 **Kind:** Predicate  
 **Scope:** `temporal`  

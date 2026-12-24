@@ -3,7 +3,7 @@ layout: docs
 title: "value-to-value"
 parent: "Special functions"
 grand_parent: "Functions library"
-nav_order: 130
+nav_order: 150
 has_toc: false
 permalink: /functions/special/value-to-value/
 tags:
@@ -19,14 +19,13 @@ value-to-value() → text
 
 Returns `value` except if the argument value is `null` then it returns `null`.
 
+
+
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -37,6 +36,9 @@ This function has no parameters.
 #null | value-to-value → "(null)"
 ```
 {% endraw %}
+
+
+
 
 
 **Kind:** Function  

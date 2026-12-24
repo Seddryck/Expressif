@@ -13,14 +13,16 @@ generated: true
 ---
 
 ```
-date-time →
+T →
 clamp(
-    min: date-time,
-    max: date-time
-) → date-time
+    min: date-time | datetimeoffset,
+    max: date-time | datetimeoffset
+) → T
 ```
 
 Returns the value of an argument dateTime, unless it is before min (in which case it returns min), or after max (in which case it returns max).
+
+
 
 ## Parameters
 
@@ -28,13 +30,10 @@ Returns the value of an argument dateTime, unless it is before min (in which cas
 
 | Name | Type | Required | Description |
 |:-----|:-----|:---------|:------------|
-| `min` | `date-time` | Yes | value returned in case the argument value is before than it |
-| `max` | `date-time` | Yes | value returned in case the argument value is after than it |
+| `min` | `date-time | datetimeoffset` | Yes | value returned in case the argument value is before than it |
+| `max` | `date-time | datetimeoffset` | Yes | value returned in case the argument value is after than it |
 
-## Argument evaluation
 
-- **`min`:** Evaluated in the enclosing context to check the lower bound, then evaluated again if that bound is returned.
-- **`max`:** Evaluated in the enclosing context when the lower-bound check allows it, then evaluated again if the upper bound is returned.
 
 ## Examples
 
@@ -44,6 +43,26 @@ Returns the value of an argument dateTime, unless it is before min (in which cas
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+## Argument evaluation
+
+- **`min`:** For offsetless input, evaluated in the enclosing context to check the lower bound and again if returned. For offset-bearing input, evaluated once.
+- **`max`:** For offsetless input, evaluated when the lower-bound check allows it, then again if returned. For offset-bearing input, evaluated once when the lower bound is compatible.
+
+
+## Behavior
+
+Offset-bearing bounds must both carry explicit offsets. Bounds are compared by instant and the result retains the input offset. Mixed offsetless and offset-bearing values return null.
 
 **Kind:** Function  
 **Scope:** `temporal`  

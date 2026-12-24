@@ -3,7 +3,7 @@ layout: docs
 title: "second-of-day"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 460
+nav_order: 410
 has_toc: false
 permalink: /functions/temporal/second-of-day/
 tags:
@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 second-of-day() → integer
 ```
 
 returns a numeric value representing the seconds of the day of the date passed as the argument
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  

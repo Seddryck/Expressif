@@ -1,0 +1,12 @@
+suite: temporal
+kind: function
+operator: offset
+tests:
+  - id: offset.valid
+    cases:
+      - id: offset.valid.offset-1
+        value: "2026-07-15T10:00:00+02:00"
+        expected: "02:00:00"
+      - id: offset.valid.offset-2
+        value: "2026-07-15T10:00:00-03:30"
+        expected: "-03:30:00"

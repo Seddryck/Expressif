@@ -13,9 +13,9 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 compare-datetime(
-    right: date-time
+    right: date-time | datetimeoffset
 ) → ordering
 ```
 
@@ -29,7 +29,9 @@ Compares two values after datetime coercion and returns their relative ordering.
 
 | Name | Type | Required | Description |
 |:-----|:-----|:---------|:------------|
-| `right` | `date-time` | Yes | The value compared with the input value. |
+| `right` | `date-time | datetimeoffset` | Yes | The value compared with the input value. |
+
+
 
 
 
@@ -37,9 +39,7 @@ Compares two values after datetime coercion and returns their relative ordering.
 
 ## Behavior
 
-Both values are coerced to datetime. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.
-
-
+Offset-bearing values compare by instant. Mixed offsetless and offset-bearing values return null. Offsetless values use datetime coercion.
 
 **Kind:** Function  
 **Scope:** `sorting`  

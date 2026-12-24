@@ -3,7 +3,7 @@ layout: docs
 title: "coerce-int"
 parent: "Special functions"
 grand_parent: "Functions library"
-nav_order: 70
+nav_order: 80
 has_toc: false
 permalink: /functions/special/coerce-int/
 tags:
@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-boolean | integer | numeric | text →
+boolean | integer | numeric | ordering | text →
 coerce-int() → integer
 ```
 
 Attempts to convert the input to an integer value. Returns `null` when the input cannot be converted without loss.
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -37,6 +36,9 @@ This function has no parameters.
 "Hello World" | coerce-int → #null
 ```
 {% endraw %}
+
+
+
 
 
 **Kind:** Function  

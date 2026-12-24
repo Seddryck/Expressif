@@ -13,20 +13,25 @@ generated: true
 ---
 
 ```
-date-time →
-catholic-calendar() → date-time
+T →
+catholic-calendar(
+    event: text,
+    kind: text = "Local"
+) → T
 ```
 
 Returns the date of the Catholic calendar event passed as parameter for the year specified by the argument. Returns `null` if the event is unknown.
+
+
 
 ## Parameters
 
 
 
-This function has no parameters.
-
-
-
+| Name | Type | Required | Description |
+|:-----|:-----|:---------|:------------|
+| `event` | `text` | Yes | The Catholic calendar event whose date is returned. |
+| `kind` | `text` | No | The date-time kind assigned to the returned value. Defaults to `"Local"`. |
 
 
 
@@ -38,6 +43,26 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+## Value shape
+
+- Pipeline input: `T`
+- Returns: `T`
+
+`T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.
+
+
+
+
+## Argument evaluation
+
+- **`event`:** Evaluated once in the context surrounding this `catholic-calendar` call.
+- **`kind`:** Evaluated once in the context surrounding this `catholic-calendar` call.
+
+
+## Behavior
+
+Offset-bearing input uses local clock components and preserves its UTC offset in the result.
 
 **Kind:** Function  
 **Scope:** `temporal/calendar`  

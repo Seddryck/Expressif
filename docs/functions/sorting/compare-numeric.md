@@ -35,11 +35,11 @@ Compares two values after numeric coercion and returns their relative ordering.
 
 
 
+
+
 ## Behavior
 
 Both values are coerced to numeric. Returns #less, #equal, or #greater; returns #null when either value is null or cannot be coerced.
-
-
 
 **Kind:** Function  
 **Scope:** `sorting`  

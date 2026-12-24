@@ -1,0 +1,12 @@
+suite: temporal
+kind: function
+operator: datetimeoffset-to-utc-datetime
+tests:
+  - id: datetimeoffset-to-utc-datetime.valid
+    cases:
+      - id: datetimeoffset-to-utc-datetime.valid.previous-day
+        value: "2026-07-15T00:30:00+02:00"
+        expected: "2026-07-14T22:30:00"
+      - id: datetimeoffset-to-utc-datetime.valid.next-day
+        value: "2026-07-15T23:30:00-03:30"
+        expected: "2026-07-16T03:00:00"

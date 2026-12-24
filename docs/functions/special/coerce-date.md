@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date | date-time | text | year-month →
+date | date-time | datetimeoffset | text | year-month →
 coerce-date() → date
 ```
 
 Attempts to convert the input to a date value. Returns `null` when the input cannot be converted.
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses the represented local date and clock components.
 
 **Kind:** Function  
 **Scope:** `special`  

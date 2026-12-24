@@ -3,7 +3,7 @@ layout: docs
 title: "year-of-era"
 parent: "Temporal functions"
 grand_parent: "Functions library"
-nav_order: 540
+nav_order: 510
 has_toc: false
 permalink: /functions/temporal/year-of-era/
 tags:
@@ -13,20 +13,19 @@ generated: true
 ---
 
 ```
-date-time →
+date-time | datetimeoffset →
 year-of-era() → integer
 ```
 
 returns a numeric value representing the year of the date passed as the argument
+
+
 
 ## Parameters
 
 
 
 This function has no parameters.
-
-
-
 
 
 
@@ -38,6 +37,14 @@ This function has no parameters.
 ```
 {% endraw %}
 
+
+
+
+
+
+## Behavior
+
+Offset-bearing input uses its local date and clock components.
 
 **Kind:** Function  
 **Scope:** `temporal`  
