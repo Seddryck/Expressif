@@ -42,6 +42,7 @@ env:
 
 jobs:
   calculate-version:
+    if: github.ref != 'refs/heads/fix/recover-nuget-300'
     runs-on: windows-latest
     outputs:
       semver: ${{ steps.version.outputs.semver }}
@@ -131,6 +132,7 @@ jobs:
           path: artifacts/branding/expressif-branding-${{ needs.calculate-version.outputs.semver }}.zip
 
   validate-conformance:
+    if: github.ref != 'refs/heads/fix/recover-nuget-300'
     runs-on: windows-latest
     steps:
       - name: Check out repository
@@ -1096,4 +1098,118 @@ jobs:
           gh release upload $tag @($assets.FullName) --clobber
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to upload assets to release $tag."
+          }
+
+  prepare-nuget-recovery:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/fix/recover-nuget-300'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the tested 3.0.0 source
+        uses: actions/checkout@v7
+        with:
+          ref: 33489fd17f3171586e361e81aab0601cc9c92ed0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download the tested libraries, symbols and CLI dependency lock
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51619595497 --name expressif-cli-dependency-lock --dir Expressif.Cli
+          if ($LASTEXITCODE) { throw 'Missing CLI dependency lock.' }
+          gh run download 51619595497 --name expressif-nuget-package --name expressif-core-nuget-package --name expressif-library-nuget-package --name expressif-serialization-nuget-package --name expressif-openlineage-nuget-package --dir packages
+          if ($LASTEXITCODE) { throw 'Missing library artifacts.' }
+
+      - name: Verify the original release files
+        shell: pwsh
+        run: |
+          $expected = @{
+            'Expressif.Core.3.0.0.nupkg' = '2F56E73BA4D85E7F86010B9F39060046C7C45DD58889D60762964FF9D9050E01'
+            'Expressif.Core.3.0.0.snupkg' = 'C176FE5E5262D4182794ECB4AA4F2A3ABD15E3D94B7AA698DDC296CFC084E2CA'
+            'Expressif.Library.3.0.0.nupkg' = '07658C6ED62D48F48157695AB93D50A8F2C3CB80018ED449C155978049858405'
+            'Expressif.Library.3.0.0.snupkg' = '3D2F26AB3485F0A852F7BEE542B5BF57BDAF10A64678E479D1BAD4E5F6881FE6'
+            'Expressif.3.0.0.nupkg' = '2AFB43D6F65BC2DF3D4E396BACA3024DABDB94AD9E581A43B62F11A4AA4EC6B4'
+            'Expressif.OpenLineage.3.0.0.nupkg' = '10ED0B344F04A1715C69949FB3A92669FDF896EF9917025F7FDD045B82F6B9FF'
+            'Expressif.OpenLineage.3.0.0.snupkg' = '1DA8E3D57D39706E9788FDC0794A477761EC334DA0C137468370B2129A7DFCC7'
+            'Expressif.Serialization.3.0.0.nupkg' = '2F7A143A8010C583687D9D17F9004EFDED0145D0E3998A92422B005D6E07FFF9'
+            'Expressif.Serialization.3.0.0.snupkg' = '40C3A963F41D58C9C8B67CD13D15E999C8183DD05101D58FFB43100AB8D2FE0F'
+            'packages.lock.json' = '42B8645DCC681DBD0D8C955FA8AE4344351A0FB8E6FC604919D5DDF92C3CC932'
+          }
+          $files = @(Get-ChildItem packages -Recurse -File) + @(Get-Item Expressif.Cli/packages.lock.json)
+          if ($files.Count -ne $expected.Count) { throw 'Unexpected release artifact count.' }
+          foreach ($file in $files) {
+            if ((Get-FileHash $file.FullName).Hash -ne $expected[$file.Name]) {
+              throw "Unexpected release artifact: $($file.Name)"
+            }
+            $expected.Remove($file.Name)
+          }
+
+      - name: Build and verify the CLI patch
+        shell: pwsh
+        run: |
+          ./Build-Logo.ps1
+          dotnet restore Expressif.Cli/Expressif.Cli.csproj --locked-mode
+          if ($LASTEXITCODE) { throw 'CLI restore failed.' }
+          dotnet pack Expressif.Cli/Expressif.Cli.csproj --configuration Release --no-restore -p:Version=3.0.1 -p:ContinuousIntegrationBuild=true
+          if ($LASTEXITCODE) { throw 'CLI pack failed.' }
+          ./.github/scripts/Test-CliToolPackages.ps1 -PackageDirectory Expressif.Cli/bin/Release
+          $tools = Get-ChildItem Expressif.Cli/bin/Release -Filter '*.nupkg'
+          foreach ($tool in $tools) {
+            if ($tool.Name -notlike '*.3.0.1.nupkg') { throw "Wrong version: $tool" }
+            Copy-Item $tool.FullName packages/
+          }
+          dotnet tool install Expressif-cli --version 3.0.1 --add-source packages --tool-path ./tool-check
+          if ($LASTEXITCODE) { throw 'CLI install failed.' }
+          $version = ./tool-check/expressif --version
+          if ($LASTEXITCODE -or $version -notmatch '^3\.0\.1(\+|$)') { throw "Wrong CLI version: $version" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: validated-nuget-recovery
+          path: packages/
+          if-no-files-found: error
+
+  publish-nuget-recovery:
+    needs: prepare-nuget-recovery
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/fix/recover-nuget-300'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: validated-nuget-recovery
+          path: packages
+
+      - name: Authenticate with NuGet
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: Seddryck
+
+      - name: Publish libraries, then runtime packages, then the CLI pointer
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          $names = @(
+            'Expressif.Core.3.0.0', 'Expressif.Library.3.0.0', 'Expressif.3.0.0',
+            'Expressif.Serialization.3.0.0', 'Expressif.OpenLineage.3.0.0',
+            'Expressif-cli.linux-musl-x64.3.0.1', 'Expressif-cli.linux-x64.3.0.1',
+            'Expressif-cli.win-arm64.3.0.1', 'Expressif-cli.win-x64.3.0.1', 'Expressif-cli.3.0.1'
+          )
+          $packages = Get-ChildItem packages -Recurse -Filter '*.nupkg'
+          if (Compare-Object $names $packages.BaseName) { throw 'Invalid release set.' }
+          foreach ($name in $names) {
+            $package = $packages | Where-Object BaseName -eq $name
+            dotnet nuget push $package.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE) { throw "Failed to publish $name." }
           }
