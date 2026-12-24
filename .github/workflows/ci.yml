@@ -1157,7 +1157,16 @@ jobs:
           ./Build-Logo.ps1
           dotnet restore Expressif.Cli/Expressif.Cli.csproj --locked-mode
           if ($LASTEXITCODE) { throw 'CLI restore failed.' }
-          dotnet pack Expressif.Cli/Expressif.Cli.csproj --configuration Release --no-restore -p:Version=3.0.1 -p:ContinuousIntegrationBuild=true
+          $versions = Join-Path $env:RUNNER_TEMP 'release-versions.targets'
+          Set-Content $versions @'
+          <Project>
+            <PropertyGroup>
+              <Version>3.0.0</Version>
+              <Version Condition="'$(MSBuildProjectName)' == 'Expressif.Cli'">3.0.1</Version>
+            </PropertyGroup>
+          </Project>
+          '@
+          dotnet pack Expressif.Cli/Expressif.Cli.csproj --configuration Release --no-restore "-p:CustomAfterMicrosoftCommonTargets=$versions" -p:ContinuousIntegrationBuild=true
           if ($LASTEXITCODE) { throw 'CLI pack failed.' }
           ./.github/scripts/Test-CliToolPackages.ps1 -PackageDirectory Expressif.Cli/bin/Release
           $tools = Get-ChildItem Expressif.Cli/bin/Release -Filter '*.nupkg'
@@ -1167,8 +1176,12 @@ jobs:
           }
           dotnet tool install Expressif-cli --version 3.0.1 --add-source packages --tool-path ./tool-check
           if ($LASTEXITCODE) { throw 'CLI install failed.' }
-          $version = ./tool-check/expressif --version
-          if ($LASTEXITCODE -or $version -notmatch '^3\.0\.1(\+|$)') { throw "Wrong CLI version: $version" }
+          $reported = ./tool-check/expressif version
+          if ($LASTEXITCODE -or $reported[0] -ne 'Expressif CLI 3.0.1' -or $reported[1] -ne 'Expressif 3.0.0') {
+            throw "Unexpected CLI and runtime versions: $reported"
+          }
+          $result = ./tool-check/expressif evaluate '42'
+          if ($LASTEXITCODE -or $result -ne '42') { throw 'CLI evaluation failed.' }
 
       - uses: actions/upload-artifact@v7
         with:
