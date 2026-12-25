@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <QueryModelVersion Condition="'$(QueryModelVersion)' == ''">0.1.0</QueryModelVersion>
+    <QueryProviderVersion Condition="'$(QueryProviderVersion)' == ''">0.83.0</QueryProviderVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Expressif.Library/Expressif.Library.csproj" />
+    <PackageReference Include="DubUrl.QueryModel" Version="$(QueryModelVersion)" />
+    <PackageReference Include="DubUrl.Provider.SqlServer" Version="$(QueryProviderVersion)" />
+    <PackageReference Include="DubUrl.Provider.PostgreSql" Version="$(QueryProviderVersion)" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.3.0" />
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+</Project>
