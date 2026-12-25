@@ -1,5 +1,17 @@
 # Changelog page source
 
+- title: Expressif 3.0 with Syntax 1.0 and Language Server 1.0
+  label:
+  featured: true
+  date: Dec 24, 2026
+  list:
+    - Separation of the core runtime and the built-in function library into independent packages
+    - Introduction of portable logical plans for expression analysis, serialization and execution
+    - Redesigned .NET SDK with immutable environments, reusable expression builders and explicit library registration
+    - Improved incremental aggregations with isolated evaluation sessions
+    - Expressif.Syntax reaches 1.0, with support for named expressions and contracts
+    - Expressif.LanguageServer reaches 1.0, with full integration with Expressif 3.0 and Syntax 1.0
+  
 - title: Release 2.0
   label:
   featured: true
