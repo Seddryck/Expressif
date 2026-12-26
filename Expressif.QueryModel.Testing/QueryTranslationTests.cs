@@ -134,12 +134,8 @@ public class QueryTranslationTests
         Assert.That(Execute(connection, renderer.Render(negation, values), predicate: false), Is.EqualTo(new[] { 0, 1 }));
     }
 
-    private static IEnumerable<object?> Execute(DbConnection connection, RenderedQuery query, bool predicate)
+    private static string WithSalesRows(DbConnection connection, string sql)
     {
-        using var command = connection.CreateCommand();
-        if (command is OracleCommand oracle)
-            oracle.BindByName = true;
-
         // A numeric column gives SQLite the affinity needed to compare a bound decimal.
         var fixture = connection switch
         {
@@ -149,8 +145,15 @@ public class QueryTranslationTests
                 "UNION ALL SELECT 2, 101 FROM dual UNION ALL SELECT 3, NULL FROM dual) ",
             _ => "WITH sales(id, amount) AS (SELECT 0, 99 UNION ALL SELECT 1, 100 UNION ALL SELECT 2, 101 UNION ALL SELECT 3, NULL) "
         };
-        command.CommandText = fixture + query.Sql + (connection is OracleConnection ? " ORDER BY \"id\"" : " ORDER BY id");
-        foreach (var binding in query.Bindings)
+        return fixture + sql + (connection is OracleConnection ? " ORDER BY \"id\"" : " ORDER BY id");
+    }
+
+    private static void Bind(DbCommand command, IReadOnlyList<QueryBinding> bindings)
+    {
+        if (command is OracleCommand oracle)
+            oracle.BindByName = true;
+
+        foreach (var binding in bindings)
         {
             var parameter = command.CreateParameter();
             if (command is SqlCommand or SqliteCommand or MySqlCommand)
@@ -160,7 +163,13 @@ public class QueryTranslationTests
             parameter.Value = binding.Value!;
             command.Parameters.Add(parameter);
         }
+    }
 
+    private static IEnumerable<object?> Execute(DbConnection connection, RenderedQuery query, bool predicate)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = WithSalesRows(connection, query.Sql);
+        Bind(command, query.Bindings);
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
