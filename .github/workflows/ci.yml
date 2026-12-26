@@ -223,6 +223,52 @@ jobs:
           retention-days: 7
           path: conformance/bin/Expressif.Conformance.DotNet.xml
 
+  query-model:
+    name: QueryModel translation on SQL Server and PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: expressif
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - uses: Seddryck/DubUrl/.github/actions/prepare-core-candidate@7324197b8032f47a2673e8ac7f82f61eff5afcd5
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
+        with:
+          version: 0.95.0
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
+        with:
+          repository: Seddryck/DubUrl.Providers
+          ref: 63df9bea3d6dc05c60758a6b7c3575f7b80edce0
+          path: providers
+          persist-credentials: false
+      - name: Pack the SQL Server and PostgreSQL provider candidates
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
+        working-directory: providers/Providers
+        shell: pwsh
+        run: |
+          $feed = Join-Path $env:RUNNER_TEMP 'query-providers'
+          foreach ($project in @(
+            'SqlServer/DubUrl.Provider.SqlServer.SqlClient.BulkCopy',
+            'SqlServer/DubUrl.Provider.SqlServer',
+            'PostgreSql/DubUrl.Provider.PostgreSql'
+          )) {
+            dotnet pack $project -c Release -p:Version=0.83.0 -o $feed --nologo
+            if ($LASTEXITCODE) { throw "Packing $project failed." }
+          }
+          "RestoreAdditionalProjectSources=$feed;$env:RestoreAdditionalProjectSources" >> $env:GITHUB_ENV
+      - name: Compare translated queries with Expressif on all three target frameworks
+        working-directory: expressif
+        shell: pwsh
+        run: pwsh -NoProfile -File ./Expressif.QueryModel.Testing/Test-Databases.ps1
+
   build-and-tests:
     name: build and tests (${{ matrix.name }})
     needs:
@@ -776,6 +822,7 @@ jobs:
   tag-version:
     needs:
       - calculate-version
+      - query-model
       - package-nuget
       - package-branding
       - package-conformance
