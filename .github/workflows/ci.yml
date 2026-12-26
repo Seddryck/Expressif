@@ -224,9 +224,9 @@ jobs:
           path: conformance/bin/Expressif.Conformance.DotNet.xml
 
   query-model:
-    name: QueryModel translation on SQL Server and PostgreSQL
+    name: QueryModel translation on live databases
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -238,7 +238,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
-      - uses: Seddryck/DubUrl/.github/actions/prepare-core-candidate@7324197b8032f47a2673e8ac7f82f61eff5afcd5
+      - uses: Seddryck/DubUrl/.github/actions/prepare-core-candidate@26dd89e84dd714dfc1f8ba19cb7780af9c3ce75f
         if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
         with:
           version: 0.95.0
@@ -246,10 +246,10 @@ jobs:
         if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
         with:
           repository: Seddryck/DubUrl.Providers
-          ref: 63df9bea3d6dc05c60758a6b7c3575f7b80edce0
+          ref: e8f9fd9134f4fb2692a5ac7fcad4670b13accb07
           path: providers
           persist-credentials: false
-      - name: Pack the SQL Server and PostgreSQL provider candidates
+      - name: Pack the QueryModel provider candidates
         if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
         working-directory: providers/Providers
         shell: pwsh
@@ -258,7 +258,12 @@ jobs:
           foreach ($project in @(
             'SqlServer/DubUrl.Provider.SqlServer.SqlClient.BulkCopy',
             'SqlServer/DubUrl.Provider.SqlServer',
-            'PostgreSql/DubUrl.Provider.PostgreSql'
+            'PostgreSql/DubUrl.Provider.PostgreSql',
+            'Sqlite/DubUrl.Provider.Sqlite',
+            'DuckDb/DubUrl.Provider.DuckDb',
+            'MySql/DubUrl.Provider.MySql',
+            'Spark/DubUrl.Provider.Spark',
+            'Oracle/DubUrl.Provider.Oracle'
           )) {
             dotnet pack $project -c Release -p:Version=0.83.0 -o $feed --nologo
             if ($LASTEXITCODE) { throw "Packing $project failed." }
