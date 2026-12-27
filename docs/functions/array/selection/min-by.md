@@ -3,7 +3,7 @@ layout: docs
 title: "min-by"
 parent: "Selection functions"
 grand_parent: "Array functions"
-nav_order: 60
+nav_order: 80
 has_toc: false
 permalink: /functions/array/selection/min-by/
 tags:

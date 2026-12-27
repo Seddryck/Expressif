@@ -3,6 +3,7 @@ using Expressif.Functions.Accumulation;
 using Expressif.Functions;
 using Expressif.Discovery;
 using Expressif.Library.Array;
+using Expressif.Library.Array.Selection;
 using Expressif.Predicates;
 using Expressif.Syntax;
 using System.Reflection;
@@ -144,7 +145,8 @@ public sealed class SemanticAnalyzer
                 DirectionalArguments(function, type, input, frame);
                 return;
             }
-            if (type == typeof(Map) || type == typeof(Filter))
+            if (type == typeof(Map) || type == typeof(Filter)
+                || type == typeof(FirstMatch) || type == typeof(LastMatch) || type == typeof(SingleMatch))
             {
                 MappingArguments(function, type, input, frame);
                 return;

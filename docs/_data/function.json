@@ -2338,6 +2338,147 @@
     }
   },
   {
+    "Name": "first-match",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "any",
+    "Summary": "Returns the first element that satisfies the predicate. Returns `#null` if no element matches or for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "predicate",
+        "Type": "predicate",
+        "Optional": false,
+        "Summary": "The condition an element must satisfy.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `first-match` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(predicate) | first`. The selected element retains its original type and value.",
+    "Examples": [
+      "{1, 2, 3, 4} | first-match(greater-than(2)) → 3"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "nullable<T>",
+      "Parameters": {
+        "predicate": {
+          "Input": "T",
+          "Output": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "Name": "last-match",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "any",
+    "Summary": "Returns the last element that satisfies the predicate. Returns `#null` if no element matches or for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "predicate",
+        "Type": "predicate",
+        "Optional": false,
+        "Summary": "The condition an element must satisfy.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `last-match` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(predicate) | last`. The selected element retains its original type and value.",
+    "Examples": [
+      "{1, 2, 3, 4} | last-match(greater-than(2)) → 4"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "nullable<T>",
+      "Parameters": {
+        "predicate": {
+          "Input": "T",
+          "Output": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "Name": "single-match",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "any",
+    "Summary": "Returns the only element that satisfies the predicate. Returns `#null` unless exactly one element matches or for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "predicate",
+        "Type": "predicate",
+        "Optional": false,
+        "Summary": "The condition an element must satisfy.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `single-match` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(predicate) | single`. The selected element retains its original type and value.",
+    "Examples": [
+      "{1, 2, 3, 4} | single-match(greater-than(2)) → #null"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "nullable<T>",
+      "Parameters": {
+        "predicate": {
+          "Input": "T",
+          "Output": "boolean"
+        }
+      }
+    }
+  },
+  {
     "Name": "single",
     "IsPublic": true,
     "Aliases": [],

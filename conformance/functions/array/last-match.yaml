@@ -1,0 +1,30 @@
+suite: array
+kind: function
+operator: last-match
+tests:
+  - id: last-match.selection
+    cases:
+      - id: last-match.selection.multiple
+        value: [b, alpha, apple]
+        parameters: ['starts-with("a")']
+        expected: apple
+      - id: last-match.selection.one
+        value: [b, alpha, c]
+        parameters: ['starts-with("a")']
+        expected: alpha
+      - id: last-match.selection.none
+        value: [b, c]
+        parameters: ['starts-with("a")']
+        expected:
+      - id: last-match.selection.empty
+        value: []
+        parameters: [is-not-null]
+        expected:
+      - id: last-match.selection.null
+        value: (null)
+        parameters: [is-not-null]
+        expected:
+      - id: last-match.selection.unsupported
+        value: text
+        parameters: [is-not-null]
+        expected:
