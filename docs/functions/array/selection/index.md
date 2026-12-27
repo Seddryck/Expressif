@@ -18,6 +18,7 @@ Reference documentation for Expressif functions in the `array/selection` scope.
 
 | Name | Overview |
 |:-----|:---------|
+| [`assoc`]({{ '/functions/array/selection/assoc/' | relative_url }}) | Returns the first nonempty nested array whose first element structurally equals the key. Returns `#null` if no entry matches or the input is null or unsupported. |
 | [`closest-by`]({{ '/functions/array/selection/closest-by/' | relative_url }}) | Returns the original source element whose expression result is nearest to the numeric target. Preserves the first match on ties and skips null criteria. Returns `null` for empty arrays, all-null criteria, or non-array input. |
 | [`first-elements`]({{ '/functions/array/selection/first-elements/' | relative_url }}) | Returns up to the requested number of elements from the start of the input enumerable. Returns `null` when the input is not an enumerable, is a string, or the count is negative. |
 | [`last-elements`]({{ '/functions/array/selection/last-elements/' | relative_url }}) | Returns up to the requested number of elements from the end of the input enumerable, preserving their order. Returns `null` when the input is not an enumerable, is a string, or the count is negative. |

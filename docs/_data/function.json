@@ -1418,6 +1418,45 @@
     }
   },
   {
+    "Name": "assoc",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Returns the first nonempty nested array whose first element structurally equals the key. Returns `#null` if no entry matches or the input is null or unsupported.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "key",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The value to look up.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `assoc` call. Field references read the surrounding record."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits elements of the outer array supplied as pipeline input to `assoc` in source order, stopping at the first match."
+    },
+    "Behavior": "Skips empty arrays and non-array elements. A `#null` key matches a `#null` first element. The result includes every element of the matching entry.",
+    "Examples": [
+      "{{\"a\", 1}, {\"b\", 2, 3}} | assoc(\"b\") → {\"b\", 2, 3}"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "value-at",
     "IsPublic": true,
     "Aliases": [
