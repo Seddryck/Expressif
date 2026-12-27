@@ -68,8 +68,6 @@ The `Expressif` NuGet package targets .NET 8, .NET 9, and .NET 10. It is the rec
 
 Portable logical plan types and JSON serialization live in `Expressif.Core`. To plan expressions with the built-in vocabulary, use `Expressif.Library.Composition.LogicalPlannerFactory.Create().Build(syntax)`; a Core-only host can supply its own `ILogicalPlanningContext`.
 
-The optional [Expressif.Sql](https://github.com/Seddryck/Expressif/tree/main/Expressif.Sql) package translates supported numeric predicates into DubUrl.QueryModel expressions and named parameter bindings. It works without a database driver.
-
 ```bash
 dotnet add package Expressif
 ```
