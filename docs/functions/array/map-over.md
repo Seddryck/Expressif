@@ -3,7 +3,7 @@ layout: docs
 title: "map-over"
 parent: "Array functions"
 grand_parent: "Functions library"
-nav_order: 80
+nav_order: 90
 has_toc: false
 permalink: /functions/array/map-over/
 tags:

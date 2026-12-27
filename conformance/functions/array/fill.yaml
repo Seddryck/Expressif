@@ -1,0 +1,66 @@
+suite: array
+kind: function
+operator: fill
+tests:
+  - id: fill.whole
+    cases:
+      - id: fill.whole.all
+        value: [1, 2, 3]
+        parameters: [0]
+        expected: [0, 0, 0]
+      - id: fill.whole.null-value
+        value: [a, b]
+        parameters: [null]
+        expected: [null, null]
+      - id: fill.whole.structured
+        value: [a, b]
+        parameters: [[x, y]]
+        expected: [[x, y], [x, y]]
+      - id: fill.whole.empty
+        value: []
+        parameters: [x]
+        expected: []
+      - id: fill.whole.null
+        value: (null)
+        parameters: [x]
+        expected:
+      - id: fill.whole.unsupported
+        value: text
+        parameters: [x]
+        expected:
+  - id: fill.from
+    cases:
+      - id: fill.from.suffix
+        value: [a, b, c]
+        parameters: [x, 1]
+        expected: [a, x, x]
+      - id: fill.from.end
+        value: [a, b]
+        parameters: [x, 2]
+        expected: [a, b]
+      - id: fill.from.beyond
+        value: [a, b]
+        parameters: [x, 3]
+        expected: [a, b]
+      - id: fill.from.negative
+        value: [a]
+        parameters: [x, -1]
+        expected:
+  - id: fill.range
+    cases:
+      - id: fill.range.middle
+        value: [1, 2, 3, 4]
+        parameters: [0, 1, 2]
+        expected: [1, 0, 0, 4]
+      - id: fill.range.zero
+        value: [a, b]
+        parameters: [x, 0, 0]
+        expected: [a, b]
+      - id: fill.range.truncated
+        value: [a, b]
+        parameters: [x, 1, 2147483647]
+        expected: [a, x]
+      - id: fill.range.negative
+        value: [a]
+        parameters: [x, 0, -1]
+        expected:

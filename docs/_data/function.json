@@ -491,6 +491,76 @@
     }
   },
   {
+    "Name": "fill",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Returns a new array with the selected positions replaced by the same value. Returns `#null` for negative bounds or null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "preserved",
+      "Dependency": "per-element",
+      "Ordering": "preserved"
+    },
+    "Parameters": [
+      {
+        "Name": "value",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The replacement for every selected position.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `fill` call. Field references read the surrounding record."
+        }
+      },
+      {
+        "Name": "start",
+        "Type": "integer",
+        "Optional": true,
+        "Omission": {
+          "Mode": "constant",
+          "Value": 0
+        },
+        "Summary": "The zero-based first position to replace. Defaults to zero.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "When supplied, evaluated once in the context enclosing this `fill` call. Field references read the surrounding record."
+        }
+      },
+      {
+        "Name": "length",
+        "Type": "integer",
+        "Optional": true,
+        "Omission": {
+          "Mode": "absent"
+        },
+        "Summary": "The maximum number of positions to replace. Omit to fill through the end.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "When supplied, evaluated once in the context enclosing this `fill` call. Field references read the surrounding record."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "custom",
+      "Summary": "Selects all positions of the array supplied as pipeline input to `fill` by default. With `start`, selects existing positions from that index through the end, limited to at most `length` positions when supplied."
+    },
+    "Behavior": "The array keeps its original length. A zero length or a start at or beyond the end leaves all elements unchanged. The replacement can be `#null` or a structured value.",
+    "Examples": [
+      "{1, 2, 3} | fill(0) → {0, 0, 0}",
+      "{1, 2, 3, 4} | fill(0, 2) → {1, 2, 0, 0}",
+      "{1, 2, 3, 4} | fill(0, 1, 2) → {1, 0, 0, 4}"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "filter",
     "IsPublic": true,
     "Aliases": [
