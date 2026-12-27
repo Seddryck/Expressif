@@ -1,0 +1,39 @@
+suite: text
+kind: function
+operator: remove-last-char
+tests:
+  - id: remove-last-char.valid
+    cases:
+      - id: remove-last-char.valid.ordinary
+        value: "hello"
+        expected: "hell"
+      - id: remove-last-char.valid.cr
+        value: "hello\r"
+        expected: "hello"
+      - id: remove-last-char.valid.lf
+        value: "hello\n"
+        expected: "hello"
+      - id: remove-last-char.valid.crlf
+        value: "hello\r\n"
+        expected: "hello"
+      - id: remove-last-char.valid.repeated
+        value: "x\r\n\r\n"
+        expected: "x\r\n"
+      - id: remove-last-char.valid.only
+        value: "\r\n"
+        expected: ""
+      - id: remove-last-char.valid.spaces
+        value: "  "
+        expected: " "
+      - id: remove-last-char.valid.empty
+        value: "(empty)"
+        expected: ""
+      - id: remove-last-char.valid.null
+        value: "(null)"
+        expected:
+      - id: remove-last-char.valid.chop
+        value: "a\nb"
+        expected: "a\n"
+      - id: remove-last-char.valid.unicode
+        value: "x😀"
+        expected: "x"

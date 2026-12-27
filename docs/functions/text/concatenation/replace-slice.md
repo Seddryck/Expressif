@@ -3,7 +3,7 @@ layout: docs
 title: "replace-slice"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 120
+nav_order: 130
 has_toc: false
 permalink: /functions/text/concatenation/replace-slice/
 tags:

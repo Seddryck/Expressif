@@ -3,7 +3,7 @@ layout: docs
 title: "suffix-space"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 160
+nav_order: 180
 has_toc: false
 permalink: /functions/text/concatenation/suffix-space/
 tags:

@@ -66,8 +66,12 @@ Reference documentation for Expressif functions in the `text` scope.
 | [`prepend-new-line`]({{ '/functions/text/concatenation/prepend-new-line/' | relative_url }}) | **Deprecated.** Returns the argument value preceeded by a space character. If the argument is `null`, it returns the text specified as the parameter. |
 | [`prepend-space`]({{ '/functions/text/concatenation/prepend-space/' | relative_url }}) | **Deprecated.** Returns the argument value preceeded by a space character. If the argument is `null`, it returns the text specified as the parameter. |
 | [`remove-chars`]({{ '/functions/text/character/remove-chars/' | relative_url }}) | Returns the argument value without the specified character. If the argument and the parameter values are white-space characters then it returns `empty`. |
+| [`remove-last-char`]({{ '/functions/text/character/remove-last-char/' | relative_url }}) | Removes the final character, treating CRLF as one line ending. |
+| [`remove-line-end`]({{ '/functions/text/character/remove-line-end/' | relative_url }}) | Removes one trailing CR, LF or CRLF sequence. |
 | [`replace-chars`]({{ '/functions/text/character/replace-chars/' | relative_url }}) | Returns the argument value where a specific char has been replaced by another, both specified as parameters. |
+| [`replace-regex`]({{ '/functions/text/concatenation/replace-regex/' | relative_url }}) | Replaces every non-overlapping regular expression match in source order. |
 | [`replace-slice`]({{ '/functions/text/concatenation/replace-slice/' | relative_url }}) | Returns the argument value with a subset of the string substitued by a another string. |
+| [`replace-substring`]({{ '/functions/text/concatenation/replace-substring/' | relative_url }}) | Replaces every non-overlapping occurrence of a literal substring in source order. |
 | [`retain-alpha`]({{ '/functions/text/filtering/retain-alpha/' | relative_url }}) | Returns the input string with all characters removed except for letters (A-Z, a-z). If the argument is `null`, it returns `null`. |
 | [`retain-alpha-numeric`]({{ '/functions/text/filtering/retain-alpha-numeric/' | relative_url }}) | Returns the input string with all characters removed except for letters (A-Z, a-z) and digits (0-9). If the argument is `null`, it returns `null`. |
 | [`retain-numeric`]({{ '/functions/text/filtering/retain-numeric/' | relative_url }}) | Returns the input string with all non-numeric characters removed, leaving only digits (0-9).. If the argument is `null`, it returns `null`. |
