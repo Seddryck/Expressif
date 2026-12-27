@@ -75,4 +75,16 @@ dotnet add package Expressif.Core
 
 The three packages are built, versioned, and released together. Their major, minor, patch, and prerelease versions must match; mixing versions is unsupported. The umbrella and Library packages declare dependencies from the same build version so normal NuGet resolution selects a compatible set.
 
+## Translate a predicate for SQL
+
+Add the optional `Expressif.Sql` package at the same version as `Expressif.Core`.
+
+```bash
+dotnet add package Expressif.Sql
+```
+
+[Expressif.Sql](https://github.com/Seddryck/Expressif/tree/main/Expressif.Sql) references `Expressif.Core` and `DubUrl.QueryModel`. Pass an analyzed logical plan and its declared record schema to `PredicateTranslator.Translate`. The result contains a provider-independent predicate and its named parameter values. Your application chooses a database provider when it needs SQL.
+
+## Next steps
+
 Continue with [Evaluate an expression](evaluate-expression.md) to create an expression, supply input values, and configure runtime variables. Applications upgrading from v2 should start with [Migrate from v2 to v3](migrate-v2-to-v3.md).

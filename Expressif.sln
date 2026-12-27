@@ -61,7 +61,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expressif.PublicApi.Testing
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expressif.Library.Units", "Expressif.Library.Units\Expressif.Library.Units.csproj", "{D045CCCC-859E-48D5-838C-DC59A9CB6EC2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expressif.QueryModel.Testing", "Expressif.QueryModel.Testing\Expressif.QueryModel.Testing.csproj", "{18AD3A37-DDA4-4F9C-98C1-D90A500ABD8F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expressif.Sql.Testing", "Expressif.Sql.Testing\Expressif.Sql.Testing.csproj", "{18AD3A37-DDA4-4F9C-98C1-D90A500ABD8F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Expressif.Sql", "Expressif.Sql\Expressif.Sql.csproj", "{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -265,6 +267,18 @@ Global
 		{18AD3A37-DDA4-4F9C-98C1-D90A500ABD8F}.Release|x64.Build.0 = Release|Any CPU
 		{18AD3A37-DDA4-4F9C-98C1-D90A500ABD8F}.Release|x86.ActiveCfg = Release|Any CPU
 		{18AD3A37-DDA4-4F9C-98C1-D90A500ABD8F}.Release|x86.Build.0 = Release|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Debug|x64.Build.0 = Debug|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Debug|x86.Build.0 = Debug|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Release|x64.ActiveCfg = Release|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Release|x64.Build.0 = Release|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Release|x86.ActiveCfg = Release|Any CPU
+		{008390F8-3E26-4002-8FCF-A6BD5B36D8A6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

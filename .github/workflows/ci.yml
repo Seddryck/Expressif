@@ -223,57 +223,6 @@ jobs:
           retention-days: 7
           path: conformance/bin/Expressif.Conformance.DotNet.xml
 
-  query-model:
-    name: QueryModel translation on live databases
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: expressif
-          persist-credentials: false
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
-      - uses: Seddryck/DubUrl/.github/actions/prepare-core-candidate@26dd89e84dd714dfc1f8ba19cb7780af9c3ce75f
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
-        with:
-          version: 0.95.0
-      - uses: actions/checkout@v7
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
-        with:
-          repository: Seddryck/DubUrl.Providers
-          ref: 3d58b43e0b79241ea7b2c682453b9aeee27f45f0
-          path: providers
-          persist-credentials: false
-      - name: Pack the QueryModel provider candidates
-        if: github.event_name == 'pull_request' && github.head_ref == 'feat/shared-query-model'
-        working-directory: providers/Providers
-        shell: pwsh
-        run: |
-          $feed = Join-Path $env:RUNNER_TEMP 'query-providers'
-          foreach ($project in @(
-            'SqlServer/DubUrl.Provider.SqlServer.SqlClient.BulkCopy',
-            'SqlServer/DubUrl.Provider.SqlServer',
-            'PostgreSql/DubUrl.Provider.PostgreSql',
-            'Sqlite/DubUrl.Provider.Sqlite',
-            'DuckDb/DubUrl.Provider.DuckDb',
-            'MySql/DubUrl.Provider.MySql',
-            'Spark/DubUrl.Provider.Spark',
-            'Oracle/DubUrl.Provider.Oracle'
-          )) {
-            dotnet pack $project -c Release -p:Version=0.83.0 -o $feed --nologo
-            if ($LASTEXITCODE) { throw "Packing $project failed." }
-          }
-          "RestoreAdditionalProjectSources=$feed;$env:RestoreAdditionalProjectSources" >> $env:GITHUB_ENV
-      - name: Compare translated queries with Expressif on all three target frameworks
-        working-directory: expressif
-        shell: pwsh
-        run: pwsh -NoProfile -File ./Expressif.QueryModel.Testing/Test-Databases.ps1
-
   build-and-tests:
     name: build and tests (${{ matrix.name }})
     needs:
@@ -350,6 +299,21 @@ jobs:
             project: Expressif.OpenLineage.Testing/Expressif.OpenLineage.Testing.csproj
             framework: net10.0
             coverage: expressif-openlineage-net10.0
+            suite: coverage
+          - name: SQL, net8.0
+            project: Expressif.Sql.Testing/Expressif.Sql.Testing.csproj
+            framework: net8.0
+            coverage: expressif-sql-net8.0
+            suite: coverage
+          - name: SQL, net9.0
+            project: Expressif.Sql.Testing/Expressif.Sql.Testing.csproj
+            framework: net9.0
+            coverage: expressif-sql-net9.0
+            suite: coverage
+          - name: SQL, net10.0
+            project: Expressif.Sql.Testing/Expressif.Sql.Testing.csproj
+            framework: net10.0
+            coverage: expressif-sql-net10.0
             suite: coverage
           - name: CLI, net10.0
             project: Expressif.Cli.Tests/Expressif.Cli.Tests.csproj
@@ -520,6 +484,13 @@ jobs:
             paths: |
               Expressif.OpenLineage/bin/Release/*.nupkg
               Expressif.OpenLineage/bin/Release/*.snupkg
+          - name: SQL NuGet
+            project: Expressif.Sql/Expressif.Sql.csproj
+            pack_arguments: --include-symbols
+            artifact: expressif-sql-nuget-package
+            paths: |
+              Expressif.Sql/bin/Release/*.nupkg
+              Expressif.Sql/bin/Release/*.snupkg
           - name: CLI NuGet
             project: Expressif.Cli/Expressif.Cli.csproj
             pack_arguments: ''
@@ -827,7 +798,6 @@ jobs:
   tag-version:
     needs:
       - calculate-version
-      - query-model
       - package-nuget
       - package-branding
       - package-conformance
@@ -991,6 +961,12 @@ jobs:
           name: expressif-openlineage-nuget-package
           path: packages/openlineage
 
+      - name: Download SQL package
+        uses: actions/download-artifact@v8
+        with:
+          name: expressif-sql-nuget-package
+          path: packages/sql
+
       - name: Download CLI package
         uses: actions/download-artifact@v8
         with:
@@ -1010,6 +986,8 @@ jobs:
             @{ Name = 'Serialization symbol package'; Path = 'packages/serialization'; Filter = '*.snupkg'; Count = 1 },
             @{ Name = 'OpenLineage package'; Path = 'packages/openlineage'; Filter = '*.nupkg'; Count = 1 },
             @{ Name = 'OpenLineage symbol package'; Path = 'packages/openlineage'; Filter = '*.snupkg'; Count = 1 },
+            @{ Name = 'SQL package'; Path = 'packages/sql'; Filter = '*.nupkg'; Count = 1 },
+            @{ Name = 'SQL symbol package'; Path = 'packages/sql'; Filter = '*.snupkg'; Count = 1 },
             @{ Name = 'Expressif CLI packages'; Path = 'packages/cli'; Filter = '*.nupkg'; Count = 5 }
           )
 
