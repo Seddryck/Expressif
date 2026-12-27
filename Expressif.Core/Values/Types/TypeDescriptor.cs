@@ -230,7 +230,9 @@ internal static class TypeDocumentation
 
         var path = Path.ChangeExtension(assembly.Location, ".xml");
         document = new XmlDocument();
-        document.Load(path);
+        // NuGet consumers can load the assembly without its XML documentation file.
+        if (File.Exists(path))
+            document.Load(path);
         Cache[assembly] = document;
         return document;
     }
