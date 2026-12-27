@@ -561,6 +561,56 @@
     }
   },
   {
+    "Name": "substitute",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Replaces every element structurally equal to the match value with the same replacement. Returns `#null` for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "preserved",
+      "Dependency": "per-element",
+      "Ordering": "preserved"
+    },
+    "Parameters": [
+      {
+        "Name": "match",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The value to match by structural equality.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `substitute` call. Field references read the surrounding record."
+        }
+      },
+      {
+        "Name": "value",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The replacement for every match.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `substitute` call. Field references read the surrounding record."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the outer array supplied as pipeline input to `substitute` once in source order."
+    },
+    "Behavior": "Both arguments accept `#null` and structured values. Compares whole elements without changing their contents and preserves length, order and unmatched elements.",
+    "Examples": [
+      "{1, #null, 2, #null} | substitute(#null, 0) → {1, 0, 2, 0}"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "filter",
     "IsPublic": true,
     "Aliases": [
