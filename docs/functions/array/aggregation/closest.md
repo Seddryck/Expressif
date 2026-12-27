@@ -3,7 +3,7 @@ layout: docs
 title: "closest"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 30
+nav_order: 40
 has_toc: false
 permalink: /functions/array/aggregation/closest/
 tags:

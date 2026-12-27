@@ -3,7 +3,7 @@ layout: docs
 title: "first"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 90
+nav_order: 100
 has_toc: false
 permalink: /functions/array/aggregation/first/
 tags:

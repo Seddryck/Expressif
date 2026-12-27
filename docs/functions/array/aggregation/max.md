@@ -3,7 +3,7 @@ layout: docs
 title: "max"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 120
+nav_order: 130
 has_toc: false
 permalink: /functions/array/aggregation/max/
 tags:

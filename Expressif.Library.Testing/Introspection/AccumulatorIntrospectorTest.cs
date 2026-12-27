@@ -22,7 +22,7 @@ public class AccumulatorFunctionIntrospectionTest
     public void Locate_ExpressifAssembly_ElementsReturned()
     {
         Debug.WriteLine($"{Infos.Count()} accumulators");
-        Assert.That(Infos.Count(), Is.EqualTo(14));
+        Assert.That(Infos.Count(), Is.EqualTo(16));
     }
 
     [Test]
@@ -86,7 +86,7 @@ public class AccumulatorFunctionIntrospectionTest
         using (Assert.EnterMultipleScope())
         {
             Assert.That(Infos.Any(x => x.Name == "count"), Is.True);
-            Assert.That(Infos.Any(x => x.Name == "sum"), Is.True);
+            Assert.That(Infos.Select(x => x.Name), Is.SupersetOf(new[] { "sum", "average", "median" }));
             Assert.That(Infos.Any(x => x.Name == "min"), Is.True);
             Assert.That(Infos.Any(x => x.Name == "max"), Is.True);
             Assert.That(Infos.Any(x => x.Name == "first"), Is.True);
