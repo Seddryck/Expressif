@@ -1,0 +1,30 @@
+suite: array
+kind: function
+operator: compact
+tests:
+  - id: compact.values
+    cases:
+      - id: compact.values.unchanged
+        value: [a, b, a]
+        expected: [a, b, a]
+      - id: compact.values.mixed
+        value: [null, a, null, null, b, a, null]
+        expected: [a, b, a]
+      - id: compact.values.falsy
+        value: [false, 0, "", [], null]
+        expected: [false, 0, "", []]
+      - id: compact.values.nested
+        value: [[null, a], null, [null]]
+        expected: [[null, a], [null]]
+      - id: compact.values.all-null
+        value: [null, null]
+        expected: []
+      - id: compact.values.empty
+        value: []
+        expected: []
+      - id: compact.values.null
+        value: (null)
+        expected:
+      - id: compact.values.unsupported
+        value: text
+        expected:

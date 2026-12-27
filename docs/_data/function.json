@@ -459,6 +459,38 @@
     }
   },
   {
+    "Name": "compact",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Removes null elements while preserving the order and duplicates of the remaining elements. Returns `#null` for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "non-increasing",
+      "Dependency": "per-element",
+      "Ordering": "preserved"
+    },
+    "Parameters": [],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `compact` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(is-not-null)`. Keeps false, zero, empty text and nested values unchanged, including any nulls inside them.",
+    "Examples": [
+      "{1, #null, 2, #null, 3} | compact → {1, 2, 3}"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "array<T>",
+      "NullableWhen": [
+        "input"
+      ]
+    }
+  },
+  {
     "Name": "filter",
     "IsPublic": true,
     "Aliases": [

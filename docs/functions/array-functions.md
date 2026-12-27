@@ -33,6 +33,7 @@ Reference documentation for Expressif functions in the `array` scope.
 | [`closest-by`]({{ '/functions/array/selection/closest-by/' | relative_url }}) | Returns the original source element whose expression result is nearest to the numeric target. Preserves the first match on ties and skips null criteria. Returns `null` for empty arrays, all-null criteria, or non-array input. |
 | [`common-prefix`]({{ '/functions/array/aggregation/common-prefix/' | relative_url }}) | Returns the longest prefix shared by all accumulated strings. |
 | [`common-suffix`]({{ '/functions/array/aggregation/common-suffix/' | relative_url }}) | Returns the longest suffix shared by all accumulated strings. |
+| [`compact`]({{ '/functions/array/compact/' | relative_url }}) | Removes null elements while preserving the order and duplicates of the remaining elements. Returns `#null` for null or unsupported input. |
 | [`complement`]({{ '/functions/array/set/complement/' | relative_url }}) | Returns the distinct values from the specified array that do not appear in the pipeline input, preserving the specified array order. Returns `null` when the input cannot be evaluated. |
 | [`concat`]({{ '/functions/array/aggregation/concat/' | relative_url }}) | Combines accumulated text values in source order, inserting the separator only between values. |
 | [`count`]({{ '/functions/array/aggregation/count/' | relative_url }}) | Counts the number of accumulated items, including `null` values. |

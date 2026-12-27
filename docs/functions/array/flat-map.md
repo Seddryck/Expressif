@@ -3,7 +3,7 @@ layout: docs
 title: "flat-map"
 parent: "Array functions"
 grand_parent: "Functions library"
-nav_order: 40
+nav_order: 50
 has_toc: false
 permalink: /functions/array/flat-map/
 tags:
