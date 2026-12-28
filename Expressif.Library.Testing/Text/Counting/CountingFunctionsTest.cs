@@ -29,6 +29,10 @@ public class CountingFunctionsTest
     public void Length_Valid(object? value, int? expected)
         => Assert.That(new Length().Evaluate(value), Is.EqualTo(expected));
 
+    [Test]
+    public void Length_Array_CountsTopLevelElements()
+        => Assert.That(new Length().Evaluate(new object?[] { null, new[] { 1, 2 } }), Is.EqualTo(2));
+
     [Conformance]
     public void CountDistinctChars_Valid(object? value, int? expected)
         => Assert.That(new CountDistinctChars().Evaluate(value), Is.EqualTo(expected));

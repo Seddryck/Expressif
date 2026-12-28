@@ -55,6 +55,43 @@ public class CliCommandTests
         tempFilesToDelete.Clear();
     }
 
+    [TestCase("json", "[{\"Id\":1},\n{\"Id\":2}]", "length", "2")]
+    [TestCase("csv", "\"Id\",\"Name\"\r\n\"1\",\"Ada\"\r\n\"2\",\"Bob\"\r\n", "length", "2")]
+    [TestCase("csv", "Name,City\n\"Doe, Jane\",London\n", "map(.Name)", "[\"Doe, Jane\"]")]
+    [TestCase("json", "{\"items\":[1,null,true]}", ".items", "[1,null,true]")]
+    [TestCase("json", "12.5", "add(1)", "13.5")]
+    [TestCase("json", "\"hello\"", "length", "5")]
+    [TestCase("json", "null", "null-to-empty", "\"(empty)\"")]
+    public async Task Evaluate_Stdin_EvaluatesOneValue(string format, string input, string expression, string expected)
+    {
+        var result = await InvokeWithInputAsync(input, "evaluate", expression, "--format", format, "--output", "json");
+
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Success), result.StdErr);
+        Assert.That(result.StdOut.Trim(), Is.EqualTo(expected));
+    }
+
+    [TestCase("json", "[", "JSON")]
+    [TestCase("csv", "a,b\n1\n", "fields")]
+    [TestCase("xml", "", "--format")]
+    public async Task Evaluate_Stdin_RejectsInvalidInput(string format, string input, string error)
+    {
+        var result = await InvokeWithInputAsync(input, "evaluate", "count", "--format", format);
+
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.InvalidExpressionOrInput));
+        Assert.That(result.StdOut, Is.Empty);
+        Assert.That(result.StdErr, Does.Contain(error));
+    }
+
+    [TestCase("--input")]
+    [TestCase("--source")]
+    public async Task Evaluate_Stdin_RejectsOtherInputs(string option)
+    {
+        var result = await InvokeWithInputAsync("[]", "evaluate", "count", "--format", "json", option, "other");
+
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.InvalidExpressionOrInput));
+        Assert.That(result.StdErr, Does.Contain("--format").And.Contain(option));
+    }
+
     [Test]
     public async Task Evaluate_ValidExpression_ReturnsResultAndSuccessCode()
     {

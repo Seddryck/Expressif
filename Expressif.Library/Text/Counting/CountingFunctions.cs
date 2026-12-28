@@ -21,6 +21,9 @@ public abstract class BaseTextCountingFunction : BaseTextFunction<int?>
 [Function(aliases: ["count-chars"])]
 public class Length : BaseTextCountingFunction
 {
+    protected override object? EvaluateArray(System.Collections.IEnumerable array)
+        => array is System.Array values ? values.Length : base.EvaluateArray(array);
+
     protected override object? EvaluateString(string value) => value.Length;
 }
 
