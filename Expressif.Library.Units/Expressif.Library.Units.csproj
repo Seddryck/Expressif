@@ -4,7 +4,7 @@
     <PackageTags>expression-language;ucum;unit-conversion</PackageTags>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fhir.Metrics" Version="1.4.1" />
+    <PackageReference Include="Fhir.Metrics" Version="1.4.2" />
     <ProjectReference Include="..\Expressif.Library\Expressif.Library.csproj" />
   </ItemGroup>
   <ItemGroup>
