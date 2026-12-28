@@ -62,20 +62,12 @@ internal static class EvaluateCommand
         var hasInput = result.GetResult(input) is not null;
         var hasSource = result.GetResult(source) is not null;
         var stdinFormat = result.GetValue(format);
-        if (stdinFormat is not (null or "json" or "csv"))
-            return WriteError("The --format option must be json or csv.", ExitCodes.InvalidExpressionOrInput);
-        if (stdinFormat is not null && (hasInput || hasSource))
-            return WriteError("The --format option cannot be combined with --input or --source.", ExitCodes.InvalidExpressionOrInput);
-
         var sourcePaths = result.GetValue(source) ?? [];
         var collectionRequested = result.GetValue(collect);
-        var optionError = ValidateOptions(result, hasInput, hasSource, sourcePaths.Length, collectionRequested,
+        var optionError = ValidateOptions(result, hasInput, hasSource, stdinFormat, sourcePaths.Length, collectionRequested,
             result.GetValue(scalar), result.GetResult(sourceOptions) is not null);
         if (optionError is not null)
-        {
-            Console.Error.WriteLine(optionError);
-            return ExitCodes.InvalidExpressionOrInput;
-        }
+            return WriteError(optionError, ExitCodes.InvalidExpressionOrInput);
 
         if (!ExpressionCommandSourceResolver.TryResolve(
                 result.GetValue(expression), result.GetValue(file), result.GetValue(plan), textFiles, out var expressionSource))
@@ -111,9 +103,14 @@ internal static class EvaluateCommand
             _ => hasSource ? EvaluateInputKind.Source : hasInput ? EvaluateInputKind.Value : EvaluateInputKind.Closed,
         };
 
-    private static string? ValidateOptions(ParseResult result, bool hasInput, bool hasSource, int sourceCount,
+    private static string? ValidateOptions(ParseResult result, bool hasInput, bool hasSource, string? stdinFormat, int sourceCount,
         bool collect, bool scalar, bool hasSourceOptions)
     {
+        if (stdinFormat is not (null or "json" or "csv"))
+            return "The --format option must be json or csv.";
+        if (stdinFormat is not null && (hasInput || hasSource))
+            return "The --format option cannot be combined with --input or --source.";
+
         if (result.Tokens.Count(token => token.Value is "--input" or "-i") > 1)
             return "The --input option can only be specified once for evaluate.";
         if (hasInput && hasSource)
