@@ -3,7 +3,7 @@ layout: docs
 title: "every"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 80
+nav_order: 90
 has_toc: false
 permalink: /functions/array/aggregation/every/
 tags:

@@ -3,7 +3,7 @@ layout: docs
 title: "concat"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 60
+nav_order: 70
 has_toc: false
 permalink: /functions/array/aggregation/concat/
 tags:

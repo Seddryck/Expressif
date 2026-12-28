@@ -19,6 +19,7 @@ Reference documentation for Expressif functions in the `array` scope.
 | Name | Overview |
 |:-----|:---------|
 | [`any`]({{ '/functions/array/aggregation/any/' | relative_url }}) | Returns `true` when at least one accumulated boolean value is `true`. |
+| [`average`]({{ '/functions/array/aggregation/average/' | relative_url }}) | Returns the arithmetic mean of the accumulated numeric values. |
 | [`broadcast`]({{ '/functions/array/aggregation/broadcast/' | relative_url }}) | Executes an accumulator once over the full input enumerable, then returns the final accumulated value repeated once for each input element. Returns `null` when the input is not an enumerable or is a string. |
 | [`closest`]({{ '/functions/array/aggregation/closest/' | relative_url }}) | Returns the first non-null input value with the smallest absolute distance to the target. |
 | [`common-prefix`]({{ '/functions/array/aggregation/common-prefix/' | relative_url }}) | Returns the longest prefix shared by all accumulated strings. |
@@ -30,6 +31,7 @@ Reference documentation for Expressif functions in the `array` scope.
 | [`fold`]({{ '/functions/array/aggregation/fold/' | relative_url }}) | Executes an accumulator once over the full input enumerable and returns the final accumulated value. Returns `null` when the input is not an enumerable or is a string. |
 | [`last`]({{ '/functions/array/aggregation/last/' | relative_url }}) | Stores the most recently accumulated item. |
 | [`max`]({{ '/functions/array/aggregation/max/' | relative_url }}) | Tracks the greatest numeric value or latest offset-bearing instant found during accumulation. |
+| [`median`]({{ '/functions/array/aggregation/median/' | relative_url }}) | Returns the exact median of the accumulated numeric values. |
 | [`min`]({{ '/functions/array/aggregation/min/' | relative_url }}) | Tracks the smallest numeric value or earliest offset-bearing instant found during accumulation. |
 | [`only`]({{ '/functions/array/aggregation/only/' | relative_url }}) | Forwards only items satisfying the predicate to the wrapped accumulator. |
 | [`reduce`]({{ '/functions/array/aggregation/reduce/' | relative_url }}) | Combines array elements in source order by repeatedly evaluating an expression against the accumulated value and current element. |

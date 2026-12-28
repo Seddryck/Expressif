@@ -3,7 +3,7 @@ layout: docs
 title: "min"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 130
+nav_order: 150
 has_toc: false
 permalink: /functions/array/aggregation/min/
 tags:

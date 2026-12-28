@@ -3,7 +3,7 @@ layout: docs
 title: "broadcast"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 20
+nav_order: 30
 has_toc: false
 permalink: /functions/array/aggregation/broadcast/
 tags:

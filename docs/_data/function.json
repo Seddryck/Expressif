@@ -11405,6 +11405,58 @@
     "Incremental": true
   },
   {
+    "Name": "average",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/aggregation",
+    "Input": "array",
+    "Output": "any",
+    "Incremental": true,
+    "Schema": {
+      "Classification": "contract",
+      "Input": "nullable<numeric>",
+      "Output": "nullable<numeric>"
+    },
+    "Summary": "Returns the arithmetic mean of the accumulated numeric values.",
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "all-elements",
+      "Summary": "Visits each element of the array supplied to this average call in source order."
+    },
+    "Parameters": [],
+    "Behavior": "Null items are skipped. Empty and all-null inputs return null. Other items use the same numeric conversion as sum. Invalid conversions throw InvalidCastException. Each session stores only a decimal sum and a 64-bit count. If either overflows, Add throws OverflowException without changing the session. Decimal addition can round, so input order can affect the result. Results use decimal precision and preserve fractional parts for integer inputs. Snapshot can be repeated between additions. Call CreateSession for a fresh, independent state.",
+    "Examples": [
+      "{1, 2, 9, 4} | fold(average) → 4",
+      "{1, 2} | scan(average) → {1, 1.5}"
+    ]
+  },
+  {
+    "Name": "median",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/aggregation",
+    "Input": "array",
+    "Output": "any",
+    "Incremental": true,
+    "Schema": {
+      "Classification": "contract",
+      "Input": "nullable<numeric>",
+      "Output": "nullable<numeric>"
+    },
+    "Summary": "Returns the exact median of the accumulated numeric values.",
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "all-elements",
+      "Summary": "Visits each element of the array supplied to this median call in source order."
+    },
+    "Parameters": [],
+    "Behavior": "Null items are skipped. Empty and all-null inputs return null. Other items use the same numeric conversion as sum. Invalid conversions throw InvalidCastException. Two heaps retain one decimal per accepted item for exact ordering. Each addition takes O(log n) time and reading the middle takes O(1). For even counts the result is the midpoint of the two middle values, avoiding overflow even at decimal limits. Results use decimal precision and preserve fractional parts for integer inputs. Snapshot can be repeated between additions. Call CreateSession for a fresh, independent state.",
+    "Examples": [
+      "{1, 2, 9, 4} | fold(median) → 3",
+      "{1, 2} | scan(median) → {1, 1.5}"
+    ]
+  },
+  {
     "Name": "sum",
     "IsPublic": true,
     "Aliases": [],

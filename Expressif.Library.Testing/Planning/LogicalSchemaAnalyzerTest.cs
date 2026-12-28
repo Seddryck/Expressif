@@ -216,6 +216,16 @@ public class LogicalSchemaAnalyzerTest
         });
     }
 
+    [TestCase("average")]
+    [TestCase("median")]
+    public void Analyze_NumericAggregation_RequiresAndReturnsNullableNumeric(string name)
+    {
+        var analysis = Analyze($"fold({name})");
+        var numeric = new ScalarLogicalSchema("numeric", IsNullable: true);
+        Assert.That(AsArray(analysis.Input).Items, Is.EqualTo(numeric));
+        Assert.That(analysis.Output, Is.EqualTo(numeric));
+    }
+
     [Test]
     public void Analyze_AccumulatorContracts_DeriveImplementationTypes()
     {
