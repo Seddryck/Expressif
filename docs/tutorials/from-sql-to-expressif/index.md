@@ -31,7 +31,7 @@ The outer JSON array contains **one club record**. The CLI runs the expression o
 | `facilities` | `facid`, `name`, `membercost`, `guestcost` | All nine facilities, with prices per slot. |
 | `bookings` | `bookid`, `facid`, `memid`, `starttime`, `slots` | IDs 0–16, covering July 3–4, 2012. Each slot lasts 30 minutes. |
 
-Results use JSON, so a tuple appears as an array. SQL results without `ORDER BY` may appear in a different order. The examples show the order produced for this file.
+Each result table gives names to the values in the pipeline output. Expand **Raw JSON** below the table to see exactly what the CLI returns. A tuple appears as an array, with its fields in column order. SQL results without `ORDER BY` may appear in a different order. The examples show the order produced for this file.
 
 ## Data and attribution
 

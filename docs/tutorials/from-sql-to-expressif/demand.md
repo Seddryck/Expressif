@@ -30,9 +30,12 @@ FROM starttime) < 12;
 
 **Result**
 
+{% capture result %}
 ```json
 [0,1,4,6]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Booking ID" %}
 
 The `hour` function extracts the two-digit local hour as text. The numeric comparison treats 08 as eight. Filtering by hour across both dates includes the 09:00 booking on July 4.
 
@@ -56,9 +59,12 @@ GROUP BY facid;
 
 **Result**
 
+{% capture result %}
 ```json
 [[3,2],[4,8],[6,8],[7,4],[8,4],[0,6]]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Facility ID|Total slots" %}
 
 Each group contains the bookings for one facility. Inside `summarize`, `map` extracts their slot counts and `sum` adds them. The final `map` pairs each facility ID with its total. Facility 0 has two bookings but six slots.
 
@@ -86,9 +92,12 @@ HAVING sum(slots) > 5;
 
 **Result**
 
+{% capture result %}
 ```json
 [[4,8],[6,8],[0,6]]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Facility ID|Total slots" %}
 
 Place `filter` after the totals exist. Within each tuple, `$0` is the facility ID and `$1` is the slot total. Filtering individual bookings at the start would discard both three-slot bookings for facility 0.
 
@@ -114,9 +123,12 @@ GROUP BY facid;
 
 **Result**
 
+{% capture result %}
 ```json
 [[1,[[4,8],[6,8]]],[3,[[0,6]]],[4,[[7,4],[8,4]]],[6,[[3,2]]]]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Rank|Facility ID|Total slots" grouped=true %}
 
 Start again with all six totals. The ranking key is the second field of each tuple. SQL repeats the rank on each row. Here each rank becomes a key whose value contains all tied tuples. Facilities 4 and 6 each sold eight slots, so facility 0 comes third.
 

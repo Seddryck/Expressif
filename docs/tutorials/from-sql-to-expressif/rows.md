@@ -29,9 +29,12 @@ WHERE membercost = 0;
 
 **Result**
 
+{% capture result %}
 ```json
 ["Badminton Court","Table Tennis","Snooker Table","Pool Table"]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Facility" %}
 
 Read left to right. The `filter` keeps whole facility records, so the following `map` can still read each name. Try stopping after `filter` to inspect the four records.
 
@@ -55,9 +58,12 @@ FROM facilities;
 
 **Result**
 
+{% capture result %}
 ```json
 [["Tennis Court 1",20],["Tennis Court 2",20],["Badminton Court",15.5],["Table Tennis",5],["Massage Room 1",45],["Massage Room 2",45],["Squash Court",14.0],["Snooker Table",5],["Pool Table",5]]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Facility|Guest premium per slot" %}
 
 Each tuple holds two columns. Inside `map`, `subtract` receives the guest price through the pipe while its argument reads the member price from the same facility. For Squash Court the calculation is 17.5 minus 3.5.
 
@@ -79,9 +85,12 @@ FROM facilities;
 
 **Result**
 
+{% capture result %}
 ```json
 [["Tennis Court 1","paid"],["Tennis Court 2","paid"],["Badminton Court","free"],["Table Tennis","free"],["Massage Room 1","paid"],["Massage Room 2","paid"],["Squash Court","paid"],["Snooker Table","free"],["Pool Table","free"]]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Facility|Member price" %}
 
 Pass just the price to `switch`. It takes the first matching branch, with `_` as the fallback. Unlike the first exercise, this keeps all nine facilities.
 
@@ -103,9 +112,12 @@ FROM members ORDER BY surname;
 
 **Result**
 
+{% capture result %}
 ```json
 ["Butters","Dare","GUEST","Joplette","Rownam","Smith","Tracy"]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Surname" %}
 
 Project before removing duplicates. Darren and Tracy are different members but contribute just one Smith. Each sort input is already a surname, so `neutral` uses that value as the text key.
 
@@ -126,9 +138,12 @@ FROM members;
 
 **Result**
 
+{% capture result %}
 ```json
 ["GUEST GUEST","SMITH Darren","SMITH Tracy","ROWNAM Tim","JOPLETTE Janice","BUTTERS Gerald","TRACY Burton","DARE Nancy"]
 ```
+{% endcapture %}
+{% include tutorial-result.html result=result columns="Name badge" %}
 
 Only the surname passes through `upper`. The `suffix` argument reads the first name from the member being mapped, preserving its original case.
 
