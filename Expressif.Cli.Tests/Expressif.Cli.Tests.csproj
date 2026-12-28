@@ -40,4 +40,9 @@
     <ProjectReference Include="..\Expressif.Cli\Expressif.Cli.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="../docs/tutorials/from-sql-to-expressif/*.md;../docs/tutorials/from-sql-to-expressif/club.json"
+          Link="SqlTutorial/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,26 @@
+{% assign columns = include.columns | split: "|" %}
+{% assign groups = include.result | tutorial_rows: columns, include.grouped %}
+<table>
+  <thead>
+    <tr>
+      {% for column in columns %}<th scope="col">{{ column | escape }}</th>{% endfor %}
+    </tr>
+  </thead>
+  {% for group in groups %}
+  <tbody>
+    {% for row in group.rows %}
+    <tr>
+      {% if include.grouped and forloop.first %}
+      <th scope="rowgroup" rowspan="{{ group.rows.size }}">{{ group.key | escape }}</th>
+      {% endif %}
+      {% for cell in row %}<td>{{ cell | escape }}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+</table>
+
+<details>
+  <summary>Raw JSON</summary>
+  {{ include.result | markdownify }}
+</details>
