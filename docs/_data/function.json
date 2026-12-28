@@ -459,6 +459,158 @@
     }
   },
   {
+    "Name": "compact",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Removes null elements while preserving the order and duplicates of the remaining elements. Returns `#null` for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "non-increasing",
+      "Dependency": "per-element",
+      "Ordering": "preserved"
+    },
+    "Parameters": [],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `compact` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(is-not-null)`. Keeps false, zero, empty text and nested values unchanged, including any nulls inside them.",
+    "Examples": [
+      "{1, #null, 2, #null, 3} | compact → {1, 2, 3}"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "array<T>",
+      "NullableWhen": [
+        "input"
+      ]
+    }
+  },
+  {
+    "Name": "fill",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Returns a new array with the selected positions replaced by the same value. Returns `#null` for negative bounds or null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "preserved",
+      "Dependency": "per-element",
+      "Ordering": "preserved"
+    },
+    "Parameters": [
+      {
+        "Name": "value",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The replacement for every selected position.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `fill` call. Field references read the surrounding record."
+        }
+      },
+      {
+        "Name": "start",
+        "Type": "integer",
+        "Optional": true,
+        "Omission": {
+          "Mode": "constant",
+          "Value": 0
+        },
+        "Summary": "The zero-based first position to replace. Defaults to zero.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "When supplied, evaluated once in the context enclosing this `fill` call. Field references read the surrounding record."
+        }
+      },
+      {
+        "Name": "length",
+        "Type": "integer",
+        "Optional": true,
+        "Omission": {
+          "Mode": "absent"
+        },
+        "Summary": "The maximum number of positions to replace. Omit to fill through the end.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "When supplied, evaluated once in the context enclosing this `fill` call. Field references read the surrounding record."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "custom",
+      "Summary": "Selects all positions of the array supplied as pipeline input to `fill` by default. With `start`, selects existing positions from that index through the end, limited to at most `length` positions when supplied."
+    },
+    "Behavior": "The array keeps its original length. A zero length or a start at or beyond the end leaves all elements unchanged. The replacement can be `#null` or a structured value.",
+    "Examples": [
+      "{1, 2, 3} | fill(0) → {0, 0, 0}",
+      "{1, 2, 3, 4} | fill(0, 2) → {1, 2, 0, 0}",
+      "{1, 2, 3, 4} | fill(0, 1, 2) → {1, 0, 0, 4}"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "substitute",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Replaces every element structurally equal to the match value with the same replacement. Returns `#null` for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "preserved",
+      "Dependency": "per-element",
+      "Ordering": "preserved"
+    },
+    "Parameters": [
+      {
+        "Name": "match",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The value to match by structural equality.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `substitute` call. Field references read the surrounding record."
+        }
+      },
+      {
+        "Name": "value",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The replacement for every match.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `substitute` call. Field references read the surrounding record."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the outer array supplied as pipeline input to `substitute` once in source order."
+    },
+    "Behavior": "Both arguments accept `#null` and structured values. Compares whole elements without changing their contents and preserves length, order and unmatched elements.",
+    "Examples": [
+      "{1, #null, 2, #null} | substitute(#null, 0) → {1, 0, 2, 0}"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "filter",
     "IsPublic": true,
     "Aliases": [
@@ -1418,6 +1570,45 @@
     }
   },
   {
+    "Name": "assoc",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "array",
+    "Summary": "Returns the first nonempty nested array whose first element structurally equals the key. Returns `#null` if no entry matches or the input is null or unsupported.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "key",
+        "Type": "any",
+        "Optional": false,
+        "Summary": "The value to look up.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the context enclosing this `assoc` call. Field references read the surrounding record."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits elements of the outer array supplied as pipeline input to `assoc` in source order, stopping at the first match."
+    },
+    "Behavior": "Skips empty arrays and non-array elements. A `#null` key matches a `#null` first element. The result includes every element of the matching entry.",
+    "Examples": [
+      "{{\"a\", 1}, {\"b\", 2, 3}} | assoc(\"b\") → {\"b\", 2, 3}"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "value-at",
     "IsPublic": true,
     "Aliases": [
@@ -2144,6 +2335,147 @@
       "NullableWhen": [
         "input"
       ]
+    }
+  },
+  {
+    "Name": "first-match",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "any",
+    "Summary": "Returns the first element that satisfies the predicate. Returns `#null` if no element matches or for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "predicate",
+        "Type": "predicate",
+        "Optional": false,
+        "Summary": "The condition an element must satisfy.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `first-match` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(predicate) | first`. The selected element retains its original type and value.",
+    "Examples": [
+      "{1, 2, 3, 4} | first-match(greater-than(2)) → 3"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "nullable<T>",
+      "Parameters": {
+        "predicate": {
+          "Input": "T",
+          "Output": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "Name": "last-match",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "any",
+    "Summary": "Returns the last element that satisfies the predicate. Returns `#null` if no element matches or for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "predicate",
+        "Type": "predicate",
+        "Optional": false,
+        "Summary": "The condition an element must satisfy.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `last-match` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(predicate) | last`. The selected element retains its original type and value.",
+    "Examples": [
+      "{1, 2, 3, 4} | last-match(greater-than(2)) → 4"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "nullable<T>",
+      "Parameters": {
+        "predicate": {
+          "Input": "T",
+          "Output": "boolean"
+        }
+      }
+    }
+  },
+  {
+    "Name": "single-match",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/selection",
+    "Input": "array",
+    "Output": "any",
+    "Summary": "Returns the only element that satisfies the predicate. Returns `#null` unless exactly one element matches or for null or unsupported input.",
+    "Semantics": {
+      "Cardinality": "collapsed",
+      "Dependency": "whole-input",
+      "Ordering": "not-applicable"
+    },
+    "Parameters": [
+      {
+        "Name": "predicate",
+        "Type": "predicate",
+        "Optional": false,
+        "Summary": "The condition an element must satisfy.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+        }
+      }
+    ],
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied as pipeline input to `single-match` once in source order."
+    },
+    "Behavior": "Equivalent to `filter(predicate) | single`. The selected element retains its original type and value.",
+    "Examples": [
+      "{1, 2, 3, 4} | single-match(greater-than(2)) → #null"
+    ],
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "nullable<T>",
+      "Parameters": {
+        "predicate": {
+          "Input": "T",
+          "Output": "boolean"
+        }
+      }
     }
   },
   {

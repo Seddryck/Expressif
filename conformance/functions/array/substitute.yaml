@@ -1,0 +1,46 @@
+suite: array
+kind: function
+operator: substitute
+tests:
+  - id: substitute.values
+    cases:
+      - id: substitute.values.missing
+        value: [a, b]
+        parameters: [c, x]
+        expected: [a, b]
+      - id: substitute.values.one
+        value: [a, b]
+        parameters: [a, x]
+        expected: [x, b]
+      - id: substitute.values.multiple
+        value: [a, a, b, a]
+        parameters: [a, x]
+        expected: [x, x, b, x]
+      - id: substitute.values.null-match
+        value: [null, a, null]
+        parameters: [null, 0]
+        expected: [0, a, 0]
+      - id: substitute.values.null-value
+        value: [a, b]
+        parameters: [b, null]
+        expected: [a, null]
+      - id: substitute.values.structured
+        value: [[a, b], [a], [a, b]]
+        parameters: [[a, b], [x]]
+        expected: [[x], [a], [x]]
+      - id: substitute.values.shallow
+        value: [[a], a]
+        parameters: [a, x]
+        expected: [[a], x]
+      - id: substitute.values.empty
+        value: []
+        parameters: [a, x]
+        expected: []
+      - id: substitute.values.null
+        value: (null)
+        parameters: [a, x]
+        expected:
+      - id: substitute.values.unsupported
+        value: text
+        parameters: [a, x]
+        expected:

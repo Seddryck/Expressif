@@ -3,7 +3,7 @@ layout: docs
 title: "first-elements"
 parent: "Selection functions"
 grand_parent: "Array functions"
-nav_order: 20
+nav_order: 30
 has_toc: false
 permalink: /functions/array/selection/first-elements/
 tags:

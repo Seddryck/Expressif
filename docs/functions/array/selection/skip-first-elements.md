@@ -3,7 +3,7 @@ layout: docs
 title: "skip-first-elements"
 parent: "Selection functions"
 grand_parent: "Array functions"
-nav_order: 70
+nav_order: 110
 has_toc: false
 permalink: /functions/array/selection/skip-first-elements/
 tags:

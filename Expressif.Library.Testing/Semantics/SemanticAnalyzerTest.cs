@@ -26,6 +26,15 @@ public class SemanticAnalyzerTest
             Is.EqualTo(new[] { ".order", ".order" }));
     }
 
+    [TestCase("first-match")]
+    [TestCase("last-match")]
+    [TestCase("single-match")]
+    public void Analyze_MatchPredicate_UsesElementSource(string name)
+    {
+        var reference = Analyze($".boards | {name}(.active | is-true)").References.Last();
+        Assert.That(reference.Source.Kind, Is.EqualTo(SemanticSourceKind.Element));
+    }
+
     [TestCase("catch", SemanticSourceKind.ExternalInput)]
     [TestCase("throw", SemanticSourceKind.Expression)]
     public void Analyze_NullControlFlow_ArgumentSource(string name, SemanticSourceKind expected)

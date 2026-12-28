@@ -3,7 +3,7 @@ layout: docs
 title: "single"
 parent: "Selection functions"
 grand_parent: "Array functions"
-nav_order: 60
+nav_order: 90
 has_toc: false
 permalink: /functions/array/selection/single/
 tags:

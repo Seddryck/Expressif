@@ -1,0 +1,38 @@
+suite: array
+kind: function
+operator: assoc
+tests:
+  - id: assoc.lookup
+    cases:
+      - id: assoc.lookup.duplicate
+        value: [[a, x], [b, y, z], [b, q]]
+        parameters: [b]
+        expected: [b, y, z]
+      - id: assoc.lookup.missing
+        value: [[a, x]]
+        parameters: [b]
+        expected:
+      - id: assoc.lookup.ignored
+        value: [null, [], abc, [a]]
+        parameters: [a]
+        expected: [a]
+      - id: assoc.lookup.null-key
+        value: [[], [null, x]]
+        parameters: [null]
+        expected: [null, x]
+      - id: assoc.lookup.composite
+        value: [[[a, b], x]]
+        parameters: [[a, b]]
+        expected: [[a, b], x]
+      - id: assoc.lookup.empty
+        value: []
+        parameters: [a]
+        expected:
+      - id: assoc.lookup.null
+        value: (null)
+        parameters: [a]
+        expected:
+      - id: assoc.lookup.unsupported
+        value: text
+        parameters: [a]
+        expected:
