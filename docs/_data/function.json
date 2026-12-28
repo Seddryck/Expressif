@@ -6437,8 +6437,10 @@
         }
       }
     ],
+    "Behavior": "`summarize(|> .amount | sum)` is shorthand for `summarize(map(.amount) | sum)`. After `drill-down(.year)`, `.amount` reads the amount from each record in the current country and year group. `sum` adds those amounts once per group.",
     "Examples": [
       "#{(\"BE\" => {10, 20, 30}), (\"FR\" => {5, 15})} | summarize(sum) → !{(\"BE\" => 60), (\"FR\" => 20)}",
+      "{\n  {country := \"BE\", year := 2025, amount := 120},\n  {country := \"FR\", year := 2025, amount := 90},\n  {country := \"BE\", year := 2026, amount := 80},\n  {country := \"BE\", year := 2025, amount := 30}\n}\n| group-by(.country)\n| drill-down(.year)\n| summarize(|> .amount | sum)\n→ !{(T(\"BE\", 2025) => 150), (T(\"BE\", 2026) => 80), (T(\"FR\", 2025) => 90)}",
       "#{} | summarize(cardinality) → !{}"
     ],
     "Traversal": {

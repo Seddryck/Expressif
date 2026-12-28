@@ -20,6 +20,10 @@ tests:
         value: (null)
         parameters: ['{{code:="BE", name:="Alice", score:=30}, {code:="FR", name:="Bob", score:=10}, {code:="BE", name:="Charlie", score:=5}} | group-by(.code) | summarize(|> .score | sum)']
         expected: '!{("BE" => 35), ("FR" => 10)}'
+      - id: summarize.valid.groups.leading-map-after-drill-down
+        value: (null)
+        parameters: ['{ {country := "BE", year := 2025, amount := 120}, {country := "FR", year := 2025, amount := 90}, {country := "BE", year := 2026, amount := 80}, {country := "BE", year := 2025, amount := 30} } | group-by(.country) | drill-down(.year) | summarize(|> .amount | sum)']
+        expected: '!{(T("BE", 2025) => 150), (T("BE", 2026) => 80), (T("FR", 2025) => 90)}'
   - id: summarize.valid.empty
     cases:
       - id: summarize.valid.empty.grouping
