@@ -5,6 +5,18 @@ namespace Expressif.Testing.Planning;
 
 public class LogicalSchemaAnalyzerTest
 {
+    [TestCase("remove-last-char")]
+    [TestCase("remove-line-end")]
+    [TestCase("replace-substring(\"a\", \"b\")")]
+    [TestCase("replace-regex(\"a\", \"b\")")]
+    public void Analyze_TextEdits_RequireAndReturnText(string expression)
+    {
+        var analysis = Analyze(expression);
+        Assert.That(analysis.Input, Is.EqualTo(new ScalarLogicalSchema("text")));
+        Assert.That(analysis.Output, Is.EqualTo(analysis.Input));
+        Assert.That(analysis.Completeness, Is.EqualTo(SchemaAnalysisCompleteness.Known));
+    }
+
     [Test]
     public void Analyze_NestedFieldPipeline_DiscoversInputPathAndOutputType()
     {

@@ -1,0 +1,39 @@
+suite: text
+kind: function
+operator: remove-line-end
+tests:
+  - id: remove-line-end.valid
+    cases:
+      - id: remove-line-end.valid.ordinary
+        value: "hello"
+        expected: "hello"
+      - id: remove-line-end.valid.cr
+        value: "hello\r"
+        expected: "hello"
+      - id: remove-line-end.valid.lf
+        value: "hello\n"
+        expected: "hello"
+      - id: remove-line-end.valid.crlf
+        value: "hello\r\n"
+        expected: "hello"
+      - id: remove-line-end.valid.repeated
+        value: "x\r\n\r\n"
+        expected: "x\r\n"
+      - id: remove-line-end.valid.only
+        value: "\r\n"
+        expected: ""
+      - id: remove-line-end.valid.spaces
+        value: "  "
+        expected: "  "
+      - id: remove-line-end.valid.empty
+        value: "(empty)"
+        expected: ""
+      - id: remove-line-end.valid.null
+        value: "(null)"
+        expected:
+      - id: remove-line-end.valid.chomp
+        value: "a\nb"
+        expected: "a\nb"
+      - id: remove-line-end.valid.unicode
+        value: "x😀"
+        expected: "x😀"

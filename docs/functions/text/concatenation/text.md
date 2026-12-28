@@ -3,7 +3,7 @@ layout: docs
 title: "text"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 180
+nav_order: 200
 has_toc: false
 permalink: /functions/text/concatenation/text/
 tags:

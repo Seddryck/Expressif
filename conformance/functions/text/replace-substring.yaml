@@ -1,0 +1,34 @@
+suite: text
+kind: function
+operator: replace-substring
+tests:
+  - id: replace-substring.valid
+    cases:
+      - id: replace-substring.valid.literal
+        value: "a.b A.B a.b"
+        parameters: ["a.b","$1\\"]
+        expected: "$1\\ A.B $1\\"
+      - id: replace-substring.valid.empty-pattern
+        value: "ab"
+        parameters: ["","-"]
+        expected: "ab"
+      - id: replace-substring.valid.empty
+        value: "(empty)"
+        parameters: ["a","x"]
+        expected: ""
+      - id: replace-substring.valid.overlap
+        value: "aaa"
+        parameters: ["aa","x"]
+        expected: "xa"
+      - id: replace-substring.valid.delete
+        value: "(abc)"
+        parameters: ["abc",""]
+        expected: "()"
+      - id: replace-substring.valid.missing
+        value: "abc"
+        parameters: ["d","x"]
+        expected: "abc"
+      - id: replace-substring.valid.null
+        value: "(null)"
+        parameters: ["a","x"]
+        expected:

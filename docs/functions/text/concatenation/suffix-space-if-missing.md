@@ -3,7 +3,7 @@ layout: docs
 title: "suffix-space-if-missing"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 170
+nav_order: 190
 has_toc: false
 permalink: /functions/text/concatenation/suffix-space-if-missing/
 tags:

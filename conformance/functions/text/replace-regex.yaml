@@ -1,0 +1,50 @@
+suite: text
+kind: function
+operator: replace-regex
+tests:
+  - id: replace-regex.valid
+    cases:
+      - id: replace-regex.valid.numbered
+        value: "abc-123 def-456"
+        parameters: ["([a-z]+)-([0-9]+)","$2:$1"]
+        expected: "123:abc 456:def"
+      - id: replace-regex.valid.named
+        value: "abab"
+        parameters: ["(?<letter>a)b","${letter}"]
+        expected: "aa"
+      - id: replace-regex.valid.options
+        value: "Aa"
+        parameters: ["(?i)a","x"]
+        expected: "xx"
+      - id: replace-regex.valid.zero-width
+        value: "aba"
+        parameters: ["(?=a)","!"]
+        expected: "!ab!a"
+      - id: replace-regex.valid.empty-pattern
+        value: "ab"
+        parameters: ["","-"]
+        expected: "-a-b-"
+      - id: replace-regex.valid.escaped
+        value: "a"
+        parameters: ["a","$$\\"]
+        expected: "$\\"
+      - id: replace-regex.valid.empty
+        value: "(empty)"
+        parameters: ["^","x"]
+        expected: "x"
+      - id: replace-regex.valid.overlap
+        value: "aaa"
+        parameters: ["aa","x"]
+        expected: "xa"
+      - id: replace-regex.valid.delete
+        value: "(abc)"
+        parameters: ["abc",""]
+        expected: "()"
+      - id: replace-regex.valid.missing
+        value: "abc"
+        parameters: ["d","x"]
+        expected: "abc"
+      - id: replace-regex.valid.null
+        value: "(null)"
+        parameters: ["a","x"]
+        expected:

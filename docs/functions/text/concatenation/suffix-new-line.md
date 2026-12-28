@@ -3,7 +3,7 @@ layout: docs
 title: "suffix-new-line"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 140
+nav_order: 160
 has_toc: false
 permalink: /functions/text/concatenation/suffix-new-line/
 tags:

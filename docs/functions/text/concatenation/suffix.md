@@ -3,7 +3,7 @@ layout: docs
 title: "suffix"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 130
+nav_order: 150
 has_toc: false
 permalink: /functions/text/concatenation/suffix/
 tags:

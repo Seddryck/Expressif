@@ -3,7 +3,7 @@ layout: docs
 title: "suffix-new-line-if-missing"
 parent: "Concatenation functions"
 grand_parent: "Text functions"
-nav_order: 150
+nav_order: 170
 has_toc: false
 permalink: /functions/text/concatenation/suffix-new-line-if-missing/
 tags:
