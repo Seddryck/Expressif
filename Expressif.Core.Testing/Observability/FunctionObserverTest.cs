@@ -94,6 +94,20 @@ public class FunctionObserverTest
             Is.EqualTo(new[] { "map", "upper", "upper", "reverse" }));
     }
 
+    [TestCase(0)]
+    [TestCase(2)]
+    public void FirstElements_AfterMap_OnlyEvaluatesRequestedItems(int count)
+    {
+        var observer = new TrackingObserver("observer", new());
+        var expression = new ExpressionFactory(new ExpressionBinder(), observer: observer)
+            .CreateClosed($"{{1,2,3,4,5}} |> add(1) | first-elements({count})");
+
+        var result = expression.Evaluate(null);
+
+        Assert.That(result, Is.EqualTo(Enumerable.Range(2, count)));
+        Assert.That(observer.Completed.Count(item => item.Context.Name == "add"), Is.EqualTo(count));
+    }
+
     [Test]
     public void ConcurrentEvaluations_CanShareObserver()
     {

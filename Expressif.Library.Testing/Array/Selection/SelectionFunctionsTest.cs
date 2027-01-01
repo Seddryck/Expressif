@@ -15,6 +15,28 @@ public class SelectionFunctionsTest
     public void Evaluate_FirstElements_Valid()
         => Assert.That(new FirstElements(() => 2).Evaluate(new object[] { 10, 20, 30, 40 }), Is.EqualTo(new object?[] { 10, 20 }));
 
+    [TestCase(0, 0)]
+    [TestCase(2, 2)]
+    [TestCase(5, 5)]
+    [TestCase(8, 5)]
+    public void Evaluate_FirstElements_ReadsOnlyRequestedItems(int count, int expectedReads)
+    {
+        var reads = 0;
+        IEnumerable<int> Source()
+        {
+            for (var i = 1; i <= 5; i++)
+            {
+                reads++;
+                yield return i;
+            }
+        }
+
+        var result = new FirstElements(() => count).Evaluate(Source());
+
+        Assert.That(result, Is.EqualTo(Enumerable.Range(1, expectedReads)));
+        Assert.That(reads, Is.EqualTo(expectedReads));
+    }
+
     [Test]
     public void Evaluate_SkipFirstElements_Valid()
         => Assert.That(new SkipFirstElements(() => 2).Evaluate(new object[] { 10, 20, 30, 40 }), Is.EqualTo(new object?[] { 30, 40 }));

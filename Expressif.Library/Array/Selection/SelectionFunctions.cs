@@ -26,18 +26,7 @@ public class FirstElements : BaseArrayFunction
         if (count < 0)
             return null;
 
-        var output = new List<object?>();
-        var index = 0;
-        foreach (var item in enumerable!)
-        {
-            if (index >= count)
-                break;
-
-            output.Add(item);
-            index++;
-        }
-
-        return output.ToArray();
+        return enumerable.Cast<object?>().Take(count).ToArray();
     }
 }
 

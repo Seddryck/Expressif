@@ -17,6 +17,15 @@ namespace Expressif.Testing.Array;
 
 public class MapTest
 {
+    [TestCase("$0", "{1, 3}")]
+    [TestCase("$1", "{2, 4}")]
+    [TestCase("$^1", "{2, 4}")]
+    public void Expression_DirectTupleProjectionReadsEachElement(string projection, string expected)
+    {
+        var result = TestExpression.CreateClosed($"{{T(1, 2), T(3, 4)}} | map({projection})").Evaluate(null);
+        Assert.That(Expressif.Values.Formatting.ValueFormatter.Format(result), Is.EqualTo(expected));
+    }
+
     [Test]
     public void Evaluate_MultiplyByTwo_Valid()
         => Assert.That(new Map(() => new Multiply(() => 2)).Evaluate(new object[] { 1, 2, 3 }), Is.EqualTo(new object?[] { 2m, 4m, 6m }));
