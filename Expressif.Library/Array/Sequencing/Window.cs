@@ -41,14 +41,18 @@ public sealed class Window : BaseArrayFunction
             return null;
 
         var source = enumerable.Cast<object?>().ToArray();
-        var result = new TupleValue[source.Length];
-        if (partitionBy is null && orderBy is null)
-        {
-            for (var i = 0; i < source.Length; i++)
-                result[i] = Frame(source, i, before, after);
-            return result;
-        }
+        if (partitionBy is not null || orderBy is not null)
+            return EvaluatePartitions(source, before, after);
 
+        var result = new TupleValue[source.Length];
+        for (var i = 0; i < source.Length; i++)
+            result[i] = Frame(source, i, before, after);
+        return result;
+    }
+
+    private TupleValue[] EvaluatePartitions(object?[] source, int before, int after)
+    {
+        var result = new TupleValue[source.Length];
         // Capture both keys in source order before grouping or sorting changes the visit order.
         var partitions = source.Select((value, index) => (
             Index: index,
