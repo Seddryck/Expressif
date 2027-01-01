@@ -62,6 +62,26 @@ public class LazyMapTest
     }
 
     [Test]
+    public void Evaluate_Slice_StopsAtExclusiveEnd()
+    {
+        var expression = ExpressifEnvironment.Default.CreateExpression("map(add(1)) | slice(1, 2)");
+
+        var result = expression.Evaluate(new[] { 0m, 1m, decimal.MaxValue });
+
+        Assert.That(result, Is.EqualTo(new[] { 2m }));
+    }
+
+    [Test]
+    public void Evaluate_Zip_StopsWhenRightArrayEnds()
+    {
+        var expression = ExpressifEnvironment.Default.CreateExpression("map(add(1)) | zip({\"a\"})");
+
+        var result = expression.Evaluate(new[] { 1m, decimal.MaxValue });
+
+        Assert.That(result, Is.EqualTo(new[] { new TupleValue(2m, "a") }));
+    }
+
+    [Test]
     public void Evaluate_LaterTransformationFails_ThrowsOnlyWhenRequested()
     {
         var expression = ExpressifEnvironment.Default.CreateExpression("map(add(1))");

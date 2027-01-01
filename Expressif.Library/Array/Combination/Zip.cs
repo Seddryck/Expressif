@@ -48,7 +48,8 @@ public sealed class Zip : BaseZipFunction
         var rightEnumerator = GetEnumerator(right);
         try
         {
-            while (leftEnumerator.MoveNext() && rightEnumerator.MoveNext())
+            // Check the materialized array before advancing the potentially lazy pipeline.
+            while (rightEnumerator.MoveNext() && leftEnumerator.MoveNext())
                 yield return new Expressif.Values.TupleValue(leftEnumerator.Current, rightEnumerator.Current);
         }
         finally

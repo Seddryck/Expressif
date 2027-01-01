@@ -172,19 +172,6 @@ public class SliceElements : BaseArrayFunction
         if (start >= end)
             return System.Array.Empty<object?>();
 
-        var output = new List<object?>();
-        var index = 0;
-        foreach (var item in enumerable!)
-        {
-            if (index >= end)
-                break;
-
-            if (index >= start)
-                output.Add(item);
-
-            index++;
-        }
-
-        return output.ToArray();
+        return enumerable.Cast<object?>().Skip(start).Take(end - start).ToArray();
     }
 }
