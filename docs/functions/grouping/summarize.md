@@ -35,6 +35,16 @@ Evaluates an expression once for each group and returns a dictionary from group 
 {% raw %}
 ```expressif
 #{("BE" => {10, 20, 30}), ("FR" => {5, 15})} | summarize(sum) → !{("BE" => 60), ("FR" => 20)}
+{
+  {country := "BE", year := 2025, amount := 120},
+  {country := "FR", year := 2025, amount := 90},
+  {country := "BE", year := 2026, amount := 80},
+  {country := "BE", year := 2025, amount := 30}
+}
+| group-by(.country)
+| drill-down(.year)
+| summarize(|> .amount | sum)
+→ !{(T("BE", 2025) => 150), (T("BE", 2026) => 80), (T("FR", 2025) => 90)}
 #{} | summarize(cardinality) → !{}
 ```
 {% endraw %}
@@ -56,6 +66,10 @@ Evaluates an expression once for each group and returns a dictionary from group 
 Visits each group in the incoming grouping and supplies its entire value collection to the expression.
 
 - **`expression`:** Evaluated once per group against that group's entire value collection.
+
+## Behavior
+
+`summarize(|> .amount | sum)` is shorthand for `summarize(map(.amount) | sum)`. After `drill-down(.year)`, `.amount` reads the amount from each record in the current country and year group. `sum` adds those amounts once per group.
 
 **Kind:** Function  
 **Scope:** `grouping`  
