@@ -99,7 +99,17 @@ internal sealed partial class FunctionFactoryRuntime : BaseExpressionFactory, IF
     Func<IIncrementalAggregation> IFunctionConstructionContext.CreateAccumulatorProvider(
         IParameter parameter,
         IContext context)
-        => BuildAccumulatorProvider(parameter, context);
+    {
+        // Literal names bypass callable resolution and an empty array never requests an accumulator.
+        if (parameter is LiteralParameter or QuotedLiteralParameter)
+        {
+            var name = BuildAccumulatorNameProvider(parameter, context)();
+            if (!accumulatorRegistry.TryResolve(name, out _))
+                throw new BindingException($"Expected an accumulator, but found '{name}'.");
+            return () => accumulatorRegistry.Create(name);
+        }
+        return BuildAccumulatorProvider(parameter, context);
+    }
 
     Func<IFunction> IFunctionConstructionContext.CreateTransformationProvider(
         OpenExpressionParameter parameter,

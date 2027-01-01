@@ -835,6 +835,14 @@ public class LogicalSchemaAnalyzerTest
     }
 
     [Test]
+    public void Analyze_Rolling_PropagatesAccumulatorRequirementsAndResult()
+    {
+        var numericArray = new ArrayLogicalSchema(new ScalarLogicalSchema("numeric"));
+        Assert.That(Analyze("rolling(2, sum)").Input, Is.EqualTo(numericArray));
+        Assert.That(Analyze("{1, 2, 3} | rolling(2, sum)").Output, Is.EqualTo(numericArray));
+    }
+
+    [Test]
     public void Analyze_ExplodeIntrinsic_ReplacesSelectedArrayWithItsItemSchema()
     {
         var exploded = AsArray(Analyze("{id := 1, tags := {\"A\", \"B\"}} | explode(.tags)").Output);

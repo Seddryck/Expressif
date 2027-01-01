@@ -1,0 +1,38 @@
+suite: array
+kind: function
+operator: rolling
+tests:
+  - id: rolling.frames
+    cases:
+      - id: rolling.frames.pair
+        value: (null)
+        parameters: ['{1, 2, 3, 4}', 2, 'sum']
+        expected: '{1, 3, 5, 7}'
+      - id: rolling.frames.triple
+        value: (null)
+        parameters: ['{1, 2, 3, 4, 5}', 3, 'sum']
+        expected: '{1, 3, 6, 9, 12}'
+      - id: rolling.frames.unit
+        value: (null)
+        parameters: ['{1, 2, 3}', 1, 'sum']
+        expected: '{1, 2, 3}'
+      - id: rolling.frames.oversized
+        value: (null)
+        parameters: ['{1, 2, 3}', 5, 'sum']
+        expected: '{1, 3, 6}'
+      - id: rolling.frames.singleton
+        value: (null)
+        parameters: ['{10}', 3, 'sum']
+        expected: '{10}'
+      - id: rolling.frames.empty
+        value: (null)
+        parameters: ['{}', 3, 'sum']
+        expected: '{}'
+      - id: rolling.frames.ordered
+        value: (null)
+        parameters: ['{5, 2, 7, 1}', 2, 'first']
+        expected: '{5, 5, 2, 7}'
+      - id: rolling.frames.nested
+        value: (null)
+        parameters: ['{1, 2, 3, 4}', 2, 'only(is-even, sum)']
+        expected: '{0, 2, 2, 4}'

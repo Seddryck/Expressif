@@ -3,7 +3,7 @@ layout: docs
 title: "scan"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 180
+nav_order: 190
 has_toc: false
 permalink: /functions/array/aggregation/scan/
 tags:

@@ -203,6 +203,8 @@ public class FunctionIntrospectorTest
     [TestCase("flat-map", "expression", "expression")]
     [TestCase("adjacent", "operation", "expression")]
     [TestCase("fold", "accumulator", "accumulator")]
+    [TestCase("rolling", "accumulator", "accumulator")]
+    [TestCase("rolling", "size", "integer")]
     [TestCase("next-weekday", "weekday", "weekday")]
     [TestCase("duration-between", "previous", "date | date-time | datetimeoffset | year-month")]
     [TestCase("with", "projections", "entry")]
