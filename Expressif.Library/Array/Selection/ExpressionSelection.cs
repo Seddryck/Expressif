@@ -8,6 +8,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class MinBy : BaseArrayFunction<object>
 {
     private Func<IFunction> Expression { get; }
@@ -24,6 +25,7 @@ public sealed class MinBy : BaseArrayFunction<object>
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class MaxBy : BaseArrayFunction<object>
 {
     private Func<IFunction> Expression { get; }
@@ -40,6 +42,7 @@ public sealed class MaxBy : BaseArrayFunction<object>
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class ClosestBy : BaseArrayFunction<object>
 {
     private Func<IFunction> Expression { get; }

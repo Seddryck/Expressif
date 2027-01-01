@@ -15,6 +15,7 @@ namespace Expressif.Library.Array.Aggregation;
 /// </summary>
 [Function]
 [Scope("array/aggregation")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Scan : BaseArrayFunction
 {
     public Func<IIncrementalAggregation> Aggregation { get; }

@@ -7,6 +7,7 @@ namespace Expressif.Library.Array.Grouping;
 /// <summary>Groups values by row and column, applies a grouping summary, and reshapes the cells into records.</summary>
 [Function(prefix: "")]
 [Scope("array/grouping")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Pivot : BaseArrayFunction<RecordValue[]>
 {
     private readonly NamedFieldSelector[] row;

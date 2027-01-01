@@ -7,6 +7,7 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class Cardinality : BaseArrayFunction<int>
 {
     protected override object EvaluateArray(IEnumerable enumerable)

@@ -32,6 +32,7 @@ public abstract class BaseZipFunction : BaseArrayFunction
 /// Combines corresponding values from the input array and a second array into two-element tuples, stopping when either array is exhausted. Returns `null` when either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class Zip : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
@@ -62,6 +63,7 @@ public sealed class Zip : BaseZipFunction
 /// Combines values from two arrays into two-element tuples until the longer array is exhausted, cycling each non-empty shorter array from its beginning. Returns an empty array when both inputs are empty and `null` when exactly one input is empty or either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ZipCycle : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
@@ -89,6 +91,7 @@ public sealed class ZipCycle : BaseZipFunction
 /// Combines corresponding values from the input array and a second array into two-element tuples until both arrays are exhausted, using `null` for a missing value. Returns `null` when either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class ZipPadded : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
@@ -128,6 +131,7 @@ public sealed class ZipPadded : BaseZipFunction
 /// Combines corresponding values from equally sized input and parameter arrays into two-element tuples. Returns `null` when the arrays have different lengths or either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ZipStrict : BaseZipFunction
 {
     /// <param name="array">Specifies the equally sized second array whose values form the second element of each tuple.</param>

@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function(prefix: "", aliases: ["with-position"])]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class WithPosition : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)
@@ -30,6 +31,7 @@ public sealed class WithPosition : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["position-of"])]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class PositionOf : BaseArrayFunction<int>
 {
     public Func<object?> Value { get; }

@@ -50,6 +50,8 @@ public class FunctionCatalogTest
                     $"Replacement equivalence for {name}");
                 Assert.That(documentation.MigrationNotes, Is.EqualTo(implementation.MigrationNotes),
                     $"Migration notes for {name}");
+                Assert.That(documentation.ArrayEvaluationBehavior, Is.EqualTo(implementation.ArrayEvaluationBehavior),
+                    $"Array evaluation behavior for {name}");
                 Assert.That(documentation.Incremental, Is.EqualTo(implementation.IsIncremental),
                     $"Incremental evaluation for {name}");
                 Assert.That(documentation.Parameters.Select(x => (x.Name, Type: x.TypeOrKind, x.Optional, x.Variadic, x.AllowsSpread)),
@@ -58,6 +60,17 @@ public class FunctionCatalogTest
                 Assert.That(documentation.Parameters.Select(x => x.Summary), Is.All.Not.Empty, $"Parameter summaries for {name}");
             }
         }
+    }
+
+    [TestCase(null)]
+    [TestCase((ArrayEvaluationBehavior)99)]
+    [Category("MetadataConsistency")]
+    public void ValidateArrayEvaluation_MissingOrInvalidBehavior_RejectsEntry(ArrayEvaluationBehavior? behavior)
+    {
+        var entry = FunctionCatalog.Default.Find("map")! with { ArrayEvaluationBehavior = behavior };
+
+        Assert.That(() => FunctionCatalog.ValidateArrayEvaluation([entry]),
+            Throws.InvalidOperationException.With.Message.Contains("map"));
     }
 
     [Test]

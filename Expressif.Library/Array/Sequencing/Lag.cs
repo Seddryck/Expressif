@@ -12,6 +12,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Lag : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)

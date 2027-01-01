@@ -8,6 +8,7 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ToTuple : BaseArrayFunction<TupleValue>
 {
     protected override object EvaluateArray(IEnumerable enumerable)

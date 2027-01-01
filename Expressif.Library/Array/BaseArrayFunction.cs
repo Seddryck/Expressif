@@ -6,7 +6,7 @@ namespace Expressif.Library.Array;
 public abstract class BaseArrayFunction<TOut> : IFunction<IEnumerable, TOut?>
 {
     TOut? IFunction<IEnumerable, TOut?>.Evaluate(IEnumerable value)
-        => EvaluateArray(value) is TOut result ? result : default;
+        => Evaluate(value) is TOut result ? result : default;
 
     public object? Evaluate(object? value)
     {

@@ -83,6 +83,7 @@
   },
   {
     "Name": "adjacent",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "adjacent"
@@ -137,6 +138,7 @@
   },
   {
     "Name": "array",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array"
@@ -208,6 +210,7 @@
   },
   {
     "Name": "broadcast",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array-to-broadcast"
@@ -261,6 +264,7 @@
   },
   {
     "Name": "cardinality",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -283,6 +287,7 @@
   },
   {
     "Name": "chunk",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "chunk"
@@ -325,6 +330,7 @@
   },
   {
     "Name": "chunk-around",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -366,6 +372,7 @@
   },
   {
     "Name": "chunk-on",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -407,6 +414,7 @@
   },
   {
     "Name": "chunk-while",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -460,6 +468,7 @@
   },
   {
     "Name": "compact",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -492,6 +501,7 @@
   },
   {
     "Name": "fill",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -562,6 +572,7 @@
   },
   {
     "Name": "substitute",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -612,6 +623,7 @@
   },
   {
     "Name": "filter",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "filter"
@@ -666,6 +678,7 @@
   },
   {
     "Name": "distribute-weight",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -718,6 +731,7 @@
   },
   {
     "Name": "distribute-round-robin",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -759,6 +773,7 @@
   },
   {
     "Name": "distribute-random-split",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -817,6 +832,7 @@
   },
   {
     "Name": "distribute-condition",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -869,6 +885,7 @@
   },
   {
     "Name": "first-elements",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "first"
@@ -913,6 +930,7 @@
   },
   {
     "Name": "fold",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [
       "array-to-fold"
@@ -1174,6 +1192,7 @@
   },
   {
     "Name": "lag",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array-to-lag"
@@ -1202,6 +1221,7 @@
   },
   {
     "Name": "last-elements",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "last"
@@ -1246,6 +1266,7 @@
   },
   {
     "Name": "lead",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array-to-lead"
@@ -1274,6 +1295,7 @@
   },
   {
     "Name": "map",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "map"
@@ -1295,7 +1317,7 @@
         "input"
       ]
     },
-    "Summary": "Applies a transformation expression to each input item and returns the transformed values. Preserves input cardinality (one output item per input item). Returns `null` when the input is not an enumerable or is a string.",
+    "Summary": "Lazily applies a transformation to each requested input element in order. Each visited element produces one result. Returns `null` for unsupported input.",
     "Semantics": {
       "Cardinality": "preserved",
       "Dependency": "per-element",
@@ -1310,7 +1332,7 @@
         "Evaluation": {
           "Frequency": "per-element",
           "Context": "traversal",
-          "Summary": "Evaluated once per visited element, with that element as its context. For dictionary input, $key and $value resolve to the key and value of the visited pair, rather than a surrounding record."
+          "Summary": "Evaluated once per requested element during enumeration, with that element as its context. For a record, `.field` reads that record, and for a dictionary pair, `$key` and `$value` read its components."
         }
       }
     ],
@@ -1318,15 +1340,16 @@
       "{1, 2, 3} | map(add(1)) → {2, 3, 4}",
       "!{\"BE\" => 100, \"FR\" => 80} | map(tuple($key, $value)) → {T(\"BE\", 100), T(\"FR\", 80)}"
     ],
-    "Behavior": "Dictionaries participate directly as ordered collections of first-class pairs. Keys and values are preserved without coercion. The result is an ordinary array, and an empty dictionary produces an empty array. Records require pairs to expose their fields as pairs.",
+    "Behavior": "The result stays lazy even for an array literal. The consumer can enumerate a prefix or materialize a snapshot. Dictionary entries retain their key and value in dictionary order. An empty input yields an empty sequence.",
     "Traversal": {
       "Source": "incoming",
       "Selection": "array-element",
-      "Summary": "Visits each element of the array or each pair of the dictionary supplied as pipeline input to this map call, in enumeration order."
+      "Summary": "Visits elements of the collection supplied to this `map` call in source order as results are requested. Each dictionary entry is a pair and each data reader row is a record."
     }
   },
   {
     "Name": "flat-map",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -1377,6 +1400,7 @@
   },
   {
     "Name": "map-over",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -1428,6 +1452,7 @@
   },
   {
     "Name": "map-with",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -1478,6 +1503,7 @@
   },
   {
     "Name": "pairwise",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "pairwise"
@@ -1506,6 +1532,7 @@
   },
   {
     "Name": "with-position",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "with-position"
@@ -1534,6 +1561,7 @@
   },
   {
     "Name": "position-of",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [
       "position-of"
@@ -1571,6 +1599,7 @@
   },
   {
     "Name": "assoc",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -1610,6 +1639,7 @@
   },
   {
     "Name": "value-at",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [
       "value-at"
@@ -1693,6 +1723,7 @@
   },
   {
     "Name": "join",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -1782,6 +1813,7 @@
   },
   {
     "Name": "join-left",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -1870,6 +1902,7 @@
   },
   {
     "Name": "join-right",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -1958,6 +1991,7 @@
   },
   {
     "Name": "join-full",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2046,6 +2080,7 @@
   },
   {
     "Name": "zip",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2092,6 +2127,7 @@
   },
   {
     "Name": "zip-cycle",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2139,6 +2175,7 @@
   },
   {
     "Name": "zip-padded",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2185,6 +2222,7 @@
   },
   {
     "Name": "zip-strict",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2231,6 +2269,7 @@
   },
   {
     "Name": "reverse",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "reverse"
@@ -2259,6 +2298,7 @@
   },
   {
     "Name": "to-tuple",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -2286,6 +2326,7 @@
   },
   {
     "Name": "scan",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array-to-scan"
@@ -2339,6 +2380,7 @@
   },
   {
     "Name": "first-match",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2386,6 +2428,7 @@
   },
   {
     "Name": "last-match",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2433,6 +2476,7 @@
   },
   {
     "Name": "single-match",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2480,6 +2524,7 @@
   },
   {
     "Name": "single",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2506,6 +2551,7 @@
   },
   {
     "Name": "skip-first-elements",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "skip-first"
@@ -2550,6 +2596,7 @@
   },
   {
     "Name": "skip-last-elements",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "skip-last"
@@ -2594,6 +2641,7 @@
   },
   {
     "Name": "slice-elements",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "slice"
@@ -2651,6 +2699,7 @@
   },
   {
     "Name": "complement",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "complement"
@@ -2697,6 +2746,7 @@
   },
   {
     "Name": "difference",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "difference"
@@ -2738,6 +2788,7 @@
   },
   {
     "Name": "distinct",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "distinct"
@@ -2766,6 +2817,7 @@
   },
   {
     "Name": "intersection",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "intersection"
@@ -2807,6 +2859,7 @@
   },
   {
     "Name": "symmetric-difference",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "symmetric-difference"
@@ -2853,6 +2906,7 @@
   },
   {
     "Name": "union",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "union"
@@ -4188,6 +4242,7 @@
   },
   {
     "Name": "explode-outer",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -4228,6 +4283,7 @@
   },
   {
     "Name": "explode",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -4297,6 +4353,7 @@
   },
   {
     "Name": "from-pairs",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -4924,6 +4981,7 @@
   },
   {
     "Name": "rank-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -4973,6 +5031,7 @@
   },
   {
     "Name": "dense-rank-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5022,6 +5081,7 @@
   },
   {
     "Name": "top",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5055,6 +5115,7 @@
   },
   {
     "Name": "bottom",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5088,6 +5149,7 @@
   },
   {
     "Name": "top-with-ties",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5121,6 +5183,7 @@
   },
   {
     "Name": "bottom-with-ties",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5154,6 +5217,7 @@
   },
   {
     "Name": "sort-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5203,6 +5267,7 @@
   },
   {
     "Name": "dense-rank",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5224,6 +5289,7 @@
   },
   {
     "Name": "rank",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5245,6 +5311,7 @@
   },
   {
     "Name": "sort",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5266,6 +5333,7 @@
   },
   {
     "Name": "sort-table",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -6048,6 +6116,7 @@
   },
   {
     "Name": "group",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -6075,6 +6144,7 @@
   },
   {
     "Name": "unpivot",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -6136,6 +6206,7 @@
   },
   {
     "Name": "pivot",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -6199,6 +6270,7 @@
   },
   {
     "Name": "group-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -10839,6 +10911,7 @@
   },
   {
     "Name": "generate",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "generate"
@@ -11001,6 +11074,7 @@
   },
   {
     "Name": "min-by",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -11048,6 +11122,7 @@
   },
   {
     "Name": "max-by",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -11095,6 +11170,7 @@
   },
   {
     "Name": "closest-by",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -11365,6 +11441,7 @@
   },
   {
     "Name": "implode",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -11405,6 +11482,7 @@
   },
   {
     "Name": "implode-inner",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -11551,6 +11629,7 @@
   },
   {
     "Name": "common-prefix",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11571,6 +11650,7 @@
   },
   {
     "Name": "common-suffix",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11591,6 +11671,7 @@
   },
   {
     "Name": "any",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11610,6 +11691,7 @@
   },
   {
     "Name": "closest",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11646,6 +11728,7 @@
   },
   {
     "Name": "count",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11665,6 +11748,7 @@
   },
   {
     "Name": "every",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11684,6 +11768,7 @@
   },
   {
     "Name": "first",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11703,6 +11788,7 @@
   },
   {
     "Name": "last",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11722,6 +11808,7 @@
   },
   {
     "Name": "concat",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11760,6 +11847,7 @@
   },
   {
     "Name": "max",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11780,6 +11868,7 @@
   },
   {
     "Name": "min",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11800,6 +11889,7 @@
   },
   {
     "Name": "reduce",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11856,6 +11946,7 @@
   },
   {
     "Name": "average",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11882,6 +11973,7 @@
   },
   {
     "Name": "median",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11908,6 +12000,7 @@
   },
   {
     "Name": "sum",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11927,6 +12020,7 @@
   },
   {
     "Name": "only",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",

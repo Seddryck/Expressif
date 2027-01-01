@@ -86,6 +86,7 @@ public abstract class BaseOuterJoin : BaseArrayFunction<IEnumerable>
 /// <summary>Emits every matching pair and preserves unmatched left values with #null in the absent side. Array right-hand values are grouped by key before lookup. Null keys match null keys; composite keys use structural equality and duplicate values produce Cartesian combinations. Null or invalid collection inputs return null.</summary>
 [Function(prefix: "")]
 [Scope("array/combination")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class JoinLeft : BaseOuterJoin
 {
     /// <param name="right">The array, grouping, or dictionary supplying matching right-hand values.</param>
@@ -108,6 +109,7 @@ public sealed class JoinLeft : BaseOuterJoin
 /// <summary>Emits every matching pair and preserves unmatched right values with #null in the absent side. Array right-hand values are grouped by key before lookup. Null keys match null keys; composite keys use structural equality and duplicate values produce Cartesian combinations. Null or invalid collection inputs return null.</summary>
 [Function(prefix: "")]
 [Scope("array/combination")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class JoinRight : BaseOuterJoin
 {
     /// <param name="right">The array, grouping, or dictionary supplying matching right-hand values.</param>
@@ -130,6 +132,7 @@ public sealed class JoinRight : BaseOuterJoin
 /// <summary>Emits every matching pair and preserves unmatched values from both sides with #null in the absent side. Array right-hand values are grouped by key before lookup. Null keys match null keys; composite keys use structural equality and duplicate values produce Cartesian combinations. Null or invalid collection inputs return null.</summary>
 [Function(prefix: "")]
 [Scope("array/combination")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class JoinFull : BaseOuterJoin
 {
     /// <param name="right">The array, grouping, or dictionary supplying matching right-hand values.</param>

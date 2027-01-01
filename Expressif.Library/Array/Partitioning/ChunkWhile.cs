@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ChunkWhile : BaseArrayFunction
 {
     public Func<IFunction> Operation { get; }

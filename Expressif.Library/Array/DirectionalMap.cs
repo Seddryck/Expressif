@@ -10,6 +10,7 @@ namespace Expressif.Library.Array;
 /// Tuple values are expanded into positional arguments for a bare callable. Returns `null` when values is not enumerable or is text.
 /// </summary>
 [Function(prefix: "", aliases: [])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class MapOver : DirectionalMap
 {
     /// <param name="expression">Expression evaluated with the outer pipeline input and each supplied value as its argument context.</param>
@@ -23,6 +24,7 @@ public sealed class MapOver : DirectionalMap
 /// Tuple values remain ordinary pipeline values and are not expanded. Returns `null` when values is not enumerable or is text.
 /// </summary>
 [Function(prefix: "", aliases: [])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class MapWith : DirectionalMap
 {
     /// <param name="expression">Expression evaluated with each supplied value as input and the outer pipeline input as its argument.</param>

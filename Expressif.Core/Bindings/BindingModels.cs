@@ -1,4 +1,5 @@
 using Expressif.Types;
+using Expressif.Functions;
 using Expressif.Discovery;
 using Expressif.Collections;
 
@@ -129,6 +130,7 @@ public sealed class Function : IBoundExpression
         => new(identity, arguments, role, notation, implementationKind);
 
     public Expressif.Syntax.SourceSpan? SourceSpan { get; internal set; }
+    public ArrayEvaluationBehavior? ArrayEvaluationBehavior { get; internal set; }
     public OperatorIdentity Identity { get; }
     public string Name => Identity.Name;
     public string Namespace => Identity.Namespace;

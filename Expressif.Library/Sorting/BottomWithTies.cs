@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Returns the last count rows and all comparer-equal boundary ties in sort table order.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class BottomWithTies : IFunction<SortTableValue, object?[]>
 {
     private readonly Func<int> count;

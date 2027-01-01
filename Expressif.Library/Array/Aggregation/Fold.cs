@@ -12,6 +12,7 @@ namespace Expressif.Library.Array.Aggregation;
 /// </summary>
 [Function]
 [Scope("array/aggregation")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public class Fold : BaseArrayFunction<object>
 {
     public Func<IIncrementalAggregation> Aggregation { get; }

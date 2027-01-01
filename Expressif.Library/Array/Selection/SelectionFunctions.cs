@@ -11,6 +11,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: ["first"])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class FirstElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -46,6 +47,7 @@ public class FirstElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["skip-first"])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class SkipFirstElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -80,6 +82,7 @@ public class SkipFirstElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["last"])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class LastElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -116,6 +119,7 @@ public class LastElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["skip-last"])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class SkipLastElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -158,6 +162,7 @@ public class SkipLastElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["slice"])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class SliceElements : BaseArrayFunction
 {
     public Func<int> Start { get; }

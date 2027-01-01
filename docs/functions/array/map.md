@@ -19,7 +19,7 @@ map(
 ) → array<U>
 ```
 
-Applies a transformation expression to each input item and returns the transformed values. Preserves input cardinality (one output item per input item). Returns `null` when the input is not an enumerable or is a string.
+Lazily applies a transformation to each requested input element in order. Each visited element produces one result. Returns `null` for unsupported input.
 
 
 
@@ -42,6 +42,7 @@ Applies a transformation expression to each input item and returns the transform
 ```
 {% endraw %}
 
+
 ## Value shape
 
 - Pipeline input: `array<T>`
@@ -63,14 +64,14 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 ## Argument evaluation
 
-Visits each element of the array or each pair of the dictionary supplied as pipeline input to this map call, in enumeration order.
+Visits elements of the collection supplied to this `map` call in source order as results are requested. Each dictionary entry is a pair and each data reader row is a record.
 
-- **`transformation`:** Evaluated once per visited element, with that element as its context. For dictionary input, $key and $value resolve to the key and value of the visited pair, rather than a surrounding record.
+- **`transformation`:** Evaluated once per requested element during enumeration, with that element as its context. For a record, `.field` reads that record, and for a dictionary pair, `$key` and `$value` read its components.
 
 
 ## Behavior
 
-Dictionaries participate directly as ordered collections of first-class pairs. Keys and values are preserved without coercion. The result is an ordinary array, and an empty dictionary produces an empty array. Records require pairs to expose their fields as pairs.
+The result stays lazy even for an array literal. The consumer can enumerate a prefix or materialize a snapshot. Dictionary entries retain their key and value in dictionary order. An empty input yields an empty sequence.
 
 **Kind:** Function  
 **Scope:** `array`  

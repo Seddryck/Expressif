@@ -6,11 +6,10 @@ using Expressif.Functions;
 namespace Expressif.Library.Array;
 
 /// <summary>
-/// Applies a transformation expression to each input item and returns the transformed values.
-/// Preserves input cardinality (one output item per input item).
-/// Returns `null` when the input is not an enumerable or is a string.
+/// Lazily applies a transformation to each requested input element in order. Each visited element produces one result. Returns `null` for unsupported input.
 /// </summary>
 [Function(prefix: "", aliases: ["map"])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public class Map : BaseArrayFunction
 {
     public Func<IFunction> Transformation { get; }
@@ -20,14 +19,12 @@ public class Map : BaseArrayFunction
         => Transformation = transformation;
 
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private IEnumerable<object?> Enumerate(IEnumerable source)
     {
         var transformation = Transformation.Invoke();
-        var output = new List<object?>();
-        foreach (var item in enumerable!)
-        {
-            output.Add(EvaluationRuntime.EvaluateNested(transformation, item));
-        }
-
-        return output.ToArray();
+        foreach (var item in source)
+            yield return EvaluationRuntime.EvaluateNested(transformation, item);
     }
 }

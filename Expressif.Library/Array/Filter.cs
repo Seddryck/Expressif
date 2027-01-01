@@ -12,6 +12,7 @@ namespace Expressif.Library.Array;
 /// Returns `null` when the input is not an enumerable or is a string.
 /// </summary>
 [Function(prefix: "", aliases: ["filter"])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Filter : BaseArrayFunction
 {
     public Func<IPredicate> Predicate { get; }

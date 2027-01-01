@@ -12,6 +12,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Lead : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)

@@ -84,6 +84,7 @@ Expressif.Bindings.FieldCoercionParameter.Field.init -> void
 Expressif.Bindings.FieldCoercionParameter.FieldCoercionParameter(string! Field, System.Type! TargetType) -> void
 Expressif.Bindings.Function
 Expressif.Bindings.Function.Arguments.get -> System.Collections.Generic.IReadOnlyList<Expressif.Bindings.FunctionArgument!>!
+Expressif.Bindings.Function.ArrayEvaluationBehavior.get -> Expressif.Functions.ArrayEvaluationBehavior?
 Expressif.Bindings.Function.Identity.get -> Expressif.Discovery.OperatorIdentity!
 Expressif.Bindings.Function.Name.get -> string!
 Expressif.Bindings.Function.Namespace.get -> string!
@@ -505,6 +506,14 @@ Expressif.Functions.Accumulation.IAggregationSession.Add(object? item) -> void
 Expressif.Functions.Accumulation.IAggregationSession.Snapshot() -> object?
 Expressif.Functions.Accumulation.IIncrementalAggregation
 Expressif.Functions.Accumulation.IIncrementalAggregation.CreateSession() -> Expressif.Functions.Accumulation.IAggregationSession!
+Expressif.Functions.ArrayEvaluationAttribute
+Expressif.Functions.ArrayEvaluationAttribute.ArrayEvaluationAttribute(Expressif.Functions.ArrayEvaluationBehavior behavior) -> void
+Expressif.Functions.ArrayEvaluationAttribute.Behavior.get -> Expressif.Functions.ArrayEvaluationBehavior
+Expressif.Functions.ArrayEvaluationBehavior
+Expressif.Functions.ArrayEvaluationBehavior.Buffering = 1 -> Expressif.Functions.ArrayEvaluationBehavior
+Expressif.Functions.ArrayEvaluationBehavior.Materializing = 3 -> Expressif.Functions.ArrayEvaluationBehavior
+Expressif.Functions.ArrayEvaluationBehavior.Reducing = 2 -> Expressif.Functions.ArrayEvaluationBehavior
+Expressif.Functions.ArrayEvaluationBehavior.Streaming = 0 -> Expressif.Functions.ArrayEvaluationBehavior
 Expressif.Functions.Coercions.CoercionDescriptor
 Expressif.Functions.Coercions.CoercionDescriptor.CoercionDescriptor(string! name, System.Type! targetType, System.Collections.Generic.IEnumerable<System.Type!>! sourceTypes, System.Func<System.Type!, System.Type!>! implementationType, System.Func<System.Type!, Expressif.Functions.IFunction!>! factory) -> void
 Expressif.Functions.Coercions.CoercionDescriptor.Create(System.Type! sourceType) -> Expressif.Functions.IFunction!
@@ -594,6 +603,7 @@ Expressif.Introspection.FunctionAliasLifecycleInfo.ReplacementIsEquivalent.get -
 Expressif.Introspection.FunctionAliasLifecycleInfo.Sunset.get -> string?
 Expressif.Introspection.FunctionInfo
 Expressif.Introspection.FunctionInfo.Aliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Expressif.Introspection.FunctionInfo.ArrayEvaluationBehavior.get -> Expressif.Functions.ArrayEvaluationBehavior?
 Expressif.Introspection.FunctionInfo.Converted.get -> bool
 Expressif.Introspection.FunctionInfo.Deprecated.get -> bool
 Expressif.Introspection.FunctionInfo.DeprecatedAliases.get -> System.Collections.Generic.IReadOnlyList<Expressif.Introspection.FunctionAliasLifecycleInfo!>!

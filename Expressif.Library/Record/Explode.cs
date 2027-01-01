@@ -10,6 +10,7 @@ namespace Expressif.Library.Record;
 /// <summary>Emits one record per element of a selected collection-valued field, preserving other fields and field order.</summary>
 [Function(prefix: "")]
 [Scope("record")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Explode : IFunction<ValueRecord, ValueRecord[]>, IFunction<IEnumerable, ValueRecord[]>
 {
     private readonly NamedFieldSelector selector;

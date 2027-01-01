@@ -9,6 +9,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class LastMatch : BaseArrayFunction<object>
 {
     private Func<IPredicate> Predicate { get; }

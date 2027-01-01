@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ChunkOn : BaseArrayFunction<TupleValue>
 {
     public Func<int> Position { get; }
@@ -36,6 +37,7 @@ public sealed class ChunkOn : BaseArrayFunction<TupleValue>
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ChunkAround : BaseArrayFunction<TupleValue>
 {
     public Func<int> Position { get; }

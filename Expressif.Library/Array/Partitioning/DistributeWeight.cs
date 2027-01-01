@@ -11,6 +11,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class DistributeWeight : BaseArrayFunction
 {
     public Func<IFunction> Weight { get; }

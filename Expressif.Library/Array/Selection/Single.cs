@@ -7,6 +7,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class Single : BaseArrayFunction<object>
 {
     protected override object? EvaluateArray(IEnumerable enumerable)

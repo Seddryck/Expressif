@@ -9,6 +9,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: ["chunk"])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Chunk : BaseArrayFunction
 {
     public Func<int> Size { get; }

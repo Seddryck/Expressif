@@ -8,6 +8,7 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Substitute : BaseArrayFunction
 {
     private Func<object?> Match { get; }

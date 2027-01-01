@@ -32,6 +32,26 @@ if (firstResult is string normalizedName)
 
 See [Expressions](../../language/expressions/) for the Expressif pipeline and function-call syntax.
 
+## Consume mapped results
+
+`map` returns a lazy sequence even when you supply an array or use an array literal. The transformation runs once for each element requested during enumeration. A caller that only needs the first value can stop there.
+
+```csharp
+var doubleValues = environment.CreateExpression("map(multiply(2))");
+var result = (IEnumerable<object?>)doubleValues.Evaluate(new[] { 1, 2, 3 })!;
+var firstValue = result.First(); // 2, with only one transformation
+```
+
+If your code previously cast a mapped result directly to `object[]`, call `ToArray()` on the sequence to take a snapshot. Enumerating again can repeat work and reflect changes to a mutable source. Handle element-level errors where you enumerate the result.
+
+```csharp
+var amounts = environment.CreateExpression("map(.amount)");
+using var reader = command.ExecuteReader();
+var snapshot = ((IEnumerable<object?>)amounts.Evaluate(reader)!).ToArray();
+```
+
+For an `IDataReader`, each requested row supplies a separate record to the transformation. Here `.amount` reads that row’s `amount` column. Database nulls become Expressif nulls. Keep the reader open until you finish enumerating and dispose it yourself. A forward-only reader cannot replay previous rows.
+
 ## Supply variables
 
 Variables hold values that are not part of the input itself, such as a user preference or application setting. Create the expression first, then attach an `EvaluationContext` containing those values:

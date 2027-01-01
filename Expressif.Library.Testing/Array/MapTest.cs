@@ -34,14 +34,13 @@ public class MapTest
     {
         var input = new object[] { 1, 2, 3, 4 };
 
-        var result = new Map(() => new Multiply(() => 2)).Evaluate(input) as object?[];
+        var result = (IEnumerable<object?>)new Map(() => new Multiply(() => 2)).Evaluate(input)!;
 
-        Assert.That(result, Is.Not.Null);
-        Assert.That(result!, Has.Length.EqualTo(input.Length));
+        Assert.That(result.Count(), Is.EqualTo(input.Length));
     }
 
     [Test]
-    public void Evaluate_EmptyArray_EmptyArray_AndNoTransformationExecution()
+    public void Evaluate_EmptyArray_EmptySequenceAndNoTransformationExecution()
     {
         var count = 0;
         var map = new Map(() => new DelegatedFunction(x =>
@@ -74,8 +73,16 @@ public class MapTest
             return x;
         }));
 
-        _ = map.Evaluate(new object[] { 1, 2, 3 });
+        var result = (IEnumerable<object?>)map.Evaluate(new object[] { 1, 2, 3 })!;
 
+        Assert.That(count, Is.Zero);
+        using var iterator = result.GetEnumerator();
+        for (var index = 1; index <= 3; index++)
+        {
+            Assert.That(iterator.MoveNext(), Is.True);
+            Assert.That(count, Is.EqualTo(index));
+        }
+        Assert.That(iterator.MoveNext(), Is.False);
         Assert.That(count, Is.EqualTo(3));
     }
 
@@ -91,6 +98,7 @@ public class MapTest
 
         var result = map.Evaluate(source);
 
+        Assert.That(source.GetEnumeratorCalls, Is.Zero);
         Assert.That(result, Is.EqualTo(new object?[] { 2m, 4m, 6m }));
         Assert.That(source.GetEnumeratorCalls, Is.EqualTo(1));
     }
@@ -117,11 +125,13 @@ public class MapTest
             return pair;
         }));
 
-        var result = map.Evaluate(input);
+        var result = (IEnumerable<object?>)map.Evaluate(input)!;
+        Assert.That(visited, Is.Empty);
+        var pairs = result.ToArray();
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(result, Is.TypeOf<object?[]>());
+            Assert.That(pairs, Is.EqualTo(input.ToArray()));
             Assert.That(visited.Count, Is.EqualTo(input.Count));
             for (var index = 0; index < input.Count; index++)
                 Assert.That(visited[index], Is.SameAs(input[index]));

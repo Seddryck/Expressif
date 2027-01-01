@@ -8,6 +8,7 @@ using Expressif.Library.Array.Grouping;
 /// <summary>Emits a pair for every matching left and right value, omitting left values without a match. Array right-hand values are grouped by key before lookup.</summary>
 [Function(prefix: "")]
 [Scope("array/combination")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Join : BaseArrayFunction<IEnumerable>
 {
     private static readonly IEqualityComparer KeyComparer = StructuralComparisons.StructuralEqualityComparer;

@@ -7,6 +7,7 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Fill : BaseArrayFunction
 {
     private Func<object?> Value { get; }

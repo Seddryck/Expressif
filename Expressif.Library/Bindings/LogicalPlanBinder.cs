@@ -174,19 +174,21 @@ internal sealed class LogicalPlanBinder
 
     private Function BindCall(LogicalCall call, bool inputBound)
     {
+        ValidateCall(call);
+        if (call.Function.Kind == "extension" && StructuralOperators.Contains(call.Function.Name))
+            throw Error($"Structural value '{call.Function.Name}' cannot be used as a pipeline stage.");
+
+        var implementation = call.Function.Name == "identity" ? null : ResolveOperator(call);
         var function = BindCallCore(call, inputBound);
+        if (function.Role == BoundFunctionRole.ImplicitAccumulator)
+            implementation = accumulators.Resolve(function.Identity);
         function.SourceSpan = call.SourceSpan;
+        function.ArrayEvaluationBehavior = implementation is null ? null : ArrayEvaluationAttribute.For(implementation);
         return function;
     }
 
     private Function BindCallCore(LogicalCall call, bool inputBound)
     {
-        ValidateCall(call);
-        if (call.Function.Kind == "extension" && StructuralOperators.Contains(call.Function.Name))
-            throw Error($"Structural value '{call.Function.Name}' cannot be used as a pipeline stage.");
-
-        if (call.Function.Name != "identity")
-            ResolveOperator(call);
         if (call.Function.Name == "record")
             return BindRecordFunction(call);
         if (call.Function.Name == "with")
@@ -959,20 +961,22 @@ internal sealed class LogicalPlanBinder
         _ => null,
     };
 
-    private void ResolveOperator(LogicalCall call)
+    private Type ResolveOperator(LogicalCall call)
     {
+        Type? implementation = null;
         var resolved = call.Function.Kind switch
         {
-            "function" => functions.TryResolve(call.Function.Identity, out _),
-            "predicate" => predicates.TryResolve(call.Function.Identity, out _),
-            "accumulator" => accumulators.TryResolve(call.Function.Identity, out _),
-            "extension" => functions.TryResolve(call.Function.Identity, out _)
-                || predicates.TryResolve(call.Function.Identity, out _)
-                || accumulators.TryResolve(call.Function.Identity, out _),
+            "function" => functions.TryResolve(call.Function.Identity, out implementation),
+            "predicate" => predicates.TryResolve(call.Function.Identity, out implementation),
+            "accumulator" => accumulators.TryResolve(call.Function.Identity, out implementation),
+            "extension" => functions.TryResolve(call.Function.Identity, out implementation)
+                || predicates.TryResolve(call.Function.Identity, out implementation)
+                || accumulators.TryResolve(call.Function.Identity, out implementation),
             _ => false,
         };
         if (!resolved)
             throw Error($"Operator '{call.Function.CanonicalName}' of kind '{call.Function.Kind}' is not registered.");
+        return implementation!;
     }
 
     private static FunctionImplementationKind ImplementationKind(LogicalCall call)

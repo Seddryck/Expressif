@@ -8,6 +8,7 @@ public sealed record SortByCriterion(Func<object?, object?> Evaluate, SortCompar
 /// <summary>Stably sorts an array by one or more typed criteria while preserving original elements.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class SortBy : IFunction<IEnumerable, object?[]>
 {
     private readonly IReadOnlyList<SortByCriterion> criteria;

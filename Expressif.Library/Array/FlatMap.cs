@@ -8,6 +8,7 @@ namespace Expressif.Library.Array;
 /// Throws an argument error when an expression result is not an array, including null or text.
 /// </summary>
 [Function(prefix: "", aliases: [])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class FlatMap : BaseArrayFunction
 {
     private Func<IFunction> Expression { get; }

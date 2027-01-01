@@ -12,6 +12,7 @@ namespace Expressif.Library.Array.Aggregation;
 /// </summary>
 [Function]
 [Scope("array/aggregation")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Broadcast : BaseArrayFunction
 {
     public Func<IIncrementalAggregation> Aggregation { get; }

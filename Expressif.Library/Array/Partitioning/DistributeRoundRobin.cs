@@ -9,6 +9,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class DistributeRoundRobin : BaseArrayFunction
 {
     public Func<int> Count { get; }

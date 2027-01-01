@@ -8,6 +8,7 @@ namespace Expressif.Library.Array;
 /// Generates an array by repeatedly transforming a seed while a condition is satisfied.
 /// </summary>
 [Function(prefix: "", aliases: ["generate"])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Generate : IFunction<object?, object?[]>
 {
     public Func<IPredicate> While { get; }

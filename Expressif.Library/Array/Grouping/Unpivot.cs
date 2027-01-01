@@ -6,6 +6,7 @@ namespace Expressif.Library.Array.Grouping;
 /// <summary>Converts selected present record fields into rows, preserving retained fields and source order.</summary>
 [Function(prefix: "")]
 [Scope("array/grouping")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Unpivot : BaseArrayFunction<RecordValue[]>
 {
     private readonly Func<object?[]> fields;

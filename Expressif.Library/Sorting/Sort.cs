@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Stably sorts a normalized sort table and returns its original row values.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Sort : IFunction<SortTableValue, object?[]>
 {
     public object?[] Evaluate(SortTableValue value)

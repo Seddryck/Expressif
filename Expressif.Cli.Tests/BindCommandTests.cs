@@ -6,6 +6,8 @@ namespace Expressif.Cli.Tests;
 [NonParallelizable]
 public class BindCommandTests
 {
+    private const string BoundaryPipeline = "{1, 2, 3} | map(add(1)) | reverse | map(multiply(2))";
+
     [TestCase("^^^$1")]
     [TestCase("add(^^^$1)")]
     public async Task Bind_TupleRoot_PreservesScope(string source)
@@ -18,6 +20,57 @@ public class BindCommandTests
             Assert.That(result.StdOut, Does.Contain("^^^$1"));
             Assert.That(result.StdErr, Is.Empty);
         });
+    }
+
+    [TestCase("tree", "Function: map [Streaming]", "Function: reverse [Materializing]")]
+    [TestCase("yaml", "arrayEvaluationBehavior: \"Streaming\"", "arrayEvaluationBehavior: \"Materializing\"")]
+    public async Task Bind_MapAroundReverse_PreservesBoundaries(string output, string streaming, string materializing)
+    {
+        var result = await InvokeAsync("bind", BoundaryPipeline, "--output", output);
+
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Success), result.StdErr);
+        var annotations = result.StdOut.Split('\n')
+            .Where(line => line.Contains(streaming) || line.Contains(materializing))
+            .Select(line => line.Trim().TrimStart('├', '└', '─', ' '));
+        Assert.That(annotations, Is.EqualTo(new[] { streaming, materializing, streaming }));
+    }
+
+    [Test]
+    public async Task Bind_Json_AttachesBehaviorOnlyToApplicableFunctions()
+    {
+        var result = await InvokeAsync("bind", BoundaryPipeline, "--output", "json");
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Success), result.StdErr);
+        using var document = JsonDocument.Parse(result.StdOut);
+        var nodes = document.RootElement.GetProperty("Children");
+
+        Assert.That(nodes[0].TryGetProperty("ArrayEvaluationBehavior", out _), Is.False);
+        Assert.That(nodes.EnumerateArray().Skip(1).Select(node => (
+            node.GetProperty("Name").GetString(), node.GetProperty("ArrayEvaluationBehavior").GetString())),
+            Is.EqualTo(new[] { ("map", "Streaming"), ("reverse", "Materializing"), ("map", "Streaming") }));
+        var add = nodes[1].GetProperty("Children")[0].GetProperty("Children")[0];
+        Assert.That(add.GetProperty("Name").GetString(), Is.EqualTo("add"));
+        Assert.That(add.TryGetProperty("ArrayEvaluationBehavior", out _), Is.False);
+    }
+
+    [TestCase("map(add(1)) | map(multiply(2))", "map [Streaming]", 2)]
+    [TestCase("map(pairwise)", "pairwise [Buffering]", 1)]
+    [TestCase("fold(sum)", "fold [Reducing]", 1)]
+    public async Task Bind_Tree_AnnotatesEachCall(string expression, string annotation, int count)
+    {
+        var result = await InvokeAsync("bind", expression);
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Success), result.StdErr);
+        Assert.That(result.StdOut.Split('\n').Count(line => line.Contains($"Function: {annotation}")), Is.EqualTo(count));
+    }
+
+    [TestCase("tree")]
+    [TestCase("json")]
+    [TestCase("yaml")]
+    public async Task Parse_DoesNotIncludeArrayBehavior(string output)
+    {
+        var result = await InvokeAsync("parse", BoundaryPipeline, "--output", output);
+        Assert.That(result.ExitCode, Is.EqualTo(ExitCodes.Success), result.StdErr);
+        Assert.That(result.StdOut, Does.Not.Contain("ArrayEvaluationBehavior").IgnoreCase);
+        Assert.That(result.StdOut, Does.Not.Contain("[Streaming]").And.Not.Contain("[Materializing]"));
     }
 
     [Test]
