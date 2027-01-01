@@ -1,3 +1,6 @@
+using System.Text;
+using System.Text.Json;
+using Expressif.Serialization;
 using Expressif.Bindings;
 using Expressif.Cli.Expressions;
 using Expressif.Cli.Inputs;
@@ -40,6 +43,8 @@ internal enum EvaluateInputKind
     Closed,
     Value,
     Source,
+    JsonStdin,
+    CsvStdin,
 }
 
 internal sealed record EvaluateRequest(
@@ -64,9 +69,17 @@ internal sealed class EvaluateHandler(
         object? input;
         try
         {
-            input = request.InputKind == EvaluateInputKind.Source
-                ? ReadSource(request)
-                : values.Parse(request.Input ?? string.Empty);
+            input = request.InputKind switch
+            {
+                EvaluateInputKind.Source => ReadSource(request),
+                EvaluateInputKind.JsonStdin => JsonValueReader.Read(Console.In),
+                EvaluateInputKind.CsvStdin => ReadCsv(Console.In),
+                _ => values.Parse(request.Input ?? string.Empty),
+            };
+        }
+        catch (JsonException exception)
+        {
+            return new ExpressionInputFailure($"Invalid JSON syntax in standard input: {exception.Message}");
         }
         catch (FormatException exception)
         {
@@ -77,6 +90,15 @@ internal sealed class EvaluateHandler(
         }
 
         return EvaluateOpen(request.Source, input);
+    }
+
+    private static object?[] ReadCsv(TextReader input)
+    {
+        var text = input.ReadToEnd();
+        var newline = text.IndexOf('\n');
+        var terminator = newline > 0 && text[newline - 1] == '\r' ? "\r\n" : "\n";
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text));
+        return CsvValueReader.Read(stream, [new("line-terminator", terminator), new("quote-char", "\"")], sourceName: "standard input").ToArray();
     }
 
     private object?[] ReadSource(EvaluateRequest request)

@@ -16,6 +16,8 @@ internal static class EvaluateCommand
         var expression = new Argument<string?>("expression") { Arity = ArgumentArity.ZeroOrOne, Description = "Expression to evaluate." };
         var input = new Option<string?>("--input") { Description = "Input value passed to the expression." };
         input.Aliases.Add("-i");
+        var format = new Option<string?>("--format") { Description = "Read standard input as one JSON value or a CSV table." };
+        format.CompletionSources.Add("json", "csv");
         var source = new Option<string[]>("--source") { Description = "Source path or pattern. Repeat to collect multiple JSON documents." };
         source.Aliases.Add("-s");
         var collect = new Option<bool>("--collect") { Description = "Read each selected JSON document root as one element and evaluate once." };
@@ -33,6 +35,7 @@ internal static class EvaluateCommand
         var command = new Command("evaluate", "Evaluate an Expressif expression.");
         command.Arguments.Add(expression);
         command.Options.Add(input);
+        command.Options.Add(format);
         command.Options.Add(source);
         command.Options.Add(collect);
         command.Options.Add(scalar);
@@ -45,34 +48,32 @@ internal static class EvaluateCommand
         command.Options.Add(pretty);
         command.Options.Add(compact);
         command.Options.Add(indent);
-        command.SetAction(result => Execute(result, handler, textFiles, configuration ?? CliConfiguration.CreateDefault(), expression, input, source, collect, scalar, sourceOptions,
+        command.SetAction(result => Execute(result, handler, textFiles, configuration ?? CliConfiguration.CreateDefault(), expression, input, format, source, collect, scalar, sourceOptions,
             file, plan, output, raw, outputStyle, pretty, compact, indent));
         return command;
     }
 
     private static int Execute(ParseResult result, EvaluateHandler handler, IStrictUtf8TextReader textFiles, CliConfiguration configuration,
-        Argument<string?> expression, Option<string?> input, Option<string[]> source, Option<bool> collect,
+        Argument<string?> expression, Option<string?> input, Option<string?> format, Option<string[]> source, Option<bool> collect,
         Option<bool> scalar, Option<string[]> sourceOptions, Option<string?> file, Option<string?> plan,
         Option<ValueSerializationFormat?> output, Option<bool> raw,
         Option<ValueFormat?> outputStyle, Option<bool> pretty, Option<bool> compact, Option<string?> indent)
     {
         var hasInput = result.GetResult(input) is not null;
         var hasSource = result.GetResult(source) is not null;
+        var stdinFormat = result.GetValue(format);
         var sourcePaths = result.GetValue(source) ?? [];
         var collectionRequested = result.GetValue(collect);
-        var optionError = ValidateOptions(result, hasInput, hasSource, sourcePaths.Length, collectionRequested,
+        var optionError = ValidateOptions(result, hasInput, hasSource, stdinFormat, sourcePaths.Length, collectionRequested,
             result.GetValue(scalar), result.GetResult(sourceOptions) is not null);
         if (optionError is not null)
-        {
-            Console.Error.WriteLine(optionError);
-            return ExitCodes.InvalidExpressionOrInput;
-        }
+            return WriteError(optionError, ExitCodes.InvalidExpressionOrInput);
 
         if (!ExpressionCommandSourceResolver.TryResolve(
                 result.GetValue(expression), result.GetValue(file), result.GetValue(plan), textFiles, out var expressionSource))
             return ExitCodes.InvalidExpressionOrInput;
 
-        var kind = ResolveInputKind(hasInput, hasSource);
+        var kind = ResolveInputKind(hasInput, hasSource, stdinFormat);
         var request = new EvaluateRequest(expressionSource, kind, result.GetValue(input), sourcePaths,
             result.GetValue(sourceOptions) ?? [], result.GetValue(scalar), collectionRequested);
         if (!ConfiguredOutput.TryResolve(configuration, "evaluate",
@@ -94,12 +95,22 @@ internal static class EvaluateCommand
         return exitCode;
     }
 
-    private static EvaluateInputKind ResolveInputKind(bool hasInput, bool hasSource)
-        => hasSource ? EvaluateInputKind.Source : hasInput ? EvaluateInputKind.Value : EvaluateInputKind.Closed;
+    private static EvaluateInputKind ResolveInputKind(bool hasInput, bool hasSource, string? format)
+        => format switch
+        {
+            "json" => EvaluateInputKind.JsonStdin,
+            "csv" => EvaluateInputKind.CsvStdin,
+            _ => hasSource ? EvaluateInputKind.Source : hasInput ? EvaluateInputKind.Value : EvaluateInputKind.Closed,
+        };
 
-    private static string? ValidateOptions(ParseResult result, bool hasInput, bool hasSource, int sourceCount,
+    private static string? ValidateOptions(ParseResult result, bool hasInput, bool hasSource, string? stdinFormat, int sourceCount,
         bool collect, bool scalar, bool hasSourceOptions)
     {
+        if (stdinFormat is not (null or "json" or "csv"))
+            return "The --format option must be json or csv.";
+        if (stdinFormat is not null && (hasInput || hasSource))
+            return "The --format option cannot be combined with --input or --source.";
+
         if (result.Tokens.Count(token => token.Value is "--input" or "-i") > 1)
             return "The --input option can only be specified once for evaluate.";
         if (hasInput && hasSource)

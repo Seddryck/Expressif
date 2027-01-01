@@ -47,8 +47,9 @@ What changes is the value supplied to that evaluation.
 
 | Mode | How to select it | Input to the expression |
 |:--|:--|:--|
-| Closed | Do not provide `--input` or `--source`. | No incoming value. |
+| Closed | Omit `--input`, `--source`, and `--format`. | No incoming value. |
 | Explicit value | Provide `--input` or `-i`. | One parsed CLI value. |
+| Standard input | Provide `--format json` or `--format csv`. | One JSON value or an array of CSV records. |
 | Complete source | Provide `--source` or `-s`. | One array containing all source rows. |
 | Collected documents | Provide `--collect` with one or more `--source` options. | One array containing each complete JSON document root. |
 
@@ -87,6 +88,24 @@ expressif evaluate 'count' --input '{1, 2, 3}'
 ```
 
 `--input` can be supplied only once. To process several independent inputs, use [`run`](run-input-data.md).
+
+## Read structured standard input
+
+Use `--format` to read standard input until EOF and evaluate once. Any shell or
+program can supply the data. Both examples print `2`.
+
+```bash
+printf '%s\n' '[{"Id":1234},{"Id":5678}]' | expressif evaluate length --format json
+printf '%s\n' '"Id","CPU"' '"1234","12.3"' '"5678","4.2"' | expressif evaluate length --format csv
+```
+
+JSON objects become records and arrays retain their nesting. Strings, numbers,
+booleans and `null` pass through as individual values. For CSV, the first row
+names the fields in each subsequent record. For example, `map(.Id)` reads
+the `Id` field from each row.
+
+Use `--output json` independently to serialize the result. You cannot combine
+`--format` with `--input` or `--source`.
 
 ## Evaluate a complete source
 
