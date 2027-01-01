@@ -3,7 +3,7 @@ layout: docs
 title: "with-position"
 parent: "Sequencing functions"
 grand_parent: "Array functions"
-nav_order: 70
+nav_order: 80
 has_toc: false
 permalink: /functions/array/sequencing/with-position/
 tags:

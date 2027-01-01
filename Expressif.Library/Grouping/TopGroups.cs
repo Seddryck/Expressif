@@ -41,10 +41,7 @@ public sealed class TopGroups : IFunction<GroupingValue, GroupingValue>
                 : EvaluationRuntime.EvaluateNested(ranking, group);
             return (Group: group, Score: score is null ? null : ExpressionSelection.Validate(score));
         }).ToArray();
-        var comparer = Comparer<object?>.Create((left, right) =>
-            left is null ? (right is null ? 0 : -1)
-                : right is null ? 1 : ExpressionSelection.Compare(left, right));
-        return new GroupingValue(scores.OrderByDescending(item => item.Score, comparer)
+        return new GroupingValue(scores.OrderByDescending(item => item.Score, ExpressionSelection.NullsFirstComparer)
             .Take(limit).Select(item => item.Group));
     }
 

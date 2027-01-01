@@ -1505,6 +1505,118 @@
     }
   },
   {
+    "Name": "window",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/sequencing",
+    "Input": "array",
+    "Output": "array",
+    "Schema": {
+      "Classification": "contract",
+      "Input": "array<T>",
+      "Output": "array<tuple<T, array<T>>>",
+      "Parameters": {
+        "partition-by": {
+          "Input": "T",
+          "Output": "K"
+        },
+        "order-by": {
+          "Input": "T",
+          "Output": "S"
+        }
+      },
+      "NullableWhen": [
+        "input"
+      ]
+    },
+    "Summary": "Returns one `T(current, frame)` tuple per source element in source order. Each frame includes the current element and the available neighbours within its partition.",
+    "Semantics": {
+      "Cardinality": "preserved",
+      "Dependency": "partition",
+      "Ordering": "preserved"
+    },
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each element of the array supplied to this `window` call in source order, evaluating the partition key before the ordering key."
+    },
+    "Parameters": [
+      {
+        "Name": "preceding",
+        "Type": "integer",
+        "Optional": true,
+        "Omission": {
+          "Mode": "constant",
+          "Value": 0
+        },
+        "Variadic": false,
+        "MinimumCardinality": 0,
+        "Summary": "The maximum number of elements before the current element in the partition. Defaults to zero.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the enclosing context before visiting the source elements."
+        }
+      },
+      {
+        "Name": "following",
+        "Type": "integer",
+        "Optional": true,
+        "Omission": {
+          "Mode": "constant",
+          "Value": 0
+        },
+        "Variadic": false,
+        "MinimumCardinality": 0,
+        "Summary": "The maximum number of elements after the current element in the partition. Defaults to zero.",
+        "Evaluation": {
+          "Frequency": "once",
+          "Source": "enclosing",
+          "Summary": "Evaluated once in the enclosing context before visiting the source elements."
+        }
+      },
+      {
+        "Name": "partition-by",
+        "Type": "expression",
+        "Optional": true,
+        "Omission": {
+          "Mode": "absent"
+        },
+        "Variadic": false,
+        "MinimumCardinality": 0,
+        "Summary": "Selects the partition key. Omit to use a single partition.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element with that element as context. For example, `.department` reads the department of that source record."
+        }
+      },
+      {
+        "Name": "order-by",
+        "Type": "expression",
+        "Optional": true,
+        "Omission": {
+          "Mode": "absent"
+        },
+        "Variadic": false,
+        "MinimumCardinality": 0,
+        "Summary": "Selects a comparable scalar key for ascending order within each partition. Omit to retain source order.",
+        "Evaluation": {
+          "Frequency": "per-element",
+          "Context": "traversal",
+          "Summary": "Evaluated once per visited element with that element as context. For example, `.date` reads the date of that source record."
+        }
+      }
+    ],
+    "Behavior": "Each tuple uses zero-based positions. In a subsequent `map` or `filter`, `$0` reads the current source element and `$1` reads its materialized frame. Ordering affects the elements inside each frame. The tuples stay in source order.\n\nEqual partition keys share a partition, including null keys. Null ordering keys sort first and ties retain source order. Frames stop at partition boundaries without padding. Negative counts and null or unsupported input return `#null`. An empty array returns an empty array.\n\nA standalone `partition-by` would produce one array per partition. Here, `partition-by` restricts which elements can share a frame. `chunk` produces non-overlapping groups and `neighbours` describes relative positions. The proposed `rolling(size, accumulator)` shorthand folds each trailing frame, while `window` exposes the frame for reuse.",
+    "Examples": [
+      "{10, 20, 30} | window(1, 1) → {T(10, {10, 20}), T(20, {10, 20, 30}), T(30, {20, 30})}",
+      "{10, 20, 30, 40} | window(preceding := 2) | map($1 | average) → {10, 15, 20, 30}",
+      "{10, 20, 30, 40} | window(preceding := 1, following := 1) | filter($0 | greater-than($1 | average)) | map($0) → {40}",
+      "{{dept := \"A\", n := 2}, {dept := \"B\", n := 3}, {dept := \"A\", n := 1}} | window(partition-by := .dept, order-by := .n, preceding := 1) | map($1 | map(.n)) → {{1, 2}, {3}, {1}}"
+    ]
+  },
+  {
     "Name": "with-position",
     "IsPublic": true,
     "Aliases": [

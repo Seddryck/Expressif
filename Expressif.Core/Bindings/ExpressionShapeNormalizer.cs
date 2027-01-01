@@ -42,6 +42,9 @@ internal static class ExpressionShapeNormalizer
         expression = parameter switch
         {
             OpenExpressionParameter open => open,
+            TupleProjectionParameter projection => new OpenExpressionParameter(new OpenExpression([
+                new Function("tuple-at", [projection], SourceNotation.InputTupleProjectionShorthand),
+            ])),
             ScopedTupleProjectionParameter projection => new OpenExpressionParameter(new OpenExpression([
                 new Function("tuple-at", [projection], SourceNotation.ScopedTupleProjectionShorthand),
             ])),
