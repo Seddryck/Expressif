@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "didot-cli": {
-      "version": "0.34.22",
+      "version": "0.34.24",
       "commands": [
         "didot"
       ],
