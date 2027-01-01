@@ -43,6 +43,7 @@ public static class ExpressifIntrospection
         {
             [Key<Array.Aggregation.Broadcast>("accumulator")] = "accumulator",
             [Key<Array.Aggregation.Fold>("accumulator")] = "accumulator",
+            [Key<Array.Aggregation.Rolling>("accumulator")] = "accumulator",
             [Key<Array.Aggregation.Scan>("accumulator")] = "accumulator",
             [Key<Temporal.Clamp>("min")] = "date-time | datetimeoffset",
             [Key<Temporal.Clamp>("max")] = "date-time | datetimeoffset",

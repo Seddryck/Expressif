@@ -3,7 +3,7 @@ layout: docs
 title: "sum"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 190
+nav_order: 200
 has_toc: false
 permalink: /functions/array/aggregation/sum/
 tags:
