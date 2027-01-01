@@ -61,6 +61,10 @@ public sealed class ClosestBy : BaseArrayFunction<object>
 
 internal static class ExpressionSelection
 {
+    public static IComparer<object?> NullsFirstComparer { get; } = Comparer<object?>.Create((left, right) =>
+        left is null ? (right is null ? 0 : -1)
+            : right is null ? 1 : Compare(left, right));
+
     public static object? Select(IEnumerable source, IFunction expression, Func<object, object, bool> better, Func<object, object>? project = null)
     {
         object? selected = null;

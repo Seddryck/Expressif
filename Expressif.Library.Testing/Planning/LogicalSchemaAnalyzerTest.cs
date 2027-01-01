@@ -743,6 +743,54 @@ public class LogicalSchemaAnalyzerTest
     }
 
     [Test]
+    public void Analyze_Window_RequiresBothSelectorsOnSourceElements()
+    {
+        var analysis = Analyze("window(order-by := .name | upper, partition-by := .dept | lower)");
+        var item = AsRecord(AsArray(analysis.Input).Items);
+        var tuple = AsArray(analysis.Output).Items as TupleLogicalSchema
+            ?? throw new AssertionException("Expected a tuple containing the current record and its frame.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(item.Fields["dept"], Is.EqualTo(new LogicalSchemaField(new ScalarLogicalSchema("text"), true)));
+            Assert.That(item.Fields["name"], Is.EqualTo(new LogicalSchemaField(new ScalarLogicalSchema("text"), true)));
+            Assert.That(AsRecord(tuple.Items[0]).Fields, Is.EquivalentTo(item.Fields));
+            Assert.That(AsRecord(AsArray(tuple.Items[1]).Items).Fields, Is.EquivalentTo(item.Fields));
+        });
+    }
+
+    [Test]
+    public void Analyze_Window_ProjectsSourceElementsAtZeroAndFramesAtOne()
+    {
+        const string window = "{10, 20, 30} | window(1)";
+        var source = new ArrayLogicalSchema(new ScalarLogicalSchema("decimal"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Analyze($"{window} | map($0)").Output, Is.EqualTo(source));
+            Assert.That(Analyze($"{window} | map($1)").Output, Is.EqualTo(new ArrayLogicalSchema(source)));
+        });
+    }
+
+    [Test]
+    public void Analyze_Window_PreservesArrayAndElementNullability()
+    {
+        var item = new ScalarLogicalSchema("decimal", true);
+        var analysis = Analyze("window(2)", new ArrayLogicalSchema(item, true));
+        var output = AsArray(analysis.Output);
+        var tuple = output.Items as TupleLogicalSchema
+            ?? throw new AssertionException("Expected a window tuple.");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(output.IsNullable, Is.True);
+            Assert.That(tuple.IsNullable, Is.False);
+            Assert.That(tuple.Items, Is.EqualTo(new LogicalSchema[] { item, new ArrayLogicalSchema(item) }));
+            Assert.That(analysis.Completeness, Is.EqualTo(SchemaAnalysisCompleteness.Known));
+        });
+    }
+
+    [Test]
     public void Analyze_ArrayContracts_PreserveElementAndNestedShapes()
     {
         var lead = AsArray(Analyze("{1, 2, 3} | lead").Output);

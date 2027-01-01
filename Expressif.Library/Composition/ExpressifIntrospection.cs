@@ -54,6 +54,8 @@ public static class ExpressifIntrospection
             [Key<Grouping.Grouping>("values")] = "pair",
             [Key<Grouping.GroupingSets>("values")] = "tuple",
             [Key<Dictionary.Dictionary>("values")] = "pair",
+            [Key<Array.Sequencing.Window>("partitionBy")] = "expression",
+            [Key<Array.Sequencing.Window>("orderBy")] = "expression",
             [Key<Array.Grouping.Key>("expressions")] = "expression",
             [Key<Array.Grouping.GroupBy>("expressions")] = "expression",
             [Key<Record.Expand>("selector")] = "expression",
@@ -145,6 +147,7 @@ public static class ExpressifIntrospection
             typeof(Array.Combination.JoinRight),
             typeof(Array.Combination.JoinFull),
             typeof(Array.Grouping.Unpivot),
+            typeof(Array.Sequencing.Window),
         };
         return types
             .SelectMany(type => type.GetConstructors().SelectMany(constructor => constructor.GetParameters()
