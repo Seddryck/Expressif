@@ -3,15 +3,12 @@ using Expressif.Values;
 
 namespace Expressif.Library.Array.Combination;
 
-using Expressif.Library.Array.Grouping;
-
 /// <summary>Emits a pair for every matching left and right value, omitting left values without a match. Array right-hand values are grouped by key before lookup.</summary>
 [Function(prefix: "")]
 [Scope("array/combination")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public sealed class Join : BaseArrayFunction<IEnumerable>
 {
-    private static readonly IEqualityComparer KeyComparer = StructuralComparisons.StructuralEqualityComparer;
     private readonly Func<object?> right;
     private readonly Func<object?, object?> leftKey;
     private readonly Func<object?, object?>? rightKey;
@@ -33,41 +30,56 @@ public sealed class Join : BaseArrayFunction<IEnumerable>
         => (this.right, this.leftKey, this.rightKey) = (right, leftKey, rightKey);
 
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => JoinRows.Evaluate(enumerable, right(), leftKey, rightKey ?? leftKey, false, false);
+}
+
+internal static class JoinRows
+{
+    internal static object? Evaluate(IEnumerable left, object? right, Func<object?, object?> leftKey,
+        Func<object?, object?> rightKey, bool preserveLeft, bool preserveRight)
     {
-        var source = right.Invoke();
-        object? keyed = source switch
+        IEnumerable<PairValue>? entries = right switch
         {
-            GroupingValue grouping => grouping,
+            GroupingValue groups => groups.SelectMany(group => group.Values.Select(value => new PairValue(group.Key, value))),
             DictionaryValue dictionary => dictionary,
-            _ when AggregationEnumerable.TryGetEnumerable(source, out var values)
-                => GroupingOperations.Group(values!.Cast<object?>()
-                    .Select(value => new PairValue((rightKey ?? leftKey).Invoke(value), value))),
+            _ when AggregationEnumerable.TryGetEnumerable(right, out var values)
+                => values!.Cast<object?>().Select(value => new PairValue(rightKey(value), value)),
             _ => null,
         };
-        if (keyed is null)
-            return null;
+        return entries is null ? null : EvaluationRuntime.CaptureDeferredResult(
+            Enumerate(left, entries, leftKey, preserveLeft, preserveRight));
+    }
 
-        var result = new List<PairValue>();
-        foreach (var left in enumerable)
+    private static IEnumerable<PairValue> Enumerate(IEnumerable left, IEnumerable<PairValue> entries,
+        Func<object?, object?> leftKey, bool preserveLeft, bool preserveRight)
+    {
+        // Only right/full joins need the original interleaving of unmatched keys.
+        var ordered = preserveRight ? entries.ToArray() : null;
+        var lookup = (ordered ?? entries).ToLookup(pair => pair.Key, pair => pair.Value, StructuralValueComparer.Instance);
+        var matched = preserveRight ? new HashSet<object?>(StructuralValueComparer.Instance) : null;
+
+        foreach (var row in left)
         {
-            var key = leftKey.Invoke(left);
-            if (keyed is GroupingValue grouping)
+            var key = leftKey(row);
+            if (lookup.Contains(key))
             {
-                var group = grouping.FirstOrDefault(candidate => KeyComparer.Equals(candidate.Key, key));
-                if (group is null)
-                {
-                    continue;
-                }
-                foreach (var value in group.Values)
-                {
-                    result.Add(new PairValue(left, value));
-                }
+                matched?.Add(key);
+                foreach (var value in lookup[key])
+                    yield return new PairValue(row, value);
             }
-            else if (((DictionaryValue)keyed).TryGetValue(key, out var value))
+            else if (preserveLeft)
             {
-                result.Add(new PairValue(left, value));
+                yield return new PairValue(row, null);
             }
         }
-        return result.ToArray();
+
+        if (ordered is null)
+            yield break;
+
+        foreach (var entry in ordered)
+        {
+            if (!matched!.Contains(entry.Key))
+                yield return new PairValue(null, entry.Value);
+        }
     }
 }

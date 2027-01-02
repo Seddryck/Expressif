@@ -10,7 +10,7 @@ public enum ArrayEvaluationBehavior
     /// <summary>Produces items on demand without retaining a window of input elements.</summary>
     Streaming,
 
-    /// <summary>Produces items incrementally while retaining a bounded window of input elements.</summary>
+    /// <summary>Retains a window, membership set or lookup to produce results without collecting the entire output.</summary>
     Buffering,
 
     /// <summary>Consumes elements to produce a terminal result.</summary>

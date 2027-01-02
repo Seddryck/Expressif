@@ -15,7 +15,7 @@ namespace Expressif.Library.Array.Aggregation;
 /// </summary>
 [Function]
 [Scope("array/aggregation")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public class Scan : BaseArrayFunction
 {
     public Func<IIncrementalAggregation> Aggregation { get; }
@@ -33,16 +33,16 @@ public class Scan : BaseArrayFunction
         : this(() => AccumulatorFactory.Instantiate(accumulator)) { }
 
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private IEnumerable<object?> Enumerate(IEnumerable enumerable)
     {
         var session = Aggregation.Invoke().CreateSession();
 
-        var output = new List<object?>();
-        foreach (var item in enumerable!)
+        foreach (var item in enumerable)
         {
             session.Add(item);
-            output.Add(session.Snapshot());
+            yield return session.Snapshot();
         }
-
-        return output.ToArray();
     }
 }

@@ -63,6 +63,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`size`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Reads up to the requested size before emitting each independent chunk. Only the current chunk is buffered.
+
 **Kind:** Function  
 **Scope:** `array/partitioning`  
 **Aliases:** `chunk`

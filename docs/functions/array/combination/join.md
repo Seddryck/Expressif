@@ -75,6 +75,11 @@ Visits each element of the array entering this join call in order; each matching
 - **`left-key`:** Evaluated once with each left element as its context; when right-key is omitted for an array right-hand side, also evaluated once with each right element as its context while building the grouping.
 - **`right-key`:** For an array right-hand side, evaluated once per right element with that element as its context while constructing the grouping; skipped for a grouping or dictionary.
 
+
+## Behavior
+
+Builds a lookup over the entire right side before reading left rows on demand.
+
 **Kind:** Function  
 **Scope:** `array/combination`  
 **Aliases:** None

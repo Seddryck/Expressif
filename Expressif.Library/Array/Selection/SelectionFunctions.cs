@@ -11,7 +11,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: ["first"])]
 [Scope("array/selection")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public class FirstElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -26,7 +26,7 @@ public class FirstElements : BaseArrayFunction
         if (count < 0)
             return null;
 
-        return enumerable.Cast<object?>().Take(count).ToArray();
+        return enumerable.Cast<object?>().Take(count);
     }
 }
 
@@ -36,7 +36,7 @@ public class FirstElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["skip-first"])]
 [Scope("array/selection")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public class SkipFirstElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -51,17 +51,7 @@ public class SkipFirstElements : BaseArrayFunction
         if (count < 0)
             return null;
 
-        var output = new List<object?>();
-        var index = 0;
-        foreach (var item in enumerable!)
-        {
-            if (index >= count)
-                output.Add(item);
-
-            index++;
-        }
-
-        return output.ToArray();
+        return enumerable.Cast<object?>().Skip(count);
     }
 }
 
@@ -71,7 +61,7 @@ public class SkipFirstElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["last"])]
 [Scope("array/selection")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class LastElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -86,19 +76,7 @@ public class LastElements : BaseArrayFunction
         if (count < 0)
             return null;
 
-        if (count == 0)
-            return System.Array.Empty<object?>();
-
-        var buffer = new Queue<object?>();
-        foreach (var item in enumerable!)
-        {
-            if (buffer.Count == count)
-                buffer.Dequeue();
-
-            buffer.Enqueue(item);
-        }
-
-        return buffer.ToArray();
+        return enumerable.Cast<object?>().TakeLast(count);
     }
 }
 
@@ -108,7 +86,7 @@ public class LastElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["skip-last"])]
 [Scope("array/selection")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class SkipLastElements : BaseArrayFunction
 {
     public Func<int> Count { get; }
@@ -123,25 +101,7 @@ public class SkipLastElements : BaseArrayFunction
         if (count < 0)
             return null;
 
-        if (count == 0)
-        {
-            var passthrough = new List<object?>();
-            foreach (var item in enumerable!)
-                passthrough.Add(item);
-
-            return passthrough.ToArray();
-        }
-
-        var output = new List<object?>();
-        var delay = new Queue<object?>();
-        foreach (var item in enumerable!)
-        {
-            delay.Enqueue(item);
-            if (delay.Count > count)
-                output.Add(delay.Dequeue());
-        }
-
-        return output.ToArray();
+        return enumerable.Cast<object?>().SkipLast(count);
     }
 }
 
@@ -151,7 +111,7 @@ public class SkipLastElements : BaseArrayFunction
 /// </summary>
 [Function(prefix: "", aliases: ["slice"])]
 [Scope("array/selection")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public class SliceElements : BaseArrayFunction
 {
     public Func<int> Start { get; }
@@ -169,9 +129,6 @@ public class SliceElements : BaseArrayFunction
         if (start < 0 || end < 0)
             return null;
 
-        if (start >= end)
-            return System.Array.Empty<object?>();
-
-        return enumerable.Cast<object?>().Skip(start).Take(end - start).ToArray();
+        return enumerable.Cast<object?>().Skip(start).Take(end - start);
     }
 }

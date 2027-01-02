@@ -55,7 +55,7 @@ expressif bind '{1, 2, 3} | map(add(1)) | reverse | map(multiply(2))'
 
 Both `map` nodes show `[Streaming]`. The first transforms each requested element of the array literal. The intervening `reverse` shows `[Materializing]` because it collects the full input before reversing it. The second `map` transforms elements from that reversed array on demand.
 
-`[Buffering]` indicates a bounded window, such as the previous element in `pairwise`. `[Reducing]` indicates a terminal result, such as `fold(sum)`.
+`[Buffering]` indicates retained state, such as a join lookup, the set of values seen by `distinct`, or the previous element in `pairwise`. `[Reducing]` indicates a terminal result, such as `fold(sum)`.
 
 These annotations describe the resolved implementation without running the expression. JSON and YAML use `ArrayEvaluationBehavior` and `arrayEvaluationBehavior`, respectively, on applicable function nodes. The syntax tree produced by `parse` stays independent of these declarations.
 

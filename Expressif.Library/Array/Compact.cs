@@ -7,12 +7,12 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class Compact : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)
     {
         var isNull = new Special.Null();
-        return enumerable.Cast<object?>().Where(item => !isNull.Evaluate(item)).ToArray();
+        return enumerable.Cast<object?>().Where(item => !isNull.Evaluate(item));
     }
 }

@@ -74,6 +74,11 @@ Visits each element of the array supplied as pipeline input to this join-left ca
 - **`left-key`:** Evaluated once with each element of the array supplied as pipeline input to this call as its context; .field reads that element. When right-key is omitted for a right array, also evaluated once with each right element as its context before visiting left elements.
 - **`right-key`:** For an array right-hand side, evaluated once per right element with that element as its context while constructing the grouping; skipped for a grouping or dictionary.
 
+
+## Behavior
+
+Builds a lookup over the entire right side before reading left rows on demand.
+
 **Kind:** Function  
 **Scope:** `array/combination`  
 **Aliases:** None

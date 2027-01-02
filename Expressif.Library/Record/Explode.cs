@@ -10,8 +10,8 @@ namespace Expressif.Library.Record;
 /// <summary>Emits one record per element of a selected collection-valued field, preserving other fields and field order.</summary>
 [Function(prefix: "")]
 [Scope("record")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
-public class Explode : IFunction<ValueRecord, ValueRecord[]>, IFunction<IEnumerable, ValueRecord[]>
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
+public class Explode : IFunction<ValueRecord, IEnumerable<ValueRecord>>, IFunction<IEnumerable, IEnumerable<ValueRecord>>
 {
     private readonly NamedFieldSelector selector;
     private readonly bool preserveParent;
@@ -25,18 +25,18 @@ public class Explode : IFunction<ValueRecord, ValueRecord[]>, IFunction<IEnumera
         this.preserveParent = preserveParent;
     }
 
-    public ValueRecord[] Evaluate(ValueRecord value) => ExplodeParent(value).ToArray();
+    public IEnumerable<ValueRecord> Evaluate(ValueRecord value) => ExplodeParent(value);
 
-    public ValueRecord[] Evaluate(IEnumerable value)
+    public IEnumerable<ValueRecord> Evaluate(IEnumerable value)
     {
         if (!IsCollection(value))
             throw new ArgumentException("Input value must be a record or an array of records.", nameof(value));
-        return value.Cast<object?>().SelectMany(ExplodeParent).ToArray();
+        return value.Cast<object?>().SelectMany(ExplodeParent);
     }
 
     object? IFunction.Evaluate(object? value)
         => value is null or DBNull ? null
-            : IsRecord(value) ? ExplodeParent(value).ToArray()
+            : IsRecord(value) ? ExplodeParent(value)
             : value is IEnumerable enumerable ? Evaluate(enumerable)
             : throw new ArgumentException("Input value must be a record or an array of records.", nameof(value));
 

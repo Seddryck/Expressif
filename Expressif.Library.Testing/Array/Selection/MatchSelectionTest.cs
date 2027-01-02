@@ -34,7 +34,46 @@ public class MatchSelectionTest
         Assert.That(expression.Evaluate(new[] { record }), Is.SameAs(record));
     }
 
-    [TestCase("first-match")]
+    [TestCase(null)]
+    [TestCase("match")]
+    public void FirstMatch_StopsAndDisposesAtMatch(string? match)
+    {
+        var disposed = false;
+        IEnumerable<object?> Source()
+        {
+            try
+            {
+                yield return "skip";
+                yield return match;
+                throw new InvalidOperationException("Read past match.");
+            }
+            finally
+            {
+                disposed = true;
+            }
+        }
+
+        var visited = new List<object?>();
+        var predicate = new Mock<IPredicate>();
+        predicate.Setup(p => p.Evaluate(It.IsAny<object?>())).Returns((object? item) =>
+        {
+            visited.Add(item);
+            return Equals(item, match);
+        });
+
+        Assert.That(new FirstMatch(() => predicate.Object).Evaluate(Source()), Is.SameAs(match));
+        Assert.That(visited, Is.EqualTo(new[] { "skip", match }));
+        Assert.That(disposed, Is.True);
+    }
+
+    [Test]
+    public void FirstMatch_PredicateFailsBeforeMatch_PropagatesException()
+    {
+        var predicate = new Mock<IPredicate>();
+        predicate.Setup(p => p.Evaluate(It.IsAny<object?>())).Throws<InvalidOperationException>();
+        Assert.Throws<InvalidOperationException>(() => new FirstMatch(() => predicate.Object).Evaluate(new[] { 1 }));
+    }
+
     [TestCase("last-match")]
     [TestCase("single-match")]
     public void Evaluate_NullCountsAsAMatchAndEveryElementIsVisited(string name)
@@ -49,7 +88,6 @@ public class MatchSelectionTest
         object?[] items = name == "last-match" ? [1, null] : [null, 1];
         IFunction<IEnumerable, object?> function = name switch
         {
-            "first-match" => new FirstMatch(() => predicate.Object),
             "last-match" => new LastMatch(() => predicate.Object),
             _ => new SingleMatch(() => predicate.Object),
         };

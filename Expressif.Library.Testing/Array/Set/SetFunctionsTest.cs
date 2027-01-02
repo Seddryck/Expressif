@@ -13,6 +13,18 @@ namespace Expressif.Testing.Array.Set;
 [TestFixture]
 public class DistinctTest
 {
+    [Test]
+    public void Evaluate_NestedValues_UsesStructuralEquality()
+    {
+        object?[] input = [new[] { 1 }, new[] { 1 }, new[] { 2 }, null, null];
+        object?[] other = [new[] { 2 }, new[] { 3 }, null];
+        Assert.That(new Distinct().Evaluate(input), Is.EqualTo(new object?[] { new[] { 1 }, new[] { 2 }, null }));
+        Assert.That(new Union(() => other).Evaluate(input), Is.EqualTo(new object?[] { new[] { 1 }, new[] { 2 }, null, new[] { 3 } }));
+        Assert.That(new Difference(() => other).Evaluate(input), Is.EqualTo(new[] { new[] { 1 } }));
+        Assert.That(new Intersection(() => other).Evaluate(input), Is.EqualTo(new object?[] { new[] { 2 }, null }));
+        Assert.That(new Complement(() => other).Evaluate(input), Is.EqualTo(new[] { new[] { 3 } }));
+    }
+
     [Conformance]
     public void Distinct_Valid(object? value, object? expected)
         => Assert.That(new Distinct().Evaluate(value), Is.EqualTo(expected));

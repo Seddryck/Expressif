@@ -95,19 +95,5 @@ internal sealed class StructuralValueComparer : IEqualityComparer<object?>
                 && Equals(fields.First.Value, fields.Second.Value));
 
     private bool EnumerablesEqual(IEnumerable left, IEnumerable right)
-    {
-        var leftEnumerator = left.GetEnumerator();
-        var rightEnumerator = right.GetEnumerator();
-        while (true)
-        {
-            var hasLeft = leftEnumerator.MoveNext();
-            var hasRight = rightEnumerator.MoveNext();
-            if (hasLeft != hasRight)
-                return false;
-            if (!hasLeft)
-                return true;
-            if (!Equals(leftEnumerator.Current, rightEnumerator.Current))
-                return false;
-        }
-    }
+        => left.Cast<object?>().SequenceEqual(right.Cast<object?>(), this);
 }

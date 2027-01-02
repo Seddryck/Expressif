@@ -67,7 +67,7 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 ## Behavior
 
-When `count` is greater than the number of elements in the input, `skip-last-elements` omits all available elements and returns an empty array. Additional requested skips have no effect.
+When `count` is greater than the number of elements in the input, `skip-last-elements` omits all available elements and returns an empty array. Additional requested skips have no effect. Delays output by the requested count, buffering at most that many elements. Zero passes elements through on demand.
 
 **Kind:** Function  
 **Scope:** `array/selection`  

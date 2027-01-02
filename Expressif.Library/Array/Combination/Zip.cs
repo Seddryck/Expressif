@@ -8,15 +8,16 @@ namespace Expressif.Library.Array.Combination;
 [Scope("array/combination")]
 public abstract class BaseZipFunction : BaseArrayFunction
 {
-    protected Func<object?[]> Array { get; }
+    protected Func<IEnumerable?> Array { get; }
 
-    protected BaseZipFunction(Func<object?[]> array)
+    protected BaseZipFunction(Func<IEnumerable?> array)
         => Array = array;
 
     protected override object? EvaluateArray(IEnumerable enumerable)
     {
-        var array = Array.Invoke();
-        return array is null ? null : EvaluateZip(enumerable, array);
+        return AggregationEnumerable.TryGetEnumerable(Array(), out var array)
+            ? EvaluateZip(enumerable, array!)
+            : null;
     }
 
     protected abstract object? EvaluateZip(IEnumerable left, IEnumerable right);
@@ -36,7 +37,7 @@ public abstract class BaseZipFunction : BaseArrayFunction
 public sealed class Zip : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
-    public Zip(Func<object?[]> array)
+    public Zip(Func<IEnumerable?> array)
         : base(array) { }
 
     protected override object EvaluateZip(IEnumerable left, IEnumerable right)
@@ -44,19 +45,12 @@ public sealed class Zip : BaseZipFunction
 
     private static IEnumerable<Expressif.Values.TupleValue> Enumerate(IEnumerable left, IEnumerable right)
     {
-        var leftEnumerator = GetEnumerator(left);
-        var rightEnumerator = GetEnumerator(right);
-        try
-        {
-            // Check the materialized array before advancing the potentially lazy pipeline.
-            while (rightEnumerator.MoveNext() && leftEnumerator.MoveNext())
-                yield return new Expressif.Values.TupleValue(leftEnumerator.Current, rightEnumerator.Current);
-        }
-        finally
-        {
-            Dispose(leftEnumerator);
-            Dispose(rightEnumerator);
-        }
+        using var leftEnumerator = left.Cast<object?>().GetEnumerator();
+        using var rightEnumerator = right.Cast<object?>().GetEnumerator();
+
+        // Stop before advancing the pipeline when the argument has no more values.
+        while (rightEnumerator.MoveNext() && leftEnumerator.MoveNext())
+            yield return new Expressif.Values.TupleValue(leftEnumerator.Current, rightEnumerator.Current);
     }
 }
 
@@ -96,7 +90,7 @@ public sealed class ZipCycle : BaseZipFunction
 public sealed class ZipPadded : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
-    public ZipPadded(Func<object?[]> array)
+    public ZipPadded(Func<IEnumerable?> array)
         : base(array) { }
 
     protected override object EvaluateZip(IEnumerable left, IEnumerable right)
@@ -104,26 +98,21 @@ public sealed class ZipPadded : BaseZipFunction
 
     private static IEnumerable<Expressif.Values.TupleValue> Enumerate(IEnumerable left, IEnumerable right)
     {
-        var leftEnumerator = GetEnumerator(left);
-        var rightEnumerator = GetEnumerator(right);
-        try
-        {
-            while (true)
-            {
-                var hasLeft = leftEnumerator.MoveNext();
-                var hasRight = rightEnumerator.MoveNext();
-                if (!hasLeft && !hasRight)
-                    yield break;
+        using var leftEnumerator = left.Cast<object?>().GetEnumerator();
+        using var rightEnumerator = right.Cast<object?>().GetEnumerator();
 
-                yield return new Expressif.Values.TupleValue(
-                    hasLeft ? leftEnumerator.Current : null,
-                    hasRight ? rightEnumerator.Current : null);
-            }
-        }
-        finally
+        var hasLeft = true;
+        var hasRight = true;
+        while (true)
         {
-            Dispose(leftEnumerator);
-            Dispose(rightEnumerator);
+            hasLeft = hasLeft && leftEnumerator.MoveNext();
+            hasRight = hasRight && rightEnumerator.MoveNext();
+            if (!hasLeft && !hasRight)
+                yield break;
+
+            yield return new Expressif.Values.TupleValue(
+                hasLeft ? leftEnumerator.Current : null,
+                hasRight ? rightEnumerator.Current : null);
         }
     }
 }

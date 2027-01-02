@@ -63,6 +63,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Builds a set from the argument before reading the pipeline and removes each match as it is emitted.
+
 **Kind:** Function  
 **Scope:** `array/set`  
 **Aliases:** `intersection`

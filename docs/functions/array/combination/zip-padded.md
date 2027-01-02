@@ -64,6 +64,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Both inputs can be forward-only sequences. Each request advances each remaining input at most once.
+
 **Kind:** Function  
 **Scope:** `array/combination`  
 **Aliases:** None

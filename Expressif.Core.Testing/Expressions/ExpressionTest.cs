@@ -499,7 +499,7 @@ public class ExpressionTest
         var expression = TestExpression.CreateClosed(
             "{{date:=#\"2024-06-30\", amount:=2000}, {date:=#\"2025-10-12\", amount:=500}} | filter(.date | year | equal-to(2024))");
 
-        var result = (object?[])expression.Evaluate(null)!;
+        var result = ((IEnumerable<object?>)expression.Evaluate(null)!).ToArray();
 
         Assert.That(result, Has.Length.EqualTo(1));
         Assert.That(((RecordValue)result[0]!)["amount"], Is.EqualTo(2000m));
@@ -813,7 +813,7 @@ public class ExpressionTest
         var expression = TestExpression.CreateClosed("{1,2,3} | filter(add(1))");
 
         Assert.That(
-            () => expression.Evaluate(null),
+            () => ((IEnumerable<object?>)expression.Evaluate(null)!).ToArray(),
             Throws.TypeOf<InvalidCastException>()
                 .With.Message.Contains("must return a Boolean value"));
     }

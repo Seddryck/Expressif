@@ -21,17 +21,12 @@ public sealed class FirstMatch : BaseArrayFunction<object>
     protected override object? EvaluateArray(IEnumerable enumerable)
     {
         var predicate = Predicate();
-        object? result = null;
-        var found = false;
         foreach (var item in enumerable)
         {
-            if (!predicate.Evaluate(item) || found)
-                continue;
-
-            result = item;
-            found = true;
+            if (predicate.Evaluate(item))
+                return item;
         }
 
-        return result;
+        return null;
     }
 }

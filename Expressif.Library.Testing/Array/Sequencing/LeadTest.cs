@@ -20,7 +20,7 @@ public class LeadTest
     {
         var input = new object[] { 10, 20, 30, 40 };
 
-        var result = new Lead().Evaluate(input) as object?[];
+        var result = ((IEnumerable<object?>)new Lead().Evaluate(input)!).ToArray();
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result!, Has.Length.EqualTo(input.Length));

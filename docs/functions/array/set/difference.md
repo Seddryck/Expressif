@@ -63,6 +63,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Builds a set from the argument before reading the pipeline. The set grows with distinct values encountered on either side.
+
 **Kind:** Function  
 **Scope:** `array/set`  
 **Aliases:** `difference`

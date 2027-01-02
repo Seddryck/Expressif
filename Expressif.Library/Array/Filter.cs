@@ -12,7 +12,7 @@ namespace Expressif.Library.Array;
 /// Returns `null` when the input is not an enumerable or is a string.
 /// </summary>
 [Function(prefix: "", aliases: ["filter"])]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public class Filter : BaseArrayFunction
 {
     public Func<IPredicate> Predicate { get; }
@@ -22,15 +22,15 @@ public class Filter : BaseArrayFunction
         => Predicate = predicate;
 
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private IEnumerable<object?> Enumerate(IEnumerable enumerable)
     {
         var predicate = Predicate.Invoke();
-        var output = new List<object?>();
-        foreach (var item in enumerable!)
+        foreach (var item in enumerable)
         {
             if (predicate.Evaluate(item))
-                output.Add(item);
+                yield return item;
         }
-
-        return output.ToArray();
     }
 }

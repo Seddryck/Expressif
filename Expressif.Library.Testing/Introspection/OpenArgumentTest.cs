@@ -28,7 +28,7 @@ public class OpenArgumentTest
     [TestCase("{{value := #null}} | filter(.value)")]
     [TestCase("{{value := 10}} | filter(majority(.value))")]
     public void Evaluate_NonBooleanCondition_StillRejectsResult(string code)
-        => Assert.That(() => TestExpression.CreateClosed(code).Evaluate(null),
+        => Assert.That(() => ((IEnumerable<object?>)TestExpression.CreateClosed(code).Evaluate(null)!).ToArray(),
             Throws.TypeOf<InvalidCastException>().With.Message.Contains("must return a Boolean"));
 
     [TestCase("{value := 10} | .value | greater-than(0) |OR greater-than(.value | divide(0))", true)]

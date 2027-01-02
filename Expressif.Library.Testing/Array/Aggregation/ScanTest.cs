@@ -29,7 +29,7 @@ public class ScanTest
     {
         var input = new object[] { 1, "2", true, 4m };
 
-        var result = new Scan(() => new CountAccumulator()).Evaluate(input) as object?[];
+        var result = ((IEnumerable<object?>)new Scan(() => new CountAccumulator()).Evaluate(input)!).ToArray();
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result!, Has.Length.EqualTo(input.Length));

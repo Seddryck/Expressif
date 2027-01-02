@@ -7,7 +7,7 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class Fill : BaseArrayFunction
 {
     private Func<object?> Value { get; }
@@ -37,9 +37,7 @@ public sealed class Fill : BaseArrayFunction
         if (start < 0 || length < 0)
             return null;
 
-        var result = enumerable.Cast<object?>().ToArray();
-        if (start < result.Length)
-            System.Array.Fill(result, value, start, Math.Min(length ?? int.MaxValue, result.Length - start));
-        return result;
+        return enumerable.Cast<object?>().Select((item, index) =>
+            index >= start && (length is null || index - start < length) ? value : item);
     }
 }

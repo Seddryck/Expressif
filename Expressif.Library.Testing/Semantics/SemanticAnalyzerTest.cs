@@ -111,7 +111,7 @@ public class SemanticAnalyzerTest
         var source = Analyze(text).References.Single().Source;
         Assert.That(source.Kind, Is.EqualTo(SemanticSourceKind.Element));
         Assert.That(source.Input!.Kind, Is.EqualTo(SemanticSourceKind.Expression));
-        Assert.That(TestExpression.CreateClosed(text).Evaluate(null), Has.Length.EqualTo(1));
+        Assert.That(((IEnumerable<object?>)TestExpression.CreateClosed(text).Evaluate(null)!).Count(), Is.EqualTo(1));
     }
 
     [Test]

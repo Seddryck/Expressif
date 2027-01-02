@@ -62,14 +62,14 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 ## Argument evaluation
 
-Visits each element of the array supplied as pipeline input to `first-match` once in source order.
+Visits the array supplied as pipeline input to this `first-match` call in source order until the first match or the end.
 
-- **`predicate`:** Evaluated once per visited element. A reference such as .key reads that element’s key field.
+- **`predicate`:** Evaluated once per visited element until true. A reference such as `.key` reads the current element’s key field.
 
 
 ## Behavior
 
-Equivalent to `filter(predicate) | first`. The selected element retains its original type and value.
+Returns the original matching element immediately, even when it is null. Later elements are never read.
 
 **Kind:** Function  
 **Scope:** `array/selection`  

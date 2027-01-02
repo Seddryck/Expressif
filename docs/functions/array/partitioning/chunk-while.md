@@ -72,7 +72,7 @@ Visits consecutive elements of the array supplied as pipeline input to this chun
 
 The first element seeds the first chunk without invoking the operation. For every subsequent candidate, true appends it; false emits the chunk and seeds the next chunk with that candidate without testing it again. The final nonempty chunk is emitted. Every element, including null and structured values, is preserved once and in order; no empty chunk is produced. Later additions do not change an exposed currentChunk array. A non-Boolean result or unsupported input returns null.
 
-The operation receives T(currentChunk, candidate). ~f invokes candidate | f(currentChunk), while f~ invokes currentChunk | f(candidate); subsequent stages retain that tuple as their argument context. Existing bare callable injection uses candidate | f(currentChunk). Pairwise conditions must explicitly select the last element of $0; the previous/current element contract is replaced.
+The operation receives T(currentChunk, candidate). ~f invokes candidate | f(currentChunk), while f~ invokes currentChunk | f(candidate); subsequent stages retain that tuple as their argument context. Existing bare callable injection uses candidate | f(currentChunk). Pairwise conditions must explicitly select the last element of $0; the previous/current element contract is replaced. Collects all chunks before returning so a non-Boolean decision can invalidate the whole result. Each operation receives a stable snapshot of the current chunk.
 
 **Kind:** Function  
 **Scope:** `array/partitioning`  

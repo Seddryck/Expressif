@@ -23,7 +23,7 @@ public sealed class ChunkWhile : BaseArrayFunction
     {
         var chunks = new List<object?[]>();
         var chunk = new List<object?>();
-        var enumerator = enumerable.GetEnumerator();
+        using var enumerator = enumerable.Cast<object?>().GetEnumerator();
         if (!enumerator.MoveNext())
             return chunks.ToArray();
 

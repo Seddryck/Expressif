@@ -67,6 +67,11 @@ Visits each element of the array supplied as pipeline input to this flat-map cal
 
 - **`expression`:** Evaluated once per visited element in source order, with that element as its pipeline input and argument context. Field references such as .orders read that element's fields.
 
+
+## Behavior
+
+Consumes one nested sequence at a time on demand. Stopping early disposes both active enumerators.
+
 **Kind:** Function  
 **Scope:** `array`  
 **Aliases:** None

@@ -64,6 +64,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Both inputs can be forward-only sequences. Each request checks the second sequence first, so it may consume one extra value if the pipeline ends first.
+
 **Kind:** Function  
 **Scope:** `array/combination`  
 **Aliases:** None

@@ -8,8 +8,8 @@ namespace Expressif.Library.Array;
 /// Generates an array by repeatedly transforming a seed while a condition is satisfied.
 /// </summary>
 [Function(prefix: "", aliases: ["generate"])]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
-public class Generate : IFunction<object?, object?[]>
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
+public class Generate : IFunction<object?, IEnumerable<object?>>
 {
     public Func<IPredicate> While { get; }
     public Func<IFunction> Next { get; }
@@ -31,21 +31,21 @@ public class Generate : IFunction<object?, object?[]>
         [ArgumentRole(ArgumentRole.Transformation)] Func<IFunction>? result)
         => (While, Next, Result) = (@while, next, result);
 
-    public object?[] Evaluate(object? value)
+    public IEnumerable<object?> Evaluate(object? value)
+        => (IEnumerable<object?>)EvaluationRuntime.CaptureDeferredResult(Enumerate(value))!;
+
+    private IEnumerable<object?> Enumerate(object? value)
     {
         var condition = While.Invoke();
         var next = Next.Invoke();
         var result = Result?.Invoke();
-        var output = new List<object?>();
         var seed = value;
 
         while (condition.Evaluate(seed))
         {
-            output.Add(result is null ? seed : EvaluateNested(result, seed));
+            yield return result is null ? seed : EvaluateNested(result, seed);
             seed = EvaluateNested(next, seed);
         }
-
-        return output.ToArray();
     }
 
     object? IFunction.Evaluate(object? value) => Evaluate(value);

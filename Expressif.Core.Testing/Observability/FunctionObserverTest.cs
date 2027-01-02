@@ -99,10 +99,13 @@ public class FunctionObserverTest
     public void FirstElements_AfterMap_OnlyEvaluatesRequestedItems(int count)
     {
         var observer = new TrackingObserver("observer", new());
-        var expression = new ExpressionFactory(new ExpressionBinder(), observer: observer)
+        var expression = new ExpressionFactory(new ExpressionBinder())
             .CreateClosed($"{{1,2,3,4,5}} |> add(1) | first-elements({count})");
 
-        var result = expression.Evaluate(null);
+        using var observation = observer.Create(ExpressionObservationStage.Evaluate)!;
+        using var activation = observation.Activate();
+        var result = ((IEnumerable<object?>)expression.Evaluate(null)!).ToArray();
+        observation.Complete();
 
         Assert.That(result, Is.EqualTo(Enumerable.Range(2, count)));
         Assert.That(observer.Completed.Count(item => item.Context.Name == "add"), Is.EqualTo(count));

@@ -9,7 +9,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: ["chunk"])]
 [Scope("array/partitioning")]
-[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class Chunk : BaseArrayFunction
 {
     public Func<int> Size { get; }
@@ -24,21 +24,6 @@ public class Chunk : BaseArrayFunction
         if (size <= 0)
             return null;
 
-        var chunks = new List<object?[]>();
-        var chunk = new List<object?>(size);
-        foreach (var item in enumerable)
-        {
-            chunk.Add(item);
-            if (chunk.Count != size)
-                continue;
-
-            chunks.Add(chunk.ToArray());
-            chunk = new List<object?>(size);
-        }
-
-        if (chunk.Count > 0)
-            chunks.Add(chunk.ToArray());
-
-        return chunks.ToArray();
+        return enumerable.Cast<object?>().Chunk(size);
     }
 }

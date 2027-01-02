@@ -64,6 +64,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Yields distinct pipeline values before argument-only values, keeping one set of distinct values seen across both inputs.
+
 **Kind:** Function  
 **Scope:** `array/set`  
 **Aliases:** `union`

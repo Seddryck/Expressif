@@ -17,7 +17,7 @@ public sealed class LogicalPlanBinderTest
     [TestCase("sum", "sum", ArrayEvaluationBehavior.Reducing)]
     [TestCase("first", "first", ArrayEvaluationBehavior.Reducing)]
     [TestCase("reverse", "reverse", ArrayEvaluationBehavior.Materializing)]
-    [TestCase("filter(greater-than(1))", "filter", ArrayEvaluationBehavior.Materializing)]
+    [TestCase("filter(greater-than(1))", "filter", ArrayEvaluationBehavior.Streaming)]
     [TestCase("upper", "upper", null)]
     public void Bind_ExposesIntrospectedArrayBehavior(string source, string name, ArrayEvaluationBehavior? expected)
     {

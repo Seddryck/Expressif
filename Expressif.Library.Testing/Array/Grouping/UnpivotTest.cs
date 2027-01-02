@@ -36,14 +36,14 @@ public class UnpivotTest
     [TestCase("{1} | unpivot({\"x\"}, \"n\", \"v\")", "must be a record")]
     [TestCase("{#null} | unpivot({}, \"n\", \"v\")", "must be a record")]
     public void InvalidArguments_RejectDuringEvaluation(string expression, string diagnostic)
-        => Assert.That(() => TestExpression.Create(expression).Evaluate(null),
+        => Assert.That(() => ValueFormatter.Format(TestExpression.Create(expression).Evaluate(null)),
             Throws.ArgumentException.With.Message.Contains(diagnostic));
 
     [Test]
     public void Arguments_EvaluateOnceInOrderIncludingEmptyInput()
     {
         var calls = new List<string>();
-        IFunction<IEnumerable, RecordValue[]?> function = new UnpivotFunction(
+        IFunction<IEnumerable, IEnumerable<RecordValue>?> function = new UnpivotFunction(
             () => { calls.Add("fields"); return ["x"]; },
             () => { calls.Add("name"); return "n"; },
             () => { calls.Add("value"); return "v"; });
@@ -67,7 +67,7 @@ public class UnpivotTest
         Assert.That(info.Output, Is.EqualTo("array"));
         Assert.That(info.Parameters.Select(parameter => (parameter.Name, parameter.Type, parameter.Optional)),
             Is.EqualTo(new[] { ("fields", "array", false), ("name-field", "text", false), ("value-field", "text", false) }));
-        Assert.That(typeof(IFunction<IEnumerable, RecordValue[]?>).IsAssignableFrom(typeof(UnpivotFunction)), Is.True);
+        Assert.That(typeof(IFunction<IEnumerable, IEnumerable<RecordValue>?>).IsAssignableFrom(typeof(UnpivotFunction)), Is.True);
     }
 
     [Test]
