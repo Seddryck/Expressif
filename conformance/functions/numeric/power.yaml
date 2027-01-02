@@ -74,3 +74,13 @@ tests:
         expected: 
         parameters:
           - 1
+      - id: power.valid.exponent.numeric.exact-large-integer
+        value: 123456789
+        expected: 15241578750190521
+        parameters:
+          - 2
+      - id: power.valid.exponent.numeric.exact-fraction
+        value: 1.25
+        expected: 3.0517578125
+        parameters:
+          - 5

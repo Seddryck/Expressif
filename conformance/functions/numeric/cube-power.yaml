@@ -22,3 +22,6 @@ tests:
       - id: cube-power.valid.special.empty
         value: 
         expected: 
+      - id: cube-power.valid.numeric.exact-large-cube
+        value: -1234567
+        expected: -1881672302290562263

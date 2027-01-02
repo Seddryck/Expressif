@@ -26,7 +26,23 @@ public class Power : BaseNumericPowerRootFunction
         : base(exponent) { }
 
     protected override decimal? EvaluateNumeric(decimal numeric)
-        => Convert.ToDecimal(Math.Pow(Convert.ToDouble(numeric), Convert.ToDouble(Exponent.Invoke())));
+    {
+        var exponent = Exponent.Invoke();
+        return exponent >= 0 && decimal.IsInteger(exponent)
+            ? IntegerPower(numeric, (UInt128)exponent)
+            : Convert.ToDecimal(Math.Pow((double)numeric, (double)exponent));
+    }
+
+    private static decimal IntegerPower(decimal value, UInt128 exponent)
+    {
+        if (exponent == 0)
+            return 1m;
+        if (exponent == 1)
+            return value;
+        var half = IntegerPower(value, exponent >> 1);
+        var square = half * half;
+        return (exponent & 1) == 0 ? square : square * value;
+    }
 }
 
 /// <summary>
