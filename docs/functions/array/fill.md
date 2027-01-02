@@ -68,7 +68,7 @@ Selects all positions of the array supplied as pipeline input to `fill` by defau
 
 ## Behavior
 
-The array keeps its original length. A zero length or a start at or beyond the end leaves all elements unchanged. The replacement can be `#null` or a structured value.
+The array keeps its original length. A zero length or a start at or beyond the end leaves all elements unchanged. The replacement can be `#null` or a structured value. Yields one value per input element on demand, without copying the input.
 
 **Kind:** Function  
 **Scope:** `array`  

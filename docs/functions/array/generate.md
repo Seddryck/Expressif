@@ -37,8 +37,6 @@ Generates an array by repeatedly transforming a seed while a condition is satisf
 
 
 
-
-
 ## Examples
 
 {% raw %}
@@ -49,6 +47,9 @@ Generates an array by repeatedly transforming a seed while a condition is satisf
 #"2026-09-01" | generate(while := before(#"2026-09-06"), next := next-day, result := record(date := coerce-date, day := day-of-month, weekday := day-of-week)) → {{date := #"2026-09-01", day := 1, weekday := 2}, {date := #"2026-09-02", day := 2, weekday := 3}, {date := #"2026-09-03", day := 3, weekday := 4}, {date := #"2026-09-04", day := 4, weekday := 5}, {date := #"2026-09-05", day := 5, weekday := 6}}
 ```
 {% endraw %}
+
+
+
 
 ## Argument evaluation
 
@@ -61,7 +62,7 @@ Starts with the incoming seed and repeatedly evaluates the condition and next-se
 
 ## Behavior
 
-`generate` is type-agnostic. Its input seed, successive values produced by `next`, and optional projected values may use any supported type; evaluation stops when `while` returns `false`.
+`generate` is type-agnostic. Its input seed, successive values produced by `next`, and optional projected values may use any supported type; evaluation stops when `while` returns `false`. Produces values on demand. The next seed is computed only when another result is requested.
 
 **Kind:** Function  
 **Scope:** `array`  

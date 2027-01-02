@@ -12,6 +12,7 @@ namespace Expressif.Library.Array.Aggregation;
 /// </summary>
 [Function]
 [Scope("array/aggregation")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Broadcast : BaseArrayFunction
 {
     public Func<IIncrementalAggregation> Aggregation { get; }
@@ -31,22 +32,24 @@ public class Broadcast : BaseArrayFunction
         : this(() => AccumulatorFactory.Instantiate(accumulator)) { }
 
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private IEnumerable<object?> Enumerate(IEnumerable enumerable)
     {
         var session = Aggregation.Invoke().CreateSession();
 
         var count = 0;
-        foreach (var item in enumerable!)
+        foreach (var item in enumerable)
         {
             session.Add(item);
             count++;
         }
 
         if (count == 0)
-            return System.Array.Empty<object?>();
+            yield break;
 
         var finalValue = session.Snapshot();
-        var output = new object?[count];
-        System.Array.Fill(output, finalValue);
-        return output;
+        for (var index = 0; index < count; index++)
+            yield return finalValue;
     }
 }

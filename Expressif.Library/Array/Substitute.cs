@@ -8,6 +8,7 @@ namespace Expressif.Library.Array;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class Substitute : BaseArrayFunction
 {
     private Func<object?> Match { get; }
@@ -23,7 +24,6 @@ public sealed class Substitute : BaseArrayFunction
         var match = Match();
         var value = Value();
         return enumerable.Cast<object?>()
-            .Select(item => StructuralValueComparer.Instance.Equals(item, match) ? value : item)
-            .ToArray();
+            .Select(item => StructuralValueComparer.Instance.Equals(item, match) ? value : item);
     }
 }

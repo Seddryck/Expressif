@@ -5,6 +5,7 @@ namespace Expressif.Library.Array;
 /// Spread arguments expand array values in place. This is the runtime-expression counterpart of array literal syntax.
 /// </summary>
 [Function(prefix: "", aliases: ["array"])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Array : IFunction<object?, object?[]>
 {
     private Func<object?, object?[]> Values { get; }

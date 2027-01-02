@@ -39,3 +39,11 @@ tests:
         expected: [apple, banana]
         parameters:
           - []
+      - id: symmetric-difference.valid.array.disjoint
+        value: [b, a, b]
+        parameters: [[c, d, d]]
+        expected: [b, a, c, d]
+      - id: symmetric-difference.valid.array.empty-source
+        value: []
+        parameters: [[c, d, d]]
+        expected: [c, d]

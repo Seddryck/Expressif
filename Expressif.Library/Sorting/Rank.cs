@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Groups original sort table row values by their one-based SQL rank.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Rank : IFunction<SortTableValue, GroupingValue>
 {
     public GroupingValue Evaluate(SortTableValue value)

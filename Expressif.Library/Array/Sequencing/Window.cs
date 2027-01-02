@@ -8,6 +8,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function(prefix: "")]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Window : BaseArrayFunction
 {
     private readonly Func<int>? preceding;

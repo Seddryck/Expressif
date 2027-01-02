@@ -28,3 +28,7 @@ tests:
         value: text
         parameters: [is-not-null]
         expected:
+      - id: first-match.selection.short-circuit
+        value: [1, 2]
+        parameters: ['multiply(79228162514264337593543950335) | greater-than(0)']
+        expected: 1

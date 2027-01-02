@@ -7,6 +7,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Normalizes pairs of sort keys and original values into shared headers and data rows.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class SortTable : BaseArrayFunction<SortTableValue>
 {
     protected override object EvaluateArray(IEnumerable enumerable)

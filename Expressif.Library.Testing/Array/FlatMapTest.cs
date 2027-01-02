@@ -25,7 +25,7 @@ public class FlatMapTest
     [TestCase("{{orders := #null}}", "flat-map(.orders)")]
     public void Expression_NonArrayResult_Throws(string value, string expression)
         => Assert.Throws<ArgumentException>(() =>
-            TestExpression.Create(expression).Evaluate(TestExpression.Create(value).Evaluate(null)));
+            ((IEnumerable)TestExpression.Create(expression).Evaluate(TestExpression.Create(value).Evaluate(null))!).Cast<object?>().ToArray());
 
     [Test]
     public void Evaluate_TypedContract_VisitsEachElementOnceInOrder()

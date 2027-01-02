@@ -9,6 +9,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function(prefix: "", aliases: ["pairwise"])]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class Pairwise : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)

@@ -12,21 +12,20 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class Lag : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private static IEnumerable<object?> Enumerate(IEnumerable enumerable)
     {
-        var output = new List<object?>();
-        var hasPrevious = false;
         object? previous = null;
 
-        foreach (var item in enumerable!)
+        foreach (var item in enumerable)
         {
-            output.Add(hasPrevious ? previous : null);
+            yield return previous;
             previous = item;
-            hasPrevious = true;
         }
-
-        return output.ToArray();
     }
 }

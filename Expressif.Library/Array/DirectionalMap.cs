@@ -10,6 +10,7 @@ namespace Expressif.Library.Array;
 /// Tuple values are expanded into positional arguments for a bare callable. Returns `null` when values is not enumerable or is text.
 /// </summary>
 [Function(prefix: "", aliases: [])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class MapOver : DirectionalMap
 {
     /// <param name="expression">Expression evaluated with the outer pipeline input and each supplied value as its argument context.</param>
@@ -23,6 +24,7 @@ public sealed class MapOver : DirectionalMap
 /// Tuple values remain ordinary pipeline values and are not expanded. Returns `null` when values is not enumerable or is text.
 /// </summary>
 [Function(prefix: "", aliases: [])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class MapWith : DirectionalMap
 {
     /// <param name="expression">Expression evaluated with each supplied value as input and the outer pipeline input as its argument.</param>
@@ -45,11 +47,14 @@ public abstract class DirectionalMap : IFunction<object?, IEnumerable?>
         if (values is null || values is string)
             return null;
 
+        return (IEnumerable?)EvaluationRuntime.CaptureDeferredResult(Enumerate(value, values));
+    }
+
+    private IEnumerable<object?> Enumerate(object? value, IEnumerable values)
+    {
         var expression = Expression.Invoke();
-        var output = new List<object?>();
         foreach (var item in values)
-            output.Add(expression.Evaluate(new DirectionalMapInput(value, item)));
-        return output.ToArray();
+            yield return expression.Evaluate(new DirectionalMapInput(value, item));
     }
 
     object? IFunction.Evaluate(object? value) => Evaluate(value);

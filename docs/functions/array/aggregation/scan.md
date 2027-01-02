@@ -67,6 +67,11 @@ Visits each element of the array entering this call.
 
 - **`accumulator`:** The selected accumulator receives each incoming array element through its accumulation lifecycle; the accumulator factory is not recreated for each element.
 
+
+## Behavior
+
+Creates an independent accumulator session per enumeration and yields a snapshot after each input.
+
 **Kind:** Function  
 **Scope:** `array/aggregation`  
 **Aliases:** `array-to-scan`

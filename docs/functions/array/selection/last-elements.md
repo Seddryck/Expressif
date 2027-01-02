@@ -67,7 +67,7 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 ## Behavior
 
-When `count` is greater than the number of elements in the input, `last-elements` returns all available elements in their original order. It does not pad the result to reach the requested count.
+When `count` is greater than the number of elements in the input, `last-elements` returns all available elements in their original order. It does not pad the result to reach the requested count. For a positive count, reads to the end before yielding results and retains at most the requested tail. Zero reads no elements.
 
 **Kind:** Function  
 **Scope:** `array/selection`  

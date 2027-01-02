@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Groups array elements by their one-based SQL rank using typed criteria.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class RankBy : IFunction<IEnumerable, Values.GroupingValue>
 {
     private readonly IReadOnlyList<SortByCriterion> criteria;

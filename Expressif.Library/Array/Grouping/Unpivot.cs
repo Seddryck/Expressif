@@ -6,7 +6,8 @@ namespace Expressif.Library.Array.Grouping;
 /// <summary>Converts selected present record fields into rows, preserving retained fields and source order.</summary>
 [Function(prefix: "")]
 [Scope("array/grouping")]
-public sealed class Unpivot : BaseArrayFunction<RecordValue[]>
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
+public sealed class Unpivot : BaseArrayFunction<IEnumerable<RecordValue>>
 {
     private readonly Func<object?[]> fields;
     private readonly Func<string> nameField;
@@ -34,7 +35,11 @@ public sealed class Unpivot : BaseArrayFunction<RecordValue[]>
         if (name == value)
             throw new ArgumentException("Unpivot output field names must be distinct.");
 
-        var result = new List<RecordValue>();
+        return Enumerate(enumerable, names, selection, name, value);
+    }
+
+    private static IEnumerable<RecordValue> Enumerate(IEnumerable enumerable, string[] names, HashSet<string> selection, string name, string value)
+    {
         IFunction pairs = new Record.Pairs();
         var fromPairs = new Record.FromPairs();
         foreach (var item in enumerable)
@@ -52,9 +57,8 @@ public sealed class Unpivot : BaseArrayFunction<RecordValue[]>
             foreach (var field in names)
             {
                 if (lookup.TryGetValue(field, out var fieldValue))
-                    result.Add(fromPairs.Evaluate(retained.Concat([new PairValue(name, field), new PairValue(value, fieldValue)])));
+                    yield return fromPairs.Evaluate(retained.Concat([new PairValue(name, field), new PairValue(value, fieldValue)]));
             }
         }
-        return result.ToArray();
     }
 }

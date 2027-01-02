@@ -67,6 +67,11 @@ Visits each element of the array entering this call.
 
 - **`accumulator`:** The selected accumulator receives each incoming array element through its accumulation lifecycle; the accumulator factory is not recreated for each element.
 
+
+## Behavior
+
+Reads the entire pipeline once before the first result. It retains the accumulator state and count, then repeats the final snapshot without building an output array.
+
 **Kind:** Function  
 **Scope:** `array/aggregation`  
 **Aliases:** `array-to-broadcast`

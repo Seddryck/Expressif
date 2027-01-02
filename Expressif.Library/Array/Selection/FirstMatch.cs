@@ -9,6 +9,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class FirstMatch : BaseArrayFunction<object>
 {
     private Func<IPredicate> Predicate { get; }
@@ -20,17 +21,12 @@ public sealed class FirstMatch : BaseArrayFunction<object>
     protected override object? EvaluateArray(IEnumerable enumerable)
     {
         var predicate = Predicate();
-        object? result = null;
-        var found = false;
         foreach (var item in enumerable)
         {
-            if (!predicate.Evaluate(item) || found)
-                continue;
-
-            result = item;
-            found = true;
+            if (predicate.Evaluate(item))
+                return item;
         }
 
-        return result;
+        return null;
     }
 }

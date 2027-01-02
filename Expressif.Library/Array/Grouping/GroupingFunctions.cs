@@ -30,6 +30,7 @@ public sealed class Key : IFunction<object?, PairValue>
 /// <summary>Groups pairs by structurally equal keys while preserving first-seen group and value order.</summary>
 [Function(prefix: "")]
 [Scope("array/grouping")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Group : BaseArrayFunction<GroupingValue>
 {
     protected override object? EvaluateArray(IEnumerable enumerable)
@@ -39,6 +40,7 @@ public sealed class Group : BaseArrayFunction<GroupingValue>
 /// <summary>Groups input values by keys calculated from one or more expressions.</summary>
 [Function(prefix: "")]
 [Scope("array/grouping")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class GroupBy : BaseArrayFunction<GroupingValue>
 {
     private IReadOnlyList<Func<object?, object?>> Expressions { get; }

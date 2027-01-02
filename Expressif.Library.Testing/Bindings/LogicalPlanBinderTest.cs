@@ -11,6 +11,45 @@ namespace Expressif.Testing.Bindings;
 
 public sealed class LogicalPlanBinderTest
 {
+    [TestCase("map(add(1))", "map", ArrayEvaluationBehavior.Streaming)]
+    [TestCase("pairwise", "pairwise", ArrayEvaluationBehavior.Buffering)]
+    [TestCase("fold(sum)", "fold", ArrayEvaluationBehavior.Reducing)]
+    [TestCase("sum", "sum", ArrayEvaluationBehavior.Reducing)]
+    [TestCase("first", "first", ArrayEvaluationBehavior.Reducing)]
+    [TestCase("reverse", "reverse", ArrayEvaluationBehavior.Materializing)]
+    [TestCase("filter(greater-than(1))", "filter", ArrayEvaluationBehavior.Streaming)]
+    [TestCase("upper", "upper", null)]
+    public void Bind_ExposesIntrospectedArrayBehavior(string source, string name, ArrayEvaluationBehavior? expected)
+    {
+        var plan = LogicalPlannerFactory.Create().Build(ExpressionParser.Parse(source));
+        var binder = new LogicalPlanBinder(new AssemblyTypeSource(typeof(ExpressionBinder).Assembly), ExpressifTypeRegistry.Instance);
+        var root = (OpenRootExpression)binder.Bind(plan);
+        var implementation = ExpressifIntrospection.Functions.Describe().Single(info => info.Name == name);
+
+        Assert.That(implementation.ArrayEvaluationBehavior, Is.EqualTo(expected));
+        Assert.That(root.Expression.Members.Single().ArrayEvaluationBehavior, Is.EqualTo(expected));
+        Assert.That(LogicalPlanJson.Serialize(plan), Does.Not.Contain("arrayEvaluationBehavior").IgnoreCase);
+    }
+
+    [Test]
+    public void BindClosed_MapAroundReverse_OnlyReverseMaterializes()
+    {
+        const string source = "{1, 2, 3} | map(add(1)) | reverse | map(multiply(2))";
+        var plan = LogicalPlannerFactory.Create().Build(ExpressionParser.Parse(source));
+        var binder = new LogicalPlanBinder(new AssemblyTypeSource(typeof(ExpressionBinder).Assembly), ExpressifTypeRegistry.Instance);
+        var root = (ClosedRootExpression)binder.BindClosed(plan);
+
+        Assert.That(root.Expression.Members.Select(member => member.ArrayEvaluationBehavior), Is.EqualTo(new[]
+        {
+            ArrayEvaluationBehavior.Streaming,
+            ArrayEvaluationBehavior.Materializing,
+            ArrayEvaluationBehavior.Streaming,
+        }));
+        var result = ExpressionBinder.BindClosed(plan).Evaluate(null);
+        Assert.That(result, Is.Not.InstanceOf<System.Array>());
+        Assert.That(((IEnumerable<object?>)result!).ToArray(), Is.EqualTo(new[] { 8m, 6m, 4m }));
+    }
+
     [Test]
     public void Bind_Syntax_UsesLogicalPlanPipeline()
     {

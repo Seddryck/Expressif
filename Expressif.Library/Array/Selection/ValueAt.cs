@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: ["value-at"])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class ValueAt : BaseArrayFunction<object>
 {
     public Func<int> Position { get; }

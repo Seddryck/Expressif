@@ -83,6 +83,7 @@
   },
   {
     "Name": "adjacent",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "adjacent"
@@ -137,6 +138,7 @@
   },
   {
     "Name": "array",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array"
@@ -208,6 +210,7 @@
   },
   {
     "Name": "broadcast",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "array-to-broadcast"
@@ -215,6 +218,7 @@
     "Scope": "array/aggregation",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Reads the entire pipeline once before the first result. It retains the accumulator state and count, then repeats the final snapshot without building an output array.",
     "Summary": "Executes an accumulator once over the full input enumerable, then returns the final accumulated value repeated once for each input element. Returns `null` when the input is not an enumerable or is a string.",
     "Semantics": {
       "Cardinality": "preserved",
@@ -261,6 +265,7 @@
   },
   {
     "Name": "cardinality",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -283,6 +288,7 @@
   },
   {
     "Name": "chunk",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "chunk"
@@ -298,6 +304,7 @@
         "input"
       ]
     },
+    "Behavior": "Reads up to the requested size before emitting each independent chunk. Only the current chunk is buffered.",
     "Summary": "Splits an array into consecutive, non-overlapping chunks of at most the specified size, preserving a final partial chunk. It resembles a count-based tumbling window but, unlike general sliding or hopping windows, has no separate step and always keeps the final partial chunk. It does not group items by inactivity or time. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "partitioned",
@@ -325,6 +332,7 @@
   },
   {
     "Name": "chunk-around",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -366,6 +374,7 @@
   },
   {
     "Name": "chunk-on",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -407,6 +416,7 @@
   },
   {
     "Name": "chunk-while",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -433,7 +443,7 @@
         }
       }
     ],
-    "Behavior": "The first element seeds the first chunk without invoking the operation. For every subsequent candidate, true appends it; false emits the chunk and seeds the next chunk with that candidate without testing it again. The final nonempty chunk is emitted. Every element, including null and structured values, is preserved once and in order; no empty chunk is produced. Later additions do not change an exposed currentChunk array. A non-Boolean result or unsupported input returns null.\n\nThe operation receives T(currentChunk, candidate). ~f invokes candidate | f(currentChunk), while f~ invokes currentChunk | f(candidate); subsequent stages retain that tuple as their argument context. Existing bare callable injection uses candidate | f(currentChunk). Pairwise conditions must explicitly select the last element of $0; the previous/current element contract is replaced.",
+    "Behavior": "The first element seeds the first chunk without invoking the operation. For every subsequent candidate, true appends it; false emits the chunk and seeds the next chunk with that candidate without testing it again. The final nonempty chunk is emitted. Every element, including null and structured values, is preserved once and in order; no empty chunk is produced. Later additions do not change an exposed currentChunk array. A non-Boolean result or unsupported input returns null.\n\nThe operation receives T(currentChunk, candidate). ~f invokes candidate | f(currentChunk), while f~ invokes currentChunk | f(candidate); subsequent stages retain that tuple as their argument context. Existing bare callable injection uses candidate | f(currentChunk). Pairwise conditions must explicitly select the last element of $0; the previous/current element contract is replaced. Collects all chunks before returning so a non-Boolean decision can invalidate the whole result. Each operation receives a stable snapshot of the current chunk.",
     "Examples": [
       "{1, 2, 3, 4, 5, 6, 7} | chunk-while($0 | cardinality | less-than(3)) → {{1, 2, 3}, {4, 5, 6}, {7}}",
       "{1, 3, 5, 10, 11} | chunk-while($1 | subtract($0 | last) | absolute | less-than(3)) → {{1, 3, 5}, {10, 11}}"
@@ -460,6 +470,7 @@
   },
   {
     "Name": "compact",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -477,7 +488,7 @@
       "Selection": "array-element",
       "Summary": "Visits each element of the array supplied as pipeline input to `compact` once in source order."
     },
-    "Behavior": "Equivalent to `filter(is-not-null)`. Keeps false, zero, empty text and nested values unchanged, including any nulls inside them.",
+    "Behavior": "Equivalent to `filter(is-not-null)`. Keeps false, zero, empty text and nested values unchanged, including any nulls inside them. Reads only as far as the next non-null value requested.",
     "Examples": [
       "{1, #null, 2, #null, 3} | compact → {1, 2, 3}"
     ],
@@ -492,6 +503,7 @@
   },
   {
     "Name": "fill",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -550,7 +562,7 @@
       "Selection": "custom",
       "Summary": "Selects all positions of the array supplied as pipeline input to `fill` by default. With `start`, selects existing positions from that index through the end, limited to at most `length` positions when supplied."
     },
-    "Behavior": "The array keeps its original length. A zero length or a start at or beyond the end leaves all elements unchanged. The replacement can be `#null` or a structured value.",
+    "Behavior": "The array keeps its original length. A zero length or a start at or beyond the end leaves all elements unchanged. The replacement can be `#null` or a structured value. Yields one value per input element on demand, without copying the input.",
     "Examples": [
       "{1, 2, 3} | fill(0) → {0, 0, 0}",
       "{1, 2, 3, 4} | fill(0, 2) → {1, 2, 0, 0}",
@@ -562,6 +574,7 @@
   },
   {
     "Name": "substitute",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -602,7 +615,7 @@
       "Selection": "array-element",
       "Summary": "Visits each element of the outer array supplied as pipeline input to `substitute` once in source order."
     },
-    "Behavior": "Both arguments accept `#null` and structured values. Compares whole elements without changing their contents and preserves length, order and unmatched elements.",
+    "Behavior": "Both arguments accept `#null` and structured values. Compares whole elements without changing their contents and preserves length, order and unmatched elements. Compares and yields one element at a time as the result is consumed.",
     "Examples": [
       "{1, #null, 2, #null} | substitute(#null, 0) → {1, 0, 2, 0}"
     ],
@@ -612,6 +625,7 @@
   },
   {
     "Name": "filter",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "filter"
@@ -657,7 +671,7 @@
       "{{active:=#true}, {active:=#false}} | filter(.active) → {{active:=#true}}",
       "!{\"BE\" => 100, \"FR\" => 80} | filter($value | greater-than(90)) → {(\"BE\" => 100)}"
     ],
-    "Behavior": "**Argument form — `predicate`:** A predicate call, such as `greater-than(1)`, or an open expression that produces a Boolean, such as `.active`. A bare Boolean literal such as `#true` is not accepted.\n\n**Element binding:** The predicate runs once for each element of the array supplied as pipeline input to this `filter` call. At the start of the predicate, `.field` reads that element's field. In `.lines | filter(.active)`, the inner predicate receives a line from the `.lines` array, not the surrounding record.\n\n**Dictionary traversal:** A dictionary supplies its pairs directly, in dictionary order. The predicate receives each pair as its context; $key and $value access that pair. The result is an ordinary array of unchanged selected pairs. An empty dictionary produces an empty array.",
+    "Behavior": "**Argument form — `predicate`:** A predicate call, such as `greater-than(1)`, or an open expression that produces a Boolean, such as `.active`. A bare Boolean literal such as `#true` is not accepted.\n\n**Element binding:** The predicate runs once for each visited element of the array supplied as pipeline input to this `filter` call. At the start of the predicate, `.field` reads that element's field. In `.lines | filter(.active)`, the inner predicate receives a line from the `.lines` array, not the surrounding record.\n\n**Dictionary traversal:** A dictionary supplies its pairs directly, in dictionary order. The predicate receives each pair as its context; $key and $value access that pair. The result is an ordinary array of unchanged selected pairs. An empty dictionary produces an empty array.\n\nFiltering reads only until the next requested match. Unvisited elements do not run the predicate.",
     "Traversal": {
       "Source": "incoming",
       "Selection": "array-element",
@@ -666,6 +680,7 @@
   },
   {
     "Name": "distribute-weight",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -718,6 +733,7 @@
   },
   {
     "Name": "distribute-round-robin",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -759,6 +775,7 @@
   },
   {
     "Name": "distribute-random-split",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -817,6 +834,7 @@
   },
   {
     "Name": "distribute-condition",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/partitioning",
@@ -869,6 +887,7 @@
   },
   {
     "Name": "first-elements",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "first"
@@ -897,7 +916,7 @@
         }
       }
     ],
-    "Behavior": "When `count` is greater than the number of elements in the input, `first-elements` returns all available elements in their original order. It does not pad the result to reach the requested count.",
+    "Behavior": "When `count` is greater than the number of elements in the input, `first-elements` returns all available elements in their original order. It does not pad the result to reach the requested count. Reads on demand and never advances beyond the requested count. Zero reads no elements.",
     "Examples": [
       "{1, 2, 3} | first-elements(2) → {1, 2}",
       "{1, 2, 3} | first-elements(5) → {1, 2, 3}"
@@ -913,6 +932,7 @@
   },
   {
     "Name": "fold",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [
       "array-to-fold"
@@ -1174,6 +1194,7 @@
   },
   {
     "Name": "lag",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "array-to-lag"
@@ -1189,6 +1210,7 @@
         "input"
       ]
     },
+    "Behavior": "Retains only the previous element and reads one input per requested result.",
     "Summary": "Returns the previous value for each input element. The first output value is `null` because there is no previous element. Preserves input cardinality (one output item per input item). Returns `null` when the input is not an enumerable or is a string.",
     "Semantics": {
       "Cardinality": "preserved",
@@ -1202,6 +1224,7 @@
   },
   {
     "Name": "last-elements",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "last"
@@ -1230,7 +1253,7 @@
         }
       }
     ],
-    "Behavior": "When `count` is greater than the number of elements in the input, `last-elements` returns all available elements in their original order. It does not pad the result to reach the requested count.",
+    "Behavior": "When `count` is greater than the number of elements in the input, `last-elements` returns all available elements in their original order. It does not pad the result to reach the requested count. For a positive count, reads to the end before yielding results and retains at most the requested tail. Zero reads no elements.",
     "Examples": [
       "{1, 2, 3} | last-elements(2) → {2, 3}",
       "{1, 2, 3} | last-elements(5) → {1, 2, 3}"
@@ -1246,6 +1269,7 @@
   },
   {
     "Name": "lead",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "array-to-lead"
@@ -1253,6 +1277,7 @@
     "Scope": "array/sequencing",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Reads one element ahead and emits a final null for nonempty input.",
     "Summary": "Returns the next value for each input element. The last output value is `null` because there is no next element. Preserves input cardinality (one output item per input item). Returns `null` when the input is not an enumerable or is a string.",
     "Semantics": {
       "Cardinality": "preserved",
@@ -1274,6 +1299,7 @@
   },
   {
     "Name": "map",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "map"
@@ -1295,7 +1321,7 @@
         "input"
       ]
     },
-    "Summary": "Applies a transformation expression to each input item and returns the transformed values. Preserves input cardinality (one output item per input item). Returns `null` when the input is not an enumerable or is a string.",
+    "Summary": "Lazily applies a transformation to each requested input element in order. Each visited element produces one result. Returns `null` for unsupported input.",
     "Semantics": {
       "Cardinality": "preserved",
       "Dependency": "per-element",
@@ -1310,7 +1336,7 @@
         "Evaluation": {
           "Frequency": "per-element",
           "Context": "traversal",
-          "Summary": "Evaluated once per visited element, with that element as its context. For dictionary input, $key and $value resolve to the key and value of the visited pair, rather than a surrounding record."
+          "Summary": "Evaluated once per requested element during enumeration, with that element as its context. For a record, `.field` reads that record, and for a dictionary pair, `$key` and `$value` read its components."
         }
       }
     ],
@@ -1318,15 +1344,16 @@
       "{1, 2, 3} | map(add(1)) → {2, 3, 4}",
       "!{\"BE\" => 100, \"FR\" => 80} | map(tuple($key, $value)) → {T(\"BE\", 100), T(\"FR\", 80)}"
     ],
-    "Behavior": "Dictionaries participate directly as ordered collections of first-class pairs. Keys and values are preserved without coercion. The result is an ordinary array, and an empty dictionary produces an empty array. Records require pairs to expose their fields as pairs.",
+    "Behavior": "The result stays lazy even for an array literal. The consumer can enumerate a prefix or materialize a snapshot. Dictionary entries retain their key and value in dictionary order. An empty input yields an empty sequence.",
     "Traversal": {
       "Source": "incoming",
       "Selection": "array-element",
-      "Summary": "Visits each element of the array or each pair of the dictionary supplied as pipeline input to this map call, in enumeration order."
+      "Summary": "Visits elements of the collection supplied to this `map` call in source order as results are requested. Each dictionary entry is a pair and each data reader row is a record."
     }
   },
   {
     "Name": "flat-map",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -1346,6 +1373,7 @@
         "input"
       ]
     },
+    "Behavior": "Consumes one nested sequence at a time on demand. Stopping early disposes both active enumerators.",
     "Summary": "Evaluates an array-producing expression for each input element and concatenates the resulting arrays in order. Flattens one level, preserving nested arrays and null elements. Empty arrays contribute no elements. Throws an argument error when an expression result is not an array, including null or text.",
     "Semantics": {
       "Cardinality": "expanded",
@@ -1377,6 +1405,7 @@
   },
   {
     "Name": "map-over",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -1421,13 +1450,14 @@
       "Selection": "custom",
       "Summary": "Visits each element of the values argument supplied to this map-over call, in declaration order."
     },
-    "Behavior": "Prepare the invocation tuple only for a leading `bind(\"f\")`, `rotate | bind(\"f\")`, or `rotate(1) | bind(\"f\")`, including their equivalent tilde forms. Parentheses around an open operation are transparent; an input-bound expression introduces its own boundary. Later bindings consume the preceding stage result without preparing another tuple. The tuple-valued outer input remains one position and nested item tuples are not recursively expanded. Legacy bare-callable argument injection remains available during deprecation; use `f~` for an explicit invocation. Ordinary complete expressions retain their existing input and argument contexts.",
+    "Behavior": "Prepare the invocation tuple only for a leading `bind(\"f\")`, `rotate | bind(\"f\")`, or `rotate(1) | bind(\"f\")`, including their equivalent tilde forms. Parentheses around an open operation are transparent; an input-bound expression introduces its own boundary. Later bindings consume the preceding stage result without preparing another tuple. The tuple-valued outer input remains one position and nested item tuples are not recursively expanded. Legacy bare-callable argument injection remains available during deprecation; use `f~` for an explicit invocation. Ordinary complete expressions retain their existing input and argument contexts. Consumes the values argument on demand, invoking the expression only for requested items.",
     "Schema": {
       "Classification": "fixed"
     }
   },
   {
     "Name": "map-with",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -1471,13 +1501,14 @@
       "Selection": "custom",
       "Summary": "Visits each element of the values argument supplied to this map-with call, in declaration order."
     },
-    "Behavior": "Prepare the invocation tuple only for a leading `bind(\"f\")`, `rotate | bind(\"f\")`, or `rotate(1) | bind(\"f\")`, including their equivalent tilde forms. Parentheses around an open operation are transparent; an input-bound expression introduces its own boundary. Later bindings consume the preceding stage result without preparing another tuple. The supplied item and outer input each remain one position, even when either is a tuple. Legacy bare-callable argument injection remains available during deprecation; use `~f` for an explicit invocation. Ordinary complete expressions retain their existing input and argument contexts.",
+    "Behavior": "Prepare the invocation tuple only for a leading `bind(\"f\")`, `rotate | bind(\"f\")`, or `rotate(1) | bind(\"f\")`, including their equivalent tilde forms. Parentheses around an open operation are transparent; an input-bound expression introduces its own boundary. Later bindings consume the preceding stage result without preparing another tuple. The supplied item and outer input each remain one position, even when either is a tuple. Legacy bare-callable argument injection remains available during deprecation; use `~f` for an explicit invocation. Ordinary complete expressions retain their existing input and argument contexts. Consumes the values argument on demand, invoking the expression only for requested items.",
     "Schema": {
       "Classification": "fixed"
     }
   },
   {
     "Name": "pairwise",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "pairwise"
@@ -1506,6 +1537,7 @@
   },
   {
     "Name": "window",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/sequencing",
@@ -1618,6 +1650,7 @@
   },
   {
     "Name": "with-position",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "with-position"
@@ -1646,6 +1679,7 @@
   },
   {
     "Name": "position-of",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [
       "position-of"
@@ -1683,6 +1717,7 @@
   },
   {
     "Name": "assoc",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -1722,6 +1757,7 @@
   },
   {
     "Name": "value-at",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [
       "value-at"
@@ -1805,11 +1841,13 @@
   },
   {
     "Name": "join",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a lookup over the entire right side before reading left rows on demand.",
     "Summary": "Emits a pair for every matching left and right value, omitting left values without a match. Array right-hand values are grouped by key before lookup.",
     "Semantics": {
       "Cardinality": "unknown",
@@ -1894,11 +1932,13 @@
   },
   {
     "Name": "join-left",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a lookup over the entire right side before reading left rows on demand.",
     "Summary": "Emits every matching pair and preserves unmatched left values with #null in the absent side. Array right-hand values are grouped by key before lookup. Null keys match null keys; composite keys use structural equality and duplicate values produce Cartesian combinations. Null or invalid collection inputs return null.",
     "Semantics": {
       "Cardinality": "unknown",
@@ -1982,11 +2022,13 @@
   },
   {
     "Name": "join-right",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a lookup over the entire right side before reading left rows on demand. Tracks matched keys and retains right-side order to emit unmatched rows after the left side ends.",
     "Summary": "Emits every matching pair and preserves unmatched right values with #null in the absent side. Array right-hand values are grouped by key before lookup. Null keys match null keys; composite keys use structural equality and duplicate values produce Cartesian combinations. Null or invalid collection inputs return null.",
     "Semantics": {
       "Cardinality": "unknown",
@@ -2070,11 +2112,13 @@
   },
   {
     "Name": "join-full",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a lookup over the entire right side before reading left rows on demand. Tracks matched keys and retains right-side order to emit unmatched rows after the left side ends.",
     "Summary": "Emits every matching pair and preserves unmatched values from both sides with #null in the absent side. Array right-hand values are grouped by key before lookup. Null keys match null keys; composite keys use structural equality and duplicate values produce Cartesian combinations. Null or invalid collection inputs return null.",
     "Semantics": {
       "Cardinality": "unknown",
@@ -2158,6 +2202,7 @@
   },
   {
     "Name": "zip",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2177,6 +2222,7 @@
         "array"
       ]
     },
+    "Behavior": "Both inputs can be forward-only sequences. Each request checks the second sequence first, so it may consume one extra value if the pipeline ends first.",
     "Summary": "Combines corresponding values from the input array and a second array into two-element tuples, stopping when either array is exhausted. Returns `null` when either value cannot be evaluated as an array.",
     "Semantics": {
       "Cardinality": "non-increasing",
@@ -2204,6 +2250,7 @@
   },
   {
     "Name": "zip-cycle",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2251,6 +2298,7 @@
   },
   {
     "Name": "zip-padded",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2270,6 +2318,7 @@
         "array"
       ]
     },
+    "Behavior": "Both inputs can be forward-only sequences. Each request advances each remaining input at most once.",
     "Summary": "Combines corresponding values from the input array and a second array into two-element tuples until both arrays are exhausted, using `null` for a missing value. Returns `null` when either value cannot be evaluated as an array.",
     "Semantics": {
       "Cardinality": "expanded",
@@ -2297,6 +2346,7 @@
   },
   {
     "Name": "zip-strict",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/combination",
@@ -2343,6 +2393,7 @@
   },
   {
     "Name": "reverse",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "reverse"
@@ -2371,6 +2422,7 @@
   },
   {
     "Name": "to-tuple",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array",
@@ -2464,6 +2516,7 @@
   },
   {
     "Name": "scan",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "array-to-scan"
@@ -2471,6 +2524,7 @@
     "Scope": "array/aggregation",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Creates an independent accumulator session per enumeration and yields a snapshot after each input.",
     "Summary": "Executes an accumulator progressively over the input enumerable and returns the intermediate accumulated value after each input element. Preserves input cardinality (one output item per input item). This differs from fold (final value only) and broadcast (final value repeated). Returns `null` when the input is not an enumerable or is a string.",
     "Semantics": {
       "Cardinality": "preserved",
@@ -2517,6 +2571,7 @@
   },
   {
     "Name": "first-match",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2537,16 +2592,16 @@
         "Evaluation": {
           "Frequency": "per-element",
           "Context": "traversal",
-          "Summary": "Evaluated once per visited element. A reference such as .key reads that element’s key field."
+          "Summary": "Evaluated once per visited element until true. A reference such as `.key` reads the current element’s key field."
         }
       }
     ],
     "Traversal": {
       "Source": "incoming",
       "Selection": "array-element",
-      "Summary": "Visits each element of the array supplied as pipeline input to `first-match` once in source order."
+      "Summary": "Visits the array supplied as pipeline input to this `first-match` call in source order until the first match or the end."
     },
-    "Behavior": "Equivalent to `filter(predicate) | first`. The selected element retains its original type and value.",
+    "Behavior": "Returns the original matching element immediately, even when it is null. Later elements are never read.",
     "Examples": [
       "{1, 2, 3, 4} | first-match(greater-than(2)) → 3"
     ],
@@ -2564,6 +2619,7 @@
   },
   {
     "Name": "last-match",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2611,6 +2667,7 @@
   },
   {
     "Name": "single-match",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2658,6 +2715,7 @@
   },
   {
     "Name": "single",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -2684,6 +2742,7 @@
   },
   {
     "Name": "skip-first-elements",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "skip-first"
@@ -2712,7 +2771,7 @@
         }
       }
     ],
-    "Behavior": "When `count` is greater than the number of elements in the input, `skip-first-elements` omits all available elements and returns an empty array. Additional requested skips have no effect.",
+    "Behavior": "When `count` is greater than the number of elements in the input, `skip-first-elements` omits all available elements and returns an empty array. Additional requested skips have no effect. Skips the prefix on the first request, then yields each remaining element on demand.",
     "Examples": [
       "{1, 2, 3} | skip-first-elements(2) → {3}",
       "{1, 2, 3} | skip-first-elements(5) → {}"
@@ -2728,6 +2787,7 @@
   },
   {
     "Name": "skip-last-elements",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "skip-last"
@@ -2756,7 +2816,7 @@
         }
       }
     ],
-    "Behavior": "When `count` is greater than the number of elements in the input, `skip-last-elements` omits all available elements and returns an empty array. Additional requested skips have no effect.",
+    "Behavior": "When `count` is greater than the number of elements in the input, `skip-last-elements` omits all available elements and returns an empty array. Additional requested skips have no effect. Delays output by the requested count, buffering at most that many elements. Zero passes elements through on demand.",
     "Examples": [
       "{1, 2, 3} | skip-last-elements(2) → {1}",
       "{1, 2, 3} | skip-last-elements(5) → {}"
@@ -2772,6 +2832,7 @@
   },
   {
     "Name": "slice-elements",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "slice"
@@ -2813,7 +2874,7 @@
         }
       }
     ],
-    "Behavior": "When `start` is greater than `end`, the requested range contains no elements and `slice-elements` returns an empty array.",
+    "Behavior": "When `start` is greater than `end`, the requested range contains no elements and `slice-elements` returns an empty array. Skips the prefix on demand and stops before reading the exclusive end position. An empty slice reads nothing.",
     "Examples": [
       "{1, 2, 3} | slice-elements(1, 3) → {2, 3}",
       "{1, 2, 3} | slice-elements(2, 1) → {}"
@@ -2829,6 +2890,7 @@
   },
   {
     "Name": "complement",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "complement"
@@ -2836,6 +2898,7 @@
     "Scope": "array/set",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a set from the entire pipeline before yielding distinct argument-only values in argument order.",
     "Summary": "Returns the distinct values from the specified array that do not appear in the pipeline input, preserving the specified array order. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "expanded",
@@ -2875,6 +2938,7 @@
   },
   {
     "Name": "difference",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "difference"
@@ -2882,6 +2946,7 @@
     "Scope": "array/set",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a set from the argument before reading the pipeline. The set grows with distinct values encountered on either side.",
     "Summary": "Returns the distinct values from the pipeline input that do not appear in the specified array, preserving the pipeline input order. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "non-increasing",
@@ -2916,6 +2981,7 @@
   },
   {
     "Name": "distinct",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "distinct"
@@ -2923,6 +2989,7 @@
     "Scope": "array/set",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Yields each first occurrence on demand and retains a set of distinct values seen so far.",
     "Summary": "Returns the unique values from the input array in the order of their first occurrence. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "non-increasing",
@@ -2944,6 +3011,7 @@
   },
   {
     "Name": "intersection",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "intersection"
@@ -2951,6 +3019,7 @@
     "Scope": "array/set",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Builds a set from the argument before reading the pipeline and removes each match as it is emitted.",
     "Summary": "Returns the distinct values found in both the pipeline input and the specified array, preserving the pipeline input order. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "non-increasing",
@@ -2985,6 +3054,7 @@
   },
   {
     "Name": "symmetric-difference",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [
       "symmetric-difference"
@@ -2992,6 +3062,7 @@
     "Scope": "array/set",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Reads the pipeline once, retaining membership sets for structural comparisons. Returns distinct left-only values followed by distinct right-only values.",
     "Summary": "Returns the distinct values that appear in exactly one of the two arrays, listing pipeline-input exclusives first and parameter-array exclusives second while preserving order within each source. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "expanded",
@@ -3031,6 +3102,7 @@
   },
   {
     "Name": "union",
+    "ArrayEvaluationBehavior": "Buffering",
     "IsPublic": true,
     "Aliases": [
       "union"
@@ -3038,6 +3110,7 @@
     "Scope": "array/set",
     "Input": "array",
     "Output": "array",
+    "Behavior": "Yields distinct pipeline values before argument-only values, keeping one set of distinct values seen across both inputs.",
     "Summary": "Returns the distinct values appearing in either the pipeline input or the specified array, listing pipeline-input values first and argument-only values second while preserving order within each source. Returns `null` when the input cannot be evaluated.",
     "Semantics": {
       "Cardinality": "expanded",
@@ -4366,13 +4439,14 @@
   },
   {
     "Name": "explode-outer",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
     "Input": "array | record",
     "Output": "array",
     "Summary": "Emits one record per selected collection element, preserving parents with empty or null fields.",
-    "Behavior": "Matches explode for non-empty collections, preserving field position, child order, duplicates, and one-level expansion. Empty, null, or missing selected fields emit one parent with a null selected field; a missing field is appended. Non-collection selected values and non-record parents cause an evaluation error. Null pipeline input returns null. The selector must be a direct field reference; computed expressions and nested paths fail during binding. Empty and originally null collections become indistinguishable. expand changes record shape without expanding cardinality.",
+    "Behavior": "Matches explode for non-empty collections, preserving field position, child order, duplicates, and one-level expansion. Empty, null, or missing selected fields emit one parent with a null selected field; a missing field is appended. Non-collection selected values and non-record parents cause an evaluation error. Null pipeline input returns null. The selector must be a direct field reference; computed expressions and nested paths fail during binding. Empty and originally null collections become indistinguishable. expand changes record shape without expanding cardinality. Reads parents and children on demand, retaining only the current parent during expansion.",
     "Traversal": {
       "Source": "incoming",
       "Selection": "custom",
@@ -4406,13 +4480,14 @@
   },
   {
     "Name": "explode",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
     "Input": "array | record",
     "Output": "array",
     "Summary": "Emits one record per element of a selected collection-valued field, preserving other fields and field order.",
-    "Behavior": "Accepts one record or an array of records, preserving parent order, child order, and duplicates. Replaces the selected field in its original position and removes exactly one collection level. Empty, null, or missing selected fields emit no rows; null children remain children. Non-collection selected values and non-record parents cause an evaluation error; text is never parsed as a collection. The selector must be a direct field reference; computed expressions and nested paths fail during binding. Null pipeline input returns null. explode-outer adds parent preservation for empty or null fields. Structural implode recomposes exploded fields, while implode-inner removes null placeholders. expand flattens record shape without expanding cardinality.",
+    "Behavior": "Accepts one record or an array of records, preserving parent order, child order, and duplicates. Replaces the selected field in its original position and removes exactly one collection level. Empty, null, or missing selected fields emit no rows; null children remain children. Non-collection selected values and non-record parents cause an evaluation error; text is never parsed as a collection. The selector must be a direct field reference; computed expressions and nested paths fail during binding. Null pipeline input returns null. explode-outer adds parent preservation for empty or null fields. Structural implode recomposes exploded fields, while implode-inner removes null placeholders. expand flattens record shape without expanding cardinality. Reads parents and children on demand, retaining only the current parent during expansion.",
     "Traversal": {
       "Source": "incoming",
       "Selection": "custom",
@@ -4475,6 +4550,7 @@
   },
   {
     "Name": "from-pairs",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -5102,6 +5178,7 @@
   },
   {
     "Name": "rank-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5151,6 +5228,7 @@
   },
   {
     "Name": "dense-rank-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5200,6 +5278,7 @@
   },
   {
     "Name": "top",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5233,6 +5312,7 @@
   },
   {
     "Name": "bottom",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5266,6 +5346,7 @@
   },
   {
     "Name": "top-with-ties",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5299,6 +5380,7 @@
   },
   {
     "Name": "bottom-with-ties",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5332,6 +5414,7 @@
   },
   {
     "Name": "sort-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5381,6 +5464,7 @@
   },
   {
     "Name": "dense-rank",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5402,6 +5486,7 @@
   },
   {
     "Name": "rank",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5423,6 +5508,7 @@
   },
   {
     "Name": "sort",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -5444,6 +5530,7 @@
   },
   {
     "Name": "sort-table",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "sorting",
@@ -6226,6 +6313,7 @@
   },
   {
     "Name": "group",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -6253,13 +6341,14 @@
   },
   {
     "Name": "unpivot",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
     "Input": "array",
     "Output": "array",
     "Summary": "Converts selected present record fields into rows, preserving retained fields and source order.",
-    "Behavior": "Removes all selected fields from each source record and emits one row per present selected field in selection order. Retained fields keep their order, followed by name-field and value-field. Explicit nulls produce rows; absent fields do not. Empty input or selection returns an empty array. Source items must be records. Selected names must be distinct text values; output names must be non-null and distinct. Output names may reuse selected names but must not collide with retained fields; conflicts use the from-pairs duplicate-field diagnostic. Names are case-sensitive. This is the tabular counterpart of pivot, subject to its aggregation and field-name coercion. Unlike expand, which flattens nested records, unpivot reshapes fields into rows. Like flat-map, it is a one-to-many transformation.",
+    "Behavior": "Removes all selected fields from each source record and emits one row per present selected field in selection order. Retained fields keep their order, followed by name-field and value-field. Explicit nulls produce rows; absent fields do not. Empty input or selection returns an empty array. Source items must be records. Selected names must be distinct text values; output names must be non-null and distinct. Output names may reuse selected names but must not collide with retained fields; conflicts use the from-pairs duplicate-field diagnostic. Names are case-sensitive. This is the tabular counterpart of pivot, subject to its aggregation and field-name coercion. Unlike expand, which flattens nested records, unpivot reshapes fields into rows. Like flat-map, it is a one-to-many transformation. Processes one record at a time and buffers only its fields and the field selection.",
     "Semantics": {
       "Cardinality": "expanded",
       "Dependency": "per-element",
@@ -6314,6 +6403,7 @@
   },
   {
     "Name": "pivot",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -6377,6 +6467,7 @@
   },
   {
     "Name": "group-by",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/grouping",
@@ -11019,6 +11110,7 @@
   },
   {
     "Name": "generate",
+    "ArrayEvaluationBehavior": "Streaming",
     "IsPublic": true,
     "Aliases": [
       "generate"
@@ -11027,7 +11119,7 @@
     "Input": "any",
     "Output": "array",
     "Summary": "Generates an array by repeatedly transforming a seed while a condition is satisfied.",
-    "Behavior": "`generate` is type-agnostic. Its input seed, successive values produced by `next`, and optional projected values may use any supported type; evaluation stops when `while` returns `false`.",
+    "Behavior": "`generate` is type-agnostic. Its input seed, successive values produced by `next`, and optional projected values may use any supported type; evaluation stops when `while` returns `false`. Produces values on demand. The next seed is computed only when another result is requested.",
     "Parameters": [
       {
         "Name": "while",
@@ -11181,6 +11273,7 @@
   },
   {
     "Name": "min-by",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -11228,6 +11321,7 @@
   },
   {
     "Name": "max-by",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -11275,6 +11369,7 @@
   },
   {
     "Name": "closest-by",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/selection",
@@ -11545,6 +11640,7 @@
   },
   {
     "Name": "implode",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -11585,6 +11681,7 @@
   },
   {
     "Name": "implode-inner",
+    "ArrayEvaluationBehavior": "Materializing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "record",
@@ -11731,6 +11828,7 @@
   },
   {
     "Name": "common-prefix",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11751,6 +11849,7 @@
   },
   {
     "Name": "common-suffix",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11771,6 +11870,7 @@
   },
   {
     "Name": "any",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11790,6 +11890,7 @@
   },
   {
     "Name": "closest",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11826,6 +11927,7 @@
   },
   {
     "Name": "count",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11845,6 +11947,7 @@
   },
   {
     "Name": "every",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11864,6 +11967,7 @@
   },
   {
     "Name": "first",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11883,6 +11987,7 @@
   },
   {
     "Name": "last",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11902,6 +12007,7 @@
   },
   {
     "Name": "concat",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11940,6 +12046,7 @@
   },
   {
     "Name": "max",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11960,6 +12067,7 @@
   },
   {
     "Name": "min",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -11980,6 +12088,7 @@
   },
   {
     "Name": "reduce",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -12036,6 +12145,7 @@
   },
   {
     "Name": "average",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -12062,6 +12172,7 @@
   },
   {
     "Name": "median",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -12088,6 +12199,7 @@
   },
   {
     "Name": "sum",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",
@@ -12107,6 +12219,7 @@
   },
   {
     "Name": "only",
+    "ArrayEvaluationBehavior": "Reducing",
     "IsPublic": true,
     "Aliases": [],
     "Scope": "array/aggregation",

@@ -83,7 +83,7 @@ public class PairFunctionsTest
         input.Set("country", "BE");
         input.Set("items", new object?[] { item });
 
-        var result = (object?[])TestExpression.Create(
+        var result = (IEnumerable<object?>)TestExpression.Create(
             ".items | map(pair(^.amount, ^^.country))").Evaluate(input)!;
 
         Assert.That(result, Is.EqualTo(new object?[] { new PairValue(42m, "BE") }));

@@ -8,6 +8,7 @@ namespace Expressif.Library.Array.Selection;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/selection")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Reducing)]
 public sealed class Assoc : BaseArrayFunction
 {
     /// <param name="key">The value to look up.</param>

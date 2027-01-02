@@ -32,6 +32,44 @@ if (firstResult is string normalizedName)
 
 See [Expressions](../../language/expressions/) for the Expressif pipeline and function-call syntax.
 
+## Consume mapped results
+
+`map` returns a lazy sequence even when you supply an array or use an array literal. The transformation runs once for each element requested during enumeration. A caller that only needs the first value can stop there.
+
+```csharp
+var doubleValues = environment.CreateExpression("map(multiply(2))");
+var result = (IEnumerable<object?>)doubleValues.Evaluate(new[] { 1, 2, 3 })!;
+var firstValue = result.First(); // 2, with only one transformation
+```
+
+If your code previously cast a mapped result directly to `object[]`, call `ToArray()` on the sequence to take a snapshot. Enumerating again can repeat work and reflect changes to a mutable source. Handle element-level errors where you enumerate the result.
+
+```csharp
+var amounts = environment.CreateExpression("map(.amount)");
+using var reader = command.ExecuteReader();
+var snapshot = ((IEnumerable<object?>)amounts.Evaluate(reader)!).ToArray();
+```
+
+For an `IDataReader`, each requested row supplies a separate record to the transformation. Here `.amount` reads that row’s `amount` column. Database nulls become Expressif nulls. Keep the reader open until you finish enumerating and dispose it yourself. A forward-only reader cannot replay previous rows.
+
+## Consume deferred array operators
+
+The same enumeration rules apply to `filter`, `flat-map`, `compact`, `substitute`, `fill`, `map-over`, `map-with`, `generate`, `unpivot`, `explode` and `explode-outer`. Selection by prefix, slice or tail, `scan`, `lag`, `lead`, `chunk`, the four joins, `broadcast` and set operations other than `symmetric-difference` also produce sequences. Argument validation can still fail during `Evaluate`. Catch element and source errors around enumeration.
+
+For example, the following pipeline stops after finding two matching values. To keep those values for later, take a snapshot while the input is available.
+
+```csharp
+var select = environment.CreateExpression("filter(greater-than(1)) | map(add(1)) | first-elements(2)");
+var values = (System.Collections.IEnumerable)select.Evaluate(new[] { 1, 2, 3, 4 })!;
+var snapshot = values.Cast<object?>().ToArray(); // 3, 4
+```
+
+For typed .NET calls, `Generate` now returns `IEnumerable<object?>`. The output contracts for `Unpivot`, `Explode` and `ExplodeOuter` use `IEnumerable<RecordValue>`. Replace array indexing with enumeration or call `ToArray()` once before indexing. Recompile callers using the changed signatures.
+
+`Zip` and `ZipPadded` now accept `Func<System.Collections.IEnumerable?>`. Existing `Func<object?[]>` providers work through delegate covariance. You can also supply an `int[]` or a forward-only iterator. The second argument is evaluated once in the enclosing context. Plain text does not become a sequence of characters. `zip` checks the second input first, so it can read one unused value from that side when the pipeline ends first. `zip-padded` continues until both sides end.
+
+A deferred result can still require substantial work before the first item. Joins index the right side, `complement` indexes the pipeline, and `last-elements` and `broadcast` need the end of the pipeline for nonempty results. `chunk-while` remains eager so any non-Boolean decision can return null for the entire call. `zip-cycle` materializes its inputs for replay.
+
 ## Supply variables
 
 Variables hold values that are not part of the input itself, such as a user preference or application setting. Create the expression first, then attach an `EvaluationContext` containing those values:

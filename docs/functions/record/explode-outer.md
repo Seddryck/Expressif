@@ -41,6 +41,7 @@ Emits one record per selected collection element, preserving parents with empty 
 ```
 {% endraw %}
 
+
 ## Structural semantics
 
 - Cardinality: `expanded` <span class="semantics-info" title="One visited input can produce multiple output elements." aria-label="Cardinality definition: One visited input can produce multiple output elements.">i</span>
@@ -59,7 +60,7 @@ Visits the record supplied as pipeline input to this explode-outer call, or each
 
 ## Behavior
 
-Matches explode for non-empty collections, preserving field position, child order, duplicates, and one-level expansion. Empty, null, or missing selected fields emit one parent with a null selected field; a missing field is appended. Non-collection selected values and non-record parents cause an evaluation error. Null pipeline input returns null. The selector must be a direct field reference; computed expressions and nested paths fail during binding. Empty and originally null collections become indistinguishable. expand changes record shape without expanding cardinality.
+Matches explode for non-empty collections, preserving field position, child order, duplicates, and one-level expansion. Empty, null, or missing selected fields emit one parent with a null selected field; a missing field is appended. Non-collection selected values and non-record parents cause an evaluation error. Null pipeline input returns null. The selector must be a direct field reference; computed expressions and nested paths fail during binding. Empty and originally null collections become indistinguishable. expand changes record shape without expanding cardinality. Reads parents and children on demand, retaining only the current parent during expansion.
 
 **Kind:** Function  
 **Scope:** `record`  

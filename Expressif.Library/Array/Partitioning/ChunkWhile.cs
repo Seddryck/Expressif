@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Partitioning;
 /// </summary>
 [Function(prefix: "", aliases: [])]
 [Scope("array/partitioning")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ChunkWhile : BaseArrayFunction
 {
     public Func<IFunction> Operation { get; }
@@ -22,7 +23,7 @@ public sealed class ChunkWhile : BaseArrayFunction
     {
         var chunks = new List<object?[]>();
         var chunk = new List<object?>();
-        var enumerator = enumerable.GetEnumerator();
+        using var enumerator = enumerable.Cast<object?>().GetEnumerator();
         if (!enumerator.MoveNext())
             return chunks.ToArray();
 

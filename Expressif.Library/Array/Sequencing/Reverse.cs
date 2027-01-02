@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function(prefix: "", aliases: ["reverse"])]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public class Reverse : BaseArrayFunction
 {
     public Reverse() { }

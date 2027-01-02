@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Groups original sort table row values by their one-based dense rank without gaps.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class DenseRank : IFunction<SortTableValue, Values.GroupingValue>
 {
     public Values.GroupingValue Evaluate(SortTableValue value)

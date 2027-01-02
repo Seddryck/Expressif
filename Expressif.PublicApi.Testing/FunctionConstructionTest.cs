@@ -2,12 +2,27 @@ using Expressif.Bindings;
 using Expressif.Discovery;
 using Expressif.Functions;
 using Expressif.Syntax;
+using Expressif.Library.Array.Combination;
+using Expressif.Values;
 using NUnit.Framework;
 
 namespace Expressif.PublicApi.Testing;
 
 public class FunctionConstructionTest
 {
+    [Test]
+    public void ZipConstructors_AcceptArrayAndEnumerableProviders()
+    {
+        Func<object?[]> array = () => ["a"];
+        Func<System.Collections.IEnumerable?> sequence = () => new[] { 2, 3 };
+        Assert.That(new Zip(array).Evaluate(new[] { 1 }), Is.EqualTo(new[] { new TupleValue(1, "a") }));
+        Assert.That(new ZipPadded(array).Evaluate(new[] { 1 }), Is.EqualTo(new[] { new TupleValue(1, "a") }));
+        Assert.That(new Zip(sequence).Evaluate(new[] { 1 }), Is.EqualTo(new[] { new TupleValue(1, 2) }));
+        Assert.That(new ZipPadded(sequence).Evaluate(new[] { 1 }), Is.EqualTo(new[] { new TupleValue(1, 2), new TupleValue(null, 3) }));
+        Assert.That(new Zip(() => null).Evaluate(new[] { 1 }), Is.Null);
+        Assert.That(new ZipPadded(() => "abc").Evaluate(new[] { 1 }), Is.Null);
+    }
+
     [Test]
     public void FromArguments_PreservesNamedAndSpreadArguments()
     {

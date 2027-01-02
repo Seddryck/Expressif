@@ -8,6 +8,7 @@ namespace Expressif.Library.Array;
 /// Throws an argument error when an expression result is not an array, including null or text.
 /// </summary>
 [Function(prefix: "", aliases: [])]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class FlatMap : BaseArrayFunction
 {
     private Func<IFunction> Expression { get; }
@@ -17,9 +18,11 @@ public sealed class FlatMap : BaseArrayFunction
         => Expression = expression;
 
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private IEnumerable<object?> Enumerate(IEnumerable enumerable)
     {
         var expression = Expression.Invoke();
-        var output = new List<object?>();
         foreach (var item in enumerable)
         {
             var result = EvaluationRuntime.EvaluateNested(expression, item);
@@ -27,9 +30,7 @@ public sealed class FlatMap : BaseArrayFunction
                 throw new ArgumentException("The flat-map expression must evaluate to an array.");
 
             foreach (var element in elements)
-                output.Add(element);
+                yield return element;
         }
-
-        return output.ToArray();
     }
 }

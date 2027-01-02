@@ -12,24 +12,25 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class Lead : BaseArrayFunction
 {
     protected override object? EvaluateArray(IEnumerable enumerable)
+        => EvaluationRuntime.CaptureDeferredResult(Enumerate(enumerable));
+
+    private static IEnumerable<object?> Enumerate(IEnumerable enumerable)
     {
-        var output = new List<object?>();
         var hasItems = false;
 
-        foreach (var item in enumerable!)
+        foreach (var item in enumerable)
         {
             if (hasItems)
-                output.Add(item);
+                yield return item;
 
             hasItems = true;
         }
 
         if (hasItems)
-            output.Add(null);
-
-        return output.ToArray();
+            yield return null;
     }
 }

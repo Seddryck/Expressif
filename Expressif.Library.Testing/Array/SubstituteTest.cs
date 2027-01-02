@@ -23,7 +23,7 @@ public class SubstituteTest
 
         var calls = 0;
         var substitute = new Substitute(() => { calls++; return Entry(); }, () => new object());
-        var result = (object?[])substitute.Evaluate(new[] { Entry(), Entry() })!;
+        var result = ((IEnumerable<object?>)substitute.Evaluate(new[] { Entry(), Entry() })!).ToArray();
         Assert.That(calls, Is.EqualTo(1));
         Assert.That(result[0], Is.TypeOf<object>());
         Assert.That(result[1], Is.SameAs(result[0]));

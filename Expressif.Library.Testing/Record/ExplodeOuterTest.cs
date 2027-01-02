@@ -36,7 +36,7 @@ public class ExplodeOuterTest
     [TestCase("{name := 1}")]
     [TestCase("T(1, 2)")]
     public void NonCollectionField_FailsEvaluation(string selected)
-        => Assert.That(() => TestExpression.Create($"{{tags := {selected}}} | explode-outer(.tags)").Evaluate(null),
+        => Assert.That(() => ValueFormatter.Format(TestExpression.Create($"{{tags := {selected}}} | explode-outer(.tags)").Evaluate(null)),
             Throws.TypeOf<ArgumentException>());
 
     [TestCase("42")]
@@ -44,7 +44,7 @@ public class ExplodeOuterTest
     [TestCase("{#null}")]
     [TestCase("T(1, 2)")]
     public void NonRecordParent_FailsEvaluation(string source)
-        => Assert.That(() => TestExpression.Create($"{source} | explode-outer(.tags)").Evaluate(null),
+        => Assert.That(() => ValueFormatter.Format(TestExpression.Create($"{source} | explode-outer(.tags)").Evaluate(null)),
             Throws.TypeOf<ArgumentException>());
 
     [Test]
@@ -58,13 +58,13 @@ public class ExplodeOuterTest
         parent.Set("tags", children);
         parent.Set("after", other);
         var seen = new List<object?>();
-        IFunction<RecordValue, RecordValue[]> function = new ExplodeOuter(new NamedFieldSelector("tags", value =>
+        IFunction<RecordValue, IEnumerable<RecordValue>> function = new ExplodeOuter(new NamedFieldSelector("tags", value =>
         {
             seen.Add(value);
             return ((RecordValue)value!)["tags"];
         }));
 
-        var rows = function.Evaluate(parent);
+        var rows = function.Evaluate(parent).ToArray();
         using (Assert.EnterMultipleScope())
         {
             Assert.That(seen, Is.EqualTo(new[] { parent }));
@@ -92,10 +92,10 @@ public class ExplodeOuterTest
         first.Set("tags", Children("first"));
         var second = new RecordValue();
         second.Set("tags", Children("second"));
-        IFunction<System.Collections.IEnumerable, RecordValue[]> function = new ExplodeOuter(
+        IFunction<System.Collections.IEnumerable, IEnumerable<RecordValue>> function = new ExplodeOuter(
             new NamedFieldSelector("tags", value => ((RecordValue)value!)["tags"]));
 
-        var rows = function.Evaluate(new[] { first, second });
+        var rows = function.Evaluate(new[] { first, second }).ToArray();
         Assert.That(visits, Is.EqualTo(new[] { "first", "second" }));
         Assert.That(rows.Select(row => row["tags"]), Is.EqualTo(visits));
     }
@@ -108,7 +108,7 @@ public class ExplodeOuterTest
         {
             var input = new RecordValue();
             input.Set("tags", new[] { i });
-            var rows = (RecordValue[])expression.Evaluate(input)!;
+            var rows = ((System.Collections.IEnumerable)expression.Evaluate(input)!).Cast<RecordValue>().ToArray();
             Assert.That(rows.Single()["tags"], Is.EqualTo(i));
         });
     }

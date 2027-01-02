@@ -20,17 +20,25 @@ internal static class BoundTreeFormatter
         };
 
     private static TreeDocument ToDocument(Function function)
-        => Node(
-            function.Notation == SourceNotation.StandardCall
-                ? $"Function: {function.Name}"
-                : $"Function: {function.Name} (from {function.Notation})",
-            new Dictionary<string, object?>
-            {
-                ["Kind"] = "Function",
-                ["Name"] = function.Name,
-                ["Syntax"] = function.Notation.ToString()
-            },
+    {
+        var label = function.Notation == SourceNotation.StandardCall
+            ? $"Function: {function.Name}"
+            : $"Function: {function.Name} (from {function.Notation})";
+        var properties = new Dictionary<string, object?>
+        {
+            ["Kind"] = "Function",
+            ["Name"] = function.Name,
+            ["Syntax"] = function.Notation.ToString()
+        };
+        if (function.ArrayEvaluationBehavior is { } behavior)
+        {
+            label += $" [{behavior}]";
+            properties[nameof(function.ArrayEvaluationBehavior)] = behavior.ToString();
+        }
+
+        return Node(label, properties,
             function.Parameters.Select((parameter, index) => NamedParameter($"Arg[{index}]", parameter)));
+    }
 
     private static TreeDocument ToDocument(IRecordDefinitionEntry entry)
         => entry switch

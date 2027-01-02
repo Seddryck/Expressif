@@ -28,7 +28,7 @@ public class FillTest
             () => { calls.Add("value"); return new object(); },
             () => { calls.Add("start"); return 1; },
             () => { calls.Add("length"); return 2; });
-        var result = (object?[])fill.Evaluate(source)!;
+        var result = ((IEnumerable<object?>)fill.Evaluate(source)!).ToArray();
         Assert.That(calls, Is.EqualTo(new[] { "value", "start", "length" }));
         Assert.That(result[1], Is.SameAs(result[2]));
         Assert.That(source, Is.EqualTo(new[] { 1, 2, 3 }));

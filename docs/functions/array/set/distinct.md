@@ -54,6 +54,13 @@ This function has no parameters.
 
 See [Structural semantics](/Expressif/language/structural-semantics/) for the definitions and their relationship to traversal and argument evaluation.
 
+
+
+
+## Behavior
+
+Yields each first occurrence on demand and retains a set of distinct values seen so far.
+
 **Kind:** Function  
 **Scope:** `array/set`  
 **Aliases:** `distinct`

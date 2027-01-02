@@ -76,7 +76,9 @@ public class FilterTest
             return true;
         }));
 
-        _ = filter.Evaluate(new object[] { 1, 2, 3, 4 });
+        var result = (IEnumerable<object?>)filter.Evaluate(new object[] { 1, 2, 3, 4 })!;
+        Assert.That(count, Is.Zero);
+        _ = result.ToArray();
 
         Assert.That(count, Is.EqualTo(4));
     }
@@ -88,7 +90,7 @@ public class FilterTest
         var itemB = new object();
         var input = new object[] { itemA, itemB };
 
-        var result = new Filter(() => new DelegatedPredicate(x => ReferenceEquals(x, itemB))).Evaluate(input) as object?[];
+        var result = ((IEnumerable<object?>)new Filter(() => new DelegatedPredicate(x => ReferenceEquals(x, itemB))).Evaluate(input)!).ToArray();
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result, Has.Length.EqualTo(1));

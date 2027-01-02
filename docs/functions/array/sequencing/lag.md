@@ -54,6 +54,13 @@ This function has no parameters.
 
 See [Structural semantics](/Expressif/language/structural-semantics/) for the definitions and their relationship to traversal and argument evaluation.
 
+
+
+
+## Behavior
+
+Retains only the previous element and reads one input per requested result.
+
 **Kind:** Function  
 **Scope:** `array/sequencing`  
 **Aliases:** `array-to-lag`

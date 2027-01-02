@@ -356,7 +356,7 @@ public class ExpressionTest
             )
             """);
 
-        var result = (object?[])expression.Evaluate(null)!;
+        var result = (IEnumerable<object?>)expression.Evaluate(null)!;
         var customer = (RecordValue)result.Single()!;
 
         Assert.Multiple(() =>
@@ -424,10 +424,9 @@ public class ExpressionTest
     public void Evaluate_Map_PreservesCardinality()
     {
         var expression = TestExpression.CreateClosed("{1,2,3,4} | map(add(1))");
-        var result = expression.Evaluate(null) as object?[];
+        var result = (IEnumerable<object?>)expression.Evaluate(null)!;
 
-        Assert.That(result, Is.Not.Null);
-        Assert.That(result!, Has.Length.EqualTo(4));
+        Assert.That(result.Count(), Is.EqualTo(4));
     }
 
     [Test]
@@ -500,7 +499,7 @@ public class ExpressionTest
         var expression = TestExpression.CreateClosed(
             "{{date:=#\"2024-06-30\", amount:=2000}, {date:=#\"2025-10-12\", amount:=500}} | filter(.date | year | equal-to(2024))");
 
-        var result = (object?[])expression.Evaluate(null)!;
+        var result = ((IEnumerable<object?>)expression.Evaluate(null)!).ToArray();
 
         Assert.That(result, Has.Length.EqualTo(1));
         Assert.That(((RecordValue)result[0]!)["amount"], Is.EqualTo(2000m));
@@ -814,7 +813,7 @@ public class ExpressionTest
         var expression = TestExpression.CreateClosed("{1,2,3} | filter(add(1))");
 
         Assert.That(
-            () => expression.Evaluate(null),
+            () => ((IEnumerable<object?>)expression.Evaluate(null)!).ToArray(),
             Throws.TypeOf<InvalidCastException>()
                 .With.Message.Contains("must return a Boolean value"));
     }
@@ -920,7 +919,7 @@ public class ExpressionTest
             new Dictionary<string, object?> { ["name"] = "second", ["active"] = false },
         };
 
-        var result = (object?[])TestExpression.Create("filter(^.active | is-true) | map(.name)").Evaluate(input)!;
+        var result = (IEnumerable<object?>)TestExpression.Create("filter(^.active | is-true) | map(.name)").Evaluate(input)!;
 
         Assert.That(result, Is.EqualTo(new object?[] { "first" }));
     }

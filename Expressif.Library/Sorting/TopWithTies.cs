@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Returns the first count rows and all comparer-equal boundary ties in sort table order.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class TopWithTies : IFunction<SortTableValue, object?[]>
 {
     private readonly Func<int> count;

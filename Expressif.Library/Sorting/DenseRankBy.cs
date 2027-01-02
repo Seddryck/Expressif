@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Groups array elements by their one-based dense rank using typed criteria.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class DenseRankBy : IFunction<IEnumerable, Values.GroupingValue>
 {
     private readonly IReadOnlyList<SortByCriterion> criteria;

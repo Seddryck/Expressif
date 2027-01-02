@@ -10,6 +10,7 @@ namespace Expressif.Library.Array.Sequencing;
 /// </summary>
 [Function(prefix: "", aliases: ["adjacent"])]
 [Scope("array/sequencing")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Buffering)]
 public class Adjacent : BaseArrayFunction
 {
     public Func<IFunction> Operation { get; }

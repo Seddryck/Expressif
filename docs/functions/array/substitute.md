@@ -63,7 +63,7 @@ Visits each element of the outer array supplied as pipeline input to `substitute
 
 ## Behavior
 
-Both arguments accept `#null` and structured values. Compares whole elements without changing their contents and preserves length, order and unmatched elements.
+Both arguments accept `#null` and structured values. Compares whole elements without changing their contents and preserves length, order and unmatched elements. Compares and yields one element at a time as the result is consumed.
 
 **Kind:** Function  
 **Scope:** `array`  

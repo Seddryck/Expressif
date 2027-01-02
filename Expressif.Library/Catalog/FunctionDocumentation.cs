@@ -26,6 +26,9 @@ public sealed record FunctionDocumentation(
     FunctionSemanticsDocumentation? Semantics = null,
     FunctionSchemaDocumentation? Schema = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArrayEvaluationBehavior? ArrayEvaluationBehavior { get; init; }
+
     public string Namespace => Discovery.OperatorIdentity.NamespaceFromScope(Scope);
     public string CanonicalName => $"{Namespace}::{Name}";
 }

@@ -70,7 +70,7 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 ## Behavior
 
-When `start` is greater than `end`, the requested range contains no elements and `slice-elements` returns an empty array.
+When `start` is greater than `end`, the requested range contains no elements and `slice-elements` returns an empty array. Skips the prefix on demand and stops before reading the exclusive end position. An empty slice reads nothing.
 
 **Kind:** Function  
 **Scope:** `array/selection`  

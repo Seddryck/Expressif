@@ -34,6 +34,7 @@ public sealed class Pairs : IFunction<ValueRecord, PairValue[]>
 /// <summary>Converts an array of pairs to a record, coercing keys to text and preserving values and order.</summary>
 [Function(prefix: "")]
 [Scope("record")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class FromPairs : IFunction<IEnumerable, ValueRecord>
 {
     public ValueRecord Evaluate(IEnumerable value)

@@ -8,15 +8,16 @@ namespace Expressif.Library.Array.Combination;
 [Scope("array/combination")]
 public abstract class BaseZipFunction : BaseArrayFunction
 {
-    protected Func<object?[]> Array { get; }
+    protected Func<IEnumerable?> Array { get; }
 
-    protected BaseZipFunction(Func<object?[]> array)
+    protected BaseZipFunction(Func<IEnumerable?> array)
         => Array = array;
 
     protected override object? EvaluateArray(IEnumerable enumerable)
     {
-        var array = Array.Invoke();
-        return array is null ? null : EvaluateZip(enumerable, array);
+        return AggregationEnumerable.TryGetEnumerable(Array(), out var array)
+            ? EvaluateZip(enumerable, array!)
+            : null;
     }
 
     protected abstract object? EvaluateZip(IEnumerable left, IEnumerable right);
@@ -32,10 +33,11 @@ public abstract class BaseZipFunction : BaseArrayFunction
 /// Combines corresponding values from the input array and a second array into two-element tuples, stopping when either array is exhausted. Returns `null` when either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class Zip : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
-    public Zip(Func<object?[]> array)
+    public Zip(Func<IEnumerable?> array)
         : base(array) { }
 
     protected override object EvaluateZip(IEnumerable left, IEnumerable right)
@@ -43,18 +45,12 @@ public sealed class Zip : BaseZipFunction
 
     private static IEnumerable<Expressif.Values.TupleValue> Enumerate(IEnumerable left, IEnumerable right)
     {
-        var leftEnumerator = GetEnumerator(left);
-        var rightEnumerator = GetEnumerator(right);
-        try
-        {
-            while (leftEnumerator.MoveNext() && rightEnumerator.MoveNext())
-                yield return new Expressif.Values.TupleValue(leftEnumerator.Current, rightEnumerator.Current);
-        }
-        finally
-        {
-            Dispose(leftEnumerator);
-            Dispose(rightEnumerator);
-        }
+        using var leftEnumerator = left.Cast<object?>().GetEnumerator();
+        using var rightEnumerator = right.Cast<object?>().GetEnumerator();
+
+        // Stop before advancing the pipeline when the argument has no more values.
+        while (rightEnumerator.MoveNext() && leftEnumerator.MoveNext())
+            yield return new Expressif.Values.TupleValue(leftEnumerator.Current, rightEnumerator.Current);
     }
 }
 
@@ -62,6 +58,7 @@ public sealed class Zip : BaseZipFunction
 /// Combines values from two arrays into two-element tuples until the longer array is exhausted, cycling each non-empty shorter array from its beginning. Returns an empty array when both inputs are empty and `null` when exactly one input is empty or either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ZipCycle : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
@@ -89,10 +86,11 @@ public sealed class ZipCycle : BaseZipFunction
 /// Combines corresponding values from the input array and a second array into two-element tuples until both arrays are exhausted, using `null` for a missing value. Returns `null` when either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Streaming)]
 public sealed class ZipPadded : BaseZipFunction
 {
     /// <param name="array">Specifies the second array whose values form the second element of each tuple.</param>
-    public ZipPadded(Func<object?[]> array)
+    public ZipPadded(Func<IEnumerable?> array)
         : base(array) { }
 
     protected override object EvaluateZip(IEnumerable left, IEnumerable right)
@@ -100,26 +98,21 @@ public sealed class ZipPadded : BaseZipFunction
 
     private static IEnumerable<Expressif.Values.TupleValue> Enumerate(IEnumerable left, IEnumerable right)
     {
-        var leftEnumerator = GetEnumerator(left);
-        var rightEnumerator = GetEnumerator(right);
-        try
-        {
-            while (true)
-            {
-                var hasLeft = leftEnumerator.MoveNext();
-                var hasRight = rightEnumerator.MoveNext();
-                if (!hasLeft && !hasRight)
-                    yield break;
+        using var leftEnumerator = left.Cast<object?>().GetEnumerator();
+        using var rightEnumerator = right.Cast<object?>().GetEnumerator();
 
-                yield return new Expressif.Values.TupleValue(
-                    hasLeft ? leftEnumerator.Current : null,
-                    hasRight ? rightEnumerator.Current : null);
-            }
-        }
-        finally
+        var hasLeft = true;
+        var hasRight = true;
+        while (true)
         {
-            Dispose(leftEnumerator);
-            Dispose(rightEnumerator);
+            hasLeft = hasLeft && leftEnumerator.MoveNext();
+            hasRight = hasRight && rightEnumerator.MoveNext();
+            if (!hasLeft && !hasRight)
+                yield break;
+
+            yield return new Expressif.Values.TupleValue(
+                hasLeft ? leftEnumerator.Current : null,
+                hasRight ? rightEnumerator.Current : null);
         }
     }
 }
@@ -128,6 +121,7 @@ public sealed class ZipPadded : BaseZipFunction
 /// Combines corresponding values from equally sized input and parameter arrays into two-element tuples. Returns `null` when the arrays have different lengths or either value cannot be evaluated as an array.
 /// </summary>
 [Function(prefix: "")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class ZipStrict : BaseZipFunction
 {
     /// <param name="array">Specifies the equally sized second array whose values form the second element of each tuple.</param>

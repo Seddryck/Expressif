@@ -5,6 +5,7 @@ namespace Expressif.Library.Sorting;
 /// <summary>Returns up to count original values from the first rows in sort table order.</summary>
 [Function(prefix: "")]
 [Scope("sorting")]
+[ArrayEvaluation(ArrayEvaluationBehavior.Materializing)]
 public sealed class Top : IFunction<SortTableValue, object?[]>
 {
     private readonly Func<int> count;

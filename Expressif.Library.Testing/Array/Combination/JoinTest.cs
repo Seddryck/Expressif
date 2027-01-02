@@ -36,7 +36,7 @@ public class JoinTest
         var left = new object?[] { new TupleValue(1, "left") };
         var join = new JoinFunction(() => right, value => ((TupleValue)value!).GetPosition(0));
 
-        var pairs = (PairValue[])join.Evaluate(left)!;
+        var pairs = ((System.Collections.IEnumerable)join.Evaluate(left)!).Cast<PairValue>().ToArray();
 
         Assert.That(pairs.Select(pair => ((TupleValue)pair.Value!).GetPosition(1)), Is.EqualTo(new[] { "A", "B" }));
     }
@@ -58,7 +58,7 @@ public class JoinTest
                 return value;
             });
 
-        var result = (PairValue[])join.Evaluate(new object?[] { 1, 3 })!;
+        var result = ((System.Collections.IEnumerable)join.Evaluate(new object?[] { 1, 3 })!).Cast<PairValue>().ToArray();
 
         Assert.Multiple(() =>
         {
@@ -74,7 +74,7 @@ public class JoinTest
         var grouping = new GroupingValue([new PairValue(1, new object?[] { "A", "B" })]);
         var join = new JoinFunction(() => grouping, value => value, _ => throw new AssertionException("Right-key should be skipped."));
 
-        Assert.That(((PairValue[])join.Evaluate(new object?[] { 1 })!).Length, Is.EqualTo(2));
+        Assert.That(((System.Collections.IEnumerable)join.Evaluate(new object?[] { 1 })!).Cast<PairValue>().Count(), Is.EqualTo(2));
     }
 
     [Test]

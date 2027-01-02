@@ -20,6 +20,10 @@
       "Semantics": {
         "$ref": "#/definitions/semantics"
       },
+      "ArrayEvaluationBehavior": {
+        "enum": ["Streaming", "Buffering", "Reducing", "Materializing"],
+        "description": "How the implementation consumes a collection during evaluation."
+      },
       "Incremental": {
         "type": "boolean",
         "description": "Whether the function supports incremental accumulation for fold, scan, and broadcast."

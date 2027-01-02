@@ -64,6 +64,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Reads the pipeline once, retaining membership sets for structural comparisons. Returns distinct left-only values followed by distinct right-only values.
+
 **Kind:** Function  
 **Scope:** `array/set`  
 **Aliases:** `symmetric-difference`

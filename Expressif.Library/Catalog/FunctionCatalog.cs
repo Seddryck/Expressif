@@ -137,6 +137,7 @@ public sealed class FunctionCatalog
         ValidateNames(entries.Where(entry => entry.Kind == "function"));
         ValidateNames(entries.Where(entry => entry.Kind == "predicate"));
         ValidateOmissions(entries);
+        ValidateArrayEvaluation(entries);
         ValidateSemantics(entries);
         ValidateSchemas(entries);
 
@@ -218,6 +219,23 @@ public sealed class FunctionCatalog
                 throw new InvalidOperationException($"{member} cannot attach a value or source to absent omission.");
             case ParameterOmissionMode.EnvironmentDerived when hasValue || !hasSource:
                 throw new InvalidOperationException($"{member} must name the source of environment-derived omission.");
+        }
+    }
+
+    internal static void ValidateArrayEvaluation(IEnumerable<FunctionDocumentation> entries)
+    {
+        foreach (var function in entries)
+        {
+            if (function.ArrayEvaluationBehavior is { } behavior)
+            {
+                if (!Enum.IsDefined(behavior))
+                    throw new InvalidOperationException($"Function '{function.Name}' has an invalid array evaluation behavior.");
+            }
+            else if (function.Kind == "function" && (function.Scope == "array"
+                || function.Input.Split('|', StringSplitOptions.TrimEntries).Any(type => type is "array" or "sort-table")))
+            {
+                throw new InvalidOperationException($"Function '{function.Name}' must declare its array evaluation behavior.");
+            }
         }
     }
 

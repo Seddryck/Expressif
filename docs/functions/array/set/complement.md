@@ -64,6 +64,11 @@ See [Structural semantics](/Expressif/language/structural-semantics/) for the de
 
 - **`array`:** Evaluated once in the enclosing context.
 
+
+## Behavior
+
+Builds a set from the entire pipeline before yielding distinct argument-only values in argument order.
+
 **Kind:** Function  
 **Scope:** `array/set`  
 **Aliases:** `complement`

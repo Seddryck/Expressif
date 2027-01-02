@@ -1,3 +1,4 @@
+using Expressif.Functions;
 using Expressif.Functions.Accumulation;
 
 namespace Expressif.Introspection;
@@ -16,6 +17,7 @@ public sealed class FunctionInfo
         Converted = definition.Converted;
         Reason = definition.Reason;
         ImplementationType = definition.ImplementationType;
+        ArrayEvaluationBehavior = ArrayEvaluationAttribute.For(ImplementationType);
         Summary = definition.Summary;
         Parameters = Array.AsReadOnly(definition.Parameters.ToArray());
         Deprecated = definition.Deprecated;
@@ -36,6 +38,7 @@ public sealed class FunctionInfo
     public bool Converted { get; }
     public string Reason { get; }
     public Type ImplementationType { get; }
+    public ArrayEvaluationBehavior? ArrayEvaluationBehavior { get; }
     public string Summary { get; }
     public IReadOnlyList<ParameterInfo> Parameters { get; }
     public bool Deprecated { get; }

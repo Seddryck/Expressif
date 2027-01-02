@@ -64,7 +64,7 @@ Visits each element of the array supplied as pipeline input to `compact` once in
 
 ## Behavior
 
-Equivalent to `filter(is-not-null)`. Keeps false, zero, empty text and nested values unchanged, including any nulls inside them.
+Equivalent to `filter(is-not-null)`. Keeps false, zero, empty text and nested values unchanged, including any nulls inside them. Reads only as far as the next non-null value requested.
 
 **Kind:** Function  
 **Scope:** `array`  

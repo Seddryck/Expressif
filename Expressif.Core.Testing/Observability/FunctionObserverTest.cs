@@ -62,11 +62,14 @@ public class FunctionObserverTest
     public void NestedCalls_AreObservedWithDistinctNodeIdentities()
     {
         var observer = new TrackingObserver("observer", new());
-        var expression = new ExpressionFactory(new ExpressionBinder(), observer: observer)
-            .Create("map(upper)");
+        var expression = new ExpressionFactory(new ExpressionBinder()).Create("map(upper)");
+        using var observation = observer.Create(ExpressionObservationStage.Evaluate)!;
+        using var activation = observation.Activate();
 
-        var deferred = (System.Collections.IEnumerable)expression.Evaluate(new[] { "a", "b" })!;
-        var result = deferred.Cast<object?>().ToArray();
+        var deferred = (IEnumerable<object?>)expression.Evaluate(new[] { "a", "b" })!;
+        Assert.That(observer.Completed.Select(item => item.Context.Name), Is.EqualTo(new[] { "map" }));
+        var result = deferred.ToArray();
+        observation.Complete();
 
         Assert.Multiple(() =>
         {
@@ -75,6 +78,37 @@ public class FunctionObserverTest
             Assert.That(observer.Completed.Single(item => item.Context.Name == "map").Output, Is.InstanceOf<System.Collections.IEnumerable>());
             Assert.That(observer.Completed.Select(item => item.Context.Id).Distinct().ToArray(), Has.Length.EqualTo(2));
         });
+    }
+
+    [Test]
+    public void FactoryObserver_DownstreamConsumer_ObservesNestedCallsDuringEvaluation()
+    {
+        var observer = new TrackingObserver("observer", new());
+        var expression = new ExpressionFactory(new ExpressionBinder(), observer: observer)
+            .Create("map(upper) | reverse");
+
+        var result = expression.Evaluate(new[] { "a", "b" });
+
+        Assert.That(result, Is.EqualTo(new[] { "B", "A" }));
+        Assert.That(observer.Completed.Select(item => item.Context.Name),
+            Is.EqualTo(new[] { "map", "upper", "upper", "reverse" }));
+    }
+
+    [TestCase(0)]
+    [TestCase(2)]
+    public void FirstElements_AfterMap_OnlyEvaluatesRequestedItems(int count)
+    {
+        var observer = new TrackingObserver("observer", new());
+        var expression = new ExpressionFactory(new ExpressionBinder())
+            .CreateClosed($"{{1,2,3,4,5}} |> add(1) | first-elements({count})");
+
+        using var observation = observer.Create(ExpressionObservationStage.Evaluate)!;
+        using var activation = observation.Activate();
+        var result = ((IEnumerable<object?>)expression.Evaluate(null)!).ToArray();
+        observation.Complete();
+
+        Assert.That(result, Is.EqualTo(Enumerable.Range(2, count)));
+        Assert.That(observer.Completed.Count(item => item.Context.Name == "add"), Is.EqualTo(count));
     }
 
     [Test]
