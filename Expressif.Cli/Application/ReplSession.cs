@@ -27,6 +27,7 @@ internal sealed class ReplSession
     private readonly EvaluationContext evaluationContext;
     private readonly Stack<(bool HasInput, object? Value)> history = new();
     private readonly CliConfiguration? configuration;
+    private ActiveExtensions? active;
     private object? currentInput;
 
     public ReplSession(IExpressionService expressions, CliConfiguration? configuration = null)
@@ -62,7 +63,8 @@ internal sealed class ReplSession
                 : trimmed[1..].TrimStart()
             : source;
         var settings = configuration ?? CliConfiguration.CreateDefault();
-        using var observation = settings.Extensions.Observe(new("repl", code, settings.Get));
+        active ??= settings.Activate();
+        using var observation = active.Observe(new("repl", code, settings.Get));
         IExpression expression;
         try
         {

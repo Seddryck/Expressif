@@ -12,6 +12,17 @@ new CliExtensions(new ReadersExtension(), new OpenLineageExtension())
 
 Register a new instance here when building a custom distribution. An empty `new CliExtensions()` disables all contributions. The host uses explicit registration and does not scan for assemblies.
 
+Each extension declares a stable identifier in its `Descriptor`. The ID must
+start with an ASCII letter or digit and may also contain hyphens and underscores.
+Registration rejects duplicate IDs regardless of case. Keep the ID stable across
+package and type renames because the CLI stores it in `extensions.<id>.enabled`.
+
+Use `expressif extension show table` to inspect the example extension after
+registering it. Run `expressif extension enable table` to override its opt-in
+default, or `expressif config unset extensions.table.enabled` to restore it.
+Disabled extensions keep their settings and contribute no options, bindings
+or observations.
+
 ## Contribute a reader
 
 This example adds an option to one command. The reader factory takes a borrowed stream and returns an open data reader.
@@ -23,6 +34,9 @@ using Expressif.Cli.Abstractions;
 
 public sealed class TableExtension(Func<Stream, IDataReader> open) : ICliExtension
 {
+    public CliExtensionDescriptor Descriptor { get; } =
+        new("table", "Read table rows.", EnabledByDefault: false);
+
     public IEnumerable<Option> Options(string command)
     {
         if (command == "run")

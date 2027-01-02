@@ -5,7 +5,7 @@ using Expressif.Cli.Application;
 
 namespace Expressif.Cli.Configuration;
 
-internal sealed class CliConfiguration(string path, CliExtensions? extensions = null)
+internal sealed partial class CliConfiguration(string path, CliExtensions? extensions = null)
 {
     public const string FileName = "expressif.config.json";
     public static readonly string[] Commands = ["repl", "run", "evaluate"];
@@ -21,6 +21,8 @@ internal sealed class CliConfiguration(string path, CliExtensions? extensions = 
 
     public string Get(string key)
     {
+        if (ActivationKey(key) is { } descriptor)
+            return Activation(Read(), descriptor).Enabled ? "true" : "false";
         var (command, setting) = ParseKey(key);
         var document = Read();
         if (Extensions.Settings.TryGetValue(key, out var option))
@@ -31,6 +33,8 @@ internal sealed class CliConfiguration(string path, CliExtensions? extensions = 
 
     public string GetSource(string key)
     {
+        if (ActivationKey(key) is { } descriptor)
+            return Activation(Read(), descriptor).Source;
         var (command, setting) = ParseKey(key);
         var document = Read();
         if (Extensions.Settings.TryGetValue(key, out var option))
@@ -42,6 +46,13 @@ internal sealed class CliConfiguration(string path, CliExtensions? extensions = 
 
     public void Set(string key, string value)
     {
+        if (ActivationKey(key) is { } descriptor)
+        {
+            if (!bool.TryParse(value, out var enabled))
+                throw new FormatException($"Configuration {key} must be true or false.");
+            SetActivation(descriptor, enabled);
+            return;
+        }
         var (command, setting) = ParseKey(key);
         var normalized = Extensions.Settings.TryGetValue(key, out var option) ? option.Validate(value) : ValidateValue(setting, value);
         var document = Read();
@@ -67,6 +78,11 @@ internal sealed class CliConfiguration(string path, CliExtensions? extensions = 
 
     public void Unset(string key)
     {
+        if (ActivationKey(key) is { } descriptor)
+        {
+            SetActivation(descriptor, null);
+            return;
+        }
         var (command, setting) = ParseKey(key);
         var document = Read();
         var target = command is null ? document : document[command] as JsonObject;

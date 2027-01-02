@@ -10,7 +10,7 @@ namespace Expressif.Cli.Commands;
 
 internal static class EvaluateCommand
 {
-    public static Command Create(EvaluateHandler handler, IStrictUtf8TextReader textFiles, CliConfiguration? configuration = null)
+    public static Command Create(EvaluateHandler handler, IStrictUtf8TextReader textFiles, CliConfiguration configuration, ActiveExtensions active)
     {
         var expression = new Argument<string?>("expression") { Arity = ArgumentArity.ZeroOrOne, Description = "Expression to evaluate." };
         var input = new Option<string?>("--input") { Description = "Input value passed to the expression." };
@@ -45,12 +45,13 @@ internal static class EvaluateCommand
         command.Options.Add(compact);
         command.Options.Add(indent);
         command.SetAction((result, token) => Task.FromResult(Execute(result, token, handler, textFiles,
-            configuration ?? CliConfiguration.CreateDefault(), expression, input, source, collect, scalar,
+            configuration, active, expression, input, source, collect, scalar,
             sourceOptions, file, plan, output, raw, outputStyle, pretty, compact, indent)));
         return command;
     }
 
-    private static int Execute(ParseResult result, CancellationToken cancellationToken, EvaluateHandler handler, IStrictUtf8TextReader textFiles, CliConfiguration configuration,
+    private static int Execute(ParseResult result, CancellationToken cancellationToken, EvaluateHandler handler,
+        IStrictUtf8TextReader textFiles, CliConfiguration configuration, ActiveExtensions active,
         Argument<string?> expression, Option<string?> input, Option<string[]> source, Option<bool> collect,
         Option<bool> scalar, Option<string[]> sourceOptions, Option<string?> file, Option<string?> plan,
         Option<ValueSerializationFormat?> output, Option<bool> raw,
@@ -63,7 +64,7 @@ internal static class EvaluateCommand
         Abstractions.CliSource? provider;
         try
         {
-            provider = configuration.Extensions.Bind(result, new(sourcePaths.FirstOrDefault(), null,
+            provider = active.Bind(result, new(sourcePaths.FirstOrDefault(), null,
                 result.GetValue(sourceOptions) ?? [], hasInput, false, collectionRequested, result.GetValue(scalar), cancellationToken));
             hasSource |= provider is not null;
         }
@@ -90,13 +91,13 @@ internal static class EvaluateCommand
                 result.GetValue(output), result.GetValue(raw), result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent),
                 out var serializer, out var formatting, out var outputError))
             return WriteError(outputError!, ExitCodes.InvalidExpressionOrInput);
-        return ExecuteObserved(handler, request, serializer, formatting, configuration, result);
+        return ExecuteObserved(handler, request, serializer, formatting, configuration, active, result);
     }
 
     private static int ExecuteObserved(EvaluateHandler handler, EvaluateRequest request, IValueSerializer serializer, ValueFormattingOptions formatting,
-        CliConfiguration configuration, ParseResult arguments)
+        CliConfiguration configuration, ActiveExtensions active, ParseResult arguments)
     {
-        using var observation = configuration.Extensions.Observe(new("evaluate", request.Source.Text, configuration.Get,
+        using var observation = active.Observe(new("evaluate", request.Source.Text, configuration.Get,
             request.SourcePaths.FirstOrDefault(), Reader: request.Provider?.Name, Arguments: arguments));
         var exitCode = WriteResult(handler.Execute(request), request.Source, serializer, formatting);
         if (exitCode == ExitCodes.Success)

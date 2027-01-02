@@ -7,6 +7,8 @@ namespace Expressif.Cli.Abstractions;
 /// <summary>Capabilities registered once per host. Keep invocation state in the returned bindings.</summary>
 public interface ICliExtension
 {
+    CliExtensionDescriptor Descriptor { get; }
+
     IEnumerable<CliSetting> Settings => [];
 
     IEnumerable<Option> Options(string command) => [];
@@ -17,6 +19,9 @@ public interface ICliExtension
     /// <summary>Start one observation per execution, before opening input.</summary>
     IExpressionObservation? Observe(CliExecution execution) => null;
 }
+
+/// <summary>Id is the stable, case-insensitive CLI and configuration identifier, independent of assembly names.</summary>
+public sealed record CliExtensionDescriptor(string Id, string Description, bool EnabledByDefault);
 
 public sealed record CliSetting(
     string Key, string DefaultValue, Func<string, string> Validate,

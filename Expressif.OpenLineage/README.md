@@ -77,4 +77,6 @@ The standard CLI registers `Expressif.OpenLineage.Cli.OpenLineageExtension`.
 It supplies the `openlineage.*` configuration settings and observes each
 `evaluate` or `run` invocation and each REPL evaluation. A multi-row run
 reports one lifecycle, including when a named reader supplies the rows.
-Hosts can omit the extension to disable both reporting and its configuration keys.
+Run `expressif extension disable openlineage` to stop the observer while keeping
+its settings editable. Restore it with `expressif extension enable openlineage`.
+Reporting still requires a backend URL and respects `openlineage.disabled`.

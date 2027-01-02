@@ -7,23 +7,42 @@ namespace Expressif.Cli.Application;
 
 internal sealed class CliExtensions
 {
-    private readonly ICliExtension[] extensions;
+    private readonly Dictionary<string, ICliExtension> registered = new(StringComparer.OrdinalIgnoreCase);
+    public IEnumerable<ICliExtension> Registered => registered.Values;
     public IReadOnlyDictionary<string, CliSetting> Settings { get; }
 
     public CliExtensions(params ICliExtension[] extensions)
     {
-        this.extensions = extensions;
+        foreach (var extension in extensions)
+        {
+            var id = extension.Descriptor.Id;
+            if (string.IsNullOrWhiteSpace(id) || !char.IsAsciiLetterOrDigit(id[0])
+                || id.Any(ch => !char.IsAsciiLetterOrDigit(ch) && ch is not ('-' or '_')))
+                throw new ArgumentException($"Invalid extension identifier '{id}'.");
+            if (!registered.TryAdd(id, extension))
+                throw new ArgumentException($"Duplicate extension identifier '{id}'.");
+        }
+
         var settings = new Dictionary<string, CliSetting>(StringComparer.Ordinal);
         foreach (var setting in extensions.SelectMany(extension => extension.Settings))
         {
             var parts = setting.Key.Split('.');
             if (parts.Length != 2 || parts.Any(string.IsNullOrWhiteSpace)
-                || CliConfiguration.Commands.Contains(parts[0]) || CliConfiguration.Settings.Contains(parts[0])
+                || parts[0] == "extensions" || CliConfiguration.Commands.Contains(parts[0]) || CliConfiguration.Settings.Contains(parts[0])
                 || !settings.TryAdd(setting.Key, setting))
                 throw new ArgumentException($"Invalid or conflicting extension setting '{setting.Key}'.");
         }
         Settings = settings;
     }
+
+    public ICliExtension Resolve(string id)
+        => registered.TryGetValue(id, out var extension) ? extension
+            : throw new FormatException($"Unknown extension '{id}'. Run 'expressif extension list' to see registered extensions.");
+}
+
+internal sealed class ActiveExtensions(IEnumerable<ICliExtension> active)
+{
+    private readonly ICliExtension[] extensions = active.ToArray();
 
     public void Configure(Command command)
     {

@@ -6,6 +6,8 @@ namespace Expressif.Readers.Cli;
 /// <summary>Provides CSV by default and lets callers select a registered reader for files or stdin.</summary>
 public sealed class ReadersExtension : ICliExtension
 {
+    public CliExtensionDescriptor Descriptor { get; } = new("readers", "Read tabular data from files and standard input.", EnabledByDefault: true);
+
     private readonly ReaderRegistry readers;
 
     public ReadersExtension(ReaderRegistry? readers = null)

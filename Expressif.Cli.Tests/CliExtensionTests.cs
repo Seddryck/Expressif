@@ -8,6 +8,7 @@ using Expressif.Cli.Expressions;
 using Expressif.Cli.Infrastructure;
 using Expressif.Cli.Inputs;
 using Expressif.Observability;
+using Expressif.OpenLineage.Cli;
 using Expressif.Readers;
 using Expressif.Readers.Cli;
 
@@ -195,8 +196,8 @@ public class CliExtensionTests
     [Test]
     public void Registration_RejectsConflictingSettingsOptionsAndAliases()
     {
-        Assert.Throws<ArgumentException>(() => new CliExtensions(new Probe(), new Probe()));
-        Assert.Throws<ArgumentException>(() => Host(null, new ReadersExtension(), new ReadersExtension()));
+        Assert.Throws<ArgumentException>(() => new CliExtensions(new Probe(), new Probe { Descriptor = new("other", "", true) }));
+        Assert.Throws<ArgumentException>(() => Host(null, new ReadersExtension(), new Probe { Alias = "--reader" }));
         Assert.Throws<ArgumentException>(() => Host(null, new Probe { Alias = "-i" }));
     }
 
@@ -209,6 +210,94 @@ public class CliExtensionTests
         Assert.That((await Invoke(root, "config", "list")).Output, Does.Contain("probe.enabled=false"));
         Assert.That((await Invoke(root, "config", "unset", "probe.enabled")).Code, Is.Zero);
         Assert.That((await Invoke(root, "config", "get", "probe.enabled")).Output, Is.EqualTo("true"));
+    }
+
+    [Test]
+    public async Task Activation_ManagementAndConfigCommandsSharePersistentState()
+    {
+        RootCommand Create() => Host(null, new ReadersExtension(), new OpenLineageExtension());
+        var listed = await Invoke(Create(), "extension", "list");
+        Assert.That(listed.Output, Does.Contain("readers\tenabled").And.Contain("openlineage\tenabled"));
+        var shown = await Invoke(Create(), "extension", "show", "READERS");
+        Assert.That(shown.Output, Does.Contain("Expressif.Readers.Cli.ReadersExtension").And.Contain("extension default"));
+        Assert.That((await Invoke(Create(), "extension", "disable", "Readers")).Code, Is.Zero);
+        var document = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path + ".config"))!;
+        Assert.That(document["extensions"]!["readers"]!["enabled"]!.GetValue<bool>(), Is.False);
+        Assert.That((await Invoke(Create(), "config", "get", "extensions.READERS.enabled")).Output, Is.EqualTo("false"));
+        Assert.That((await Invoke(Create(), "config", "list")).Output, Does.Contain("extensions.readers.enabled=false"));
+        Assert.That((await Invoke(Create(), "extension", "list")).Output, Does.Contain("readers\tdisabled"));
+        Assert.That(Create().Subcommands.SelectMany(command => command.Options).Any(option => option.Name == "--reader"), Is.False);
+        Assert.That(Create().Parse(["run", "upper", "--reader", "pocket-csv"]).Errors, Is.Not.Empty);
+        var unavailable = await Invoke(Create(), "run", "upper", "--source", path + ".csv");
+        Assert.That(unavailable.Error, Does.Contain("input format"));
+        Assert.That((await Invoke(Create(), "extension", "enable", "readers")).Code, Is.Zero);
+        Assert.That(Create().Subcommands.SelectMany(command => command.Options).Count(option => option.Name == "--reader"), Is.EqualTo(2));
+        Assert.That((await Invoke(Create(), "config", "unset", "extensions.readers.enabled")).Code, Is.Zero);
+        Assert.That((await Invoke(Create(), "extension", "show", "readers")).Output, Does.Contain("extension default"));
+    }
+
+    [Test]
+    public async Task Activation_DisabledExtensionKeepsSettingsWithoutBindingOrObserving()
+    {
+        var probe = new Probe();
+        RootCommand Create() => Host(null, probe);
+        File.WriteAllText(path + ".config", """{"extensions":{"Probe":{"enabled":false,"custom":42}},"probe":{"enabled":true}}""");
+        Assert.That((await Invoke(Create(), "config", "set", "probe.enabled", "false")).Code, Is.Zero);
+        Assert.That((await Invoke(Create(), "run", "upper", "-i", "alice")).Output, Is.EqualTo("ALICE"));
+        var config = new CliConfiguration(path + ".config", new CliExtensions(probe));
+        new ReplSession(new ExpressionService(), config).Execute("\"Ada\"");
+        Assert.That(probe.Events, Is.Empty);
+        Assert.That(probe.BindCount, Is.Zero);
+        Assert.That((await Invoke(Create(), "config", "set", "extensions.probe.enabled", "true")).Code, Is.Zero);
+        Assert.That((await Invoke(Create(), "config", "get", "probe.enabled")).Output, Is.EqualTo("false"));
+        Assert.That((await Invoke(Create(), "run", "upper", "-i", "alice", "--track")).Code, Is.Zero);
+        Assert.That(probe.Events, Does.Contain("run::True"));
+        Assert.That(probe.BindCount, Is.EqualTo(1));
+        Assert.That(File.ReadAllText(path + ".config"), Does.Contain("42"));
+    }
+
+    [Test]
+    public async Task Activation_UnsetRestoresOptInDefault()
+    {
+        var probe = new Probe { Descriptor = new("optional", "Optional extension", false) };
+        RootCommand Create() => Host(null, probe);
+        Assert.That((await Invoke(Create(), "extension", "show", "optional")).Output, Does.Contain("Status: disabled"));
+        Assert.That((await Invoke(Create(), "extension", "enable", "optional")).Code, Is.Zero);
+        Assert.That((await Invoke(Create(), "extension", "show", "optional")).Output, Does.Contain("Status: enabled"));
+        Assert.That((await Invoke(Create(), "config", "unset", "extensions.optional.enabled")).Code, Is.Zero);
+        Assert.That((await Invoke(Create(), "config", "get", "extensions.optional.enabled")).Output, Is.EqualTo("false"));
+    }
+
+    [Test]
+    public async Task Activation_UnknownIdentifiersAndInvalidValuesDoNotWrite()
+    {
+        var root = Host(null, new ReadersExtension());
+        var unknown = await Invoke(root, "extension", "disable", "unknown");
+        Assert.That(unknown.Code, Is.EqualTo(2));
+        Assert.That(unknown.Error, Does.Contain("Unknown extension 'unknown'"));
+        Assert.That((await Invoke(root, "config", "set", "extensions.missing.enabled", "false")).Code, Is.EqualTo(2));
+        Assert.That((await Invoke(root, "config", "set", "extensions.readers.enabled", "invalid")).Code, Is.EqualTo(2));
+        Assert.That(File.Exists(path + ".config"), Is.False);
+    }
+
+    [Test]
+    public async Task Activation_InvalidJsonBooleanBlocksExecutionButCanBeRepaired()
+    {
+        File.WriteAllText(path + ".config", """{"extensions":{"readers":{"enabled":"false"}}}""");
+        var root = Host(null, new ReadersExtension());
+        var result = await Invoke(root, "evaluate", "upper", "-i", "abc");
+        Assert.That(result.Code, Is.EqualTo(2));
+        Assert.That(result.Error, Does.Contain("extensions.readers.enabled"));
+        Assert.That((await Invoke(root, "extension", "disable", "readers")).Code, Is.Zero);
+        Assert.That((await Invoke(Host(null, new ReadersExtension()), "evaluate", "upper", "-i", "abc")).Output, Is.EqualTo("ABC"));
+    }
+
+    [Test]
+    public void Registration_RejectsInvalidAndCaseInsensitiveDuplicateIdentifiers()
+    {
+        Assert.Throws<ArgumentException>(() => new CliExtensions(new Probe { Descriptor = new("a.b", "", true) }));
+        Assert.That(() => new CliExtensions(new Probe(), new Probe { Descriptor = new("PROBE", "", true) }),
+            Throws.ArgumentException.With.Message.Contains("Duplicate extension identifier"));
     }
 
     private RootCommand Host(Func<Stream>? stdin = null, params ICliExtension[] extensions)
@@ -257,7 +346,16 @@ public class CliExtensionTests
 
     private sealed class Probe : ICliExtension
     {
+        public CliExtensionDescriptor Descriptor { get; init; } = new("probe", "Observe a test run.", true);
         public List<string> Events { get; } = [];
+        public int BindCount { get; private set; }
+
+        public CliSource? Bind(ParseResult result, CliInput input)
+        {
+            BindCount++;
+            return null;
+        }
+
         public bool Throw { get; init; }
         public string Alias { get; init; } = "-t";
         public IEnumerable<CliSetting> Settings => [new("probe.enabled", "true", value => value, Boolean: true)];

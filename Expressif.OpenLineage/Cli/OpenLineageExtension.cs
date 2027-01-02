@@ -5,6 +5,8 @@ namespace Expressif.OpenLineage.Cli;
 
 public sealed class OpenLineageExtension : ICliExtension
 {
+    public CliExtensionDescriptor Descriptor { get; } = new("openlineage", "Report execution events to OpenLineage.", EnabledByDefault: true);
+
     private static readonly string[] LineageSettings = ["url", "endpoint", "api-key", "namespace", "job-name", "disabled", "function-metrics", "flow-decisions"];
     private static readonly HashSet<string> BooleanLineageSettings = new(StringComparer.Ordinal)
     {

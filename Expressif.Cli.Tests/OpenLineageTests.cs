@@ -191,6 +191,24 @@ public class OpenLineageTests
     }
 
     [Test]
+    public async Task Activation_SuppressesReportingWithoutChangingReportingSettings()
+    {
+        var configuration = CreateConfiguration();
+        configuration.Set("openlineage.disabled", "false");
+        Environment.SetEnvironmentVariable("OPENLINEAGE_URL", "invalid-url");
+        var disabled = await InvokeConfiguredAsync(configuration, "extension", "disable", "openlineage");
+        Assert.That(disabled.Code, Is.Zero);
+        var silent = await InvokeConfiguredAsync(configuration, "run", "upper", "-i", "alice");
+        Assert.That(silent.Code, Is.Zero);
+        Assert.That(silent.Error, Is.Empty);
+        Assert.That(configuration.Get("openlineage.disabled"), Is.EqualTo("false"));
+        var enabled = await InvokeConfiguredAsync(configuration, "extension", "enable", "openlineage");
+        Assert.That(enabled.Code, Is.Zero);
+        var reporting = await InvokeConfiguredAsync(configuration, "run", "upper", "-i", "alice");
+        Assert.That(reporting.Error, Does.Contain("OpenLineage reporting failed:"));
+    }
+
+    [Test]
     public async Task InvalidConfiguration_OnlyAddsStderrDiagnostic()
     {
         Environment.SetEnvironmentVariable("OPENLINEAGE_URL", "invalid-url");

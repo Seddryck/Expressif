@@ -22,6 +22,11 @@ Register readers before use. Names are case-insensitive and duplicates are rejec
 
 ## CLI integration
 
+The `readers` extension is enabled by default. Check its state with
+`expressif extension show readers`. Run `expressif extension disable readers`
+to disable CSV and named readers, or `expressif extension enable readers` to
+restore them on the next invocation.
+
 Register `new Expressif.Readers.Cli.ReadersExtension(readers)` in the CLI composition root to expose the same readers through `--reader`. The shipped registry includes `pocket-csv`. Explicit selection uses double quotes and detects LF or CRLF from the first newline in a 4 KiB prefix, falling back to the platform line ending. Supply `line-terminator` to override detection. Pipes use UTF-8 by default.
 
 ```sh

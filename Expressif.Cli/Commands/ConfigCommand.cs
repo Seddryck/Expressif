@@ -42,6 +42,11 @@ internal static class ConfigCommand
                 var key = selected is null ? setting : selected + "." + setting;
                 Console.Out.WriteLine($"{key}={configuration.Get(key)} (source: {configuration.GetSource(key)})");
             }
+            foreach (var extension in configuration.Extensions.Registered)
+            {
+                var key = $"extensions.{extension.Descriptor.Id}.enabled";
+                Console.Out.WriteLine($"{key}={configuration.Get(key)} (source: {configuration.GetSource(key)})");
+            }
             foreach (var (key, option) in configuration.Extensions.Settings)
             {
                 var effective = configuration.Get(key);
@@ -54,7 +59,7 @@ internal static class ConfigCommand
         return command;
     }
 
-    private static int Execute(Action action)
+    internal static int Execute(Action action)
     {
         try
         {

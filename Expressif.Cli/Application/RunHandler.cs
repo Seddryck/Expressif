@@ -41,7 +41,7 @@ internal sealed class RunHandler(
     IStrictUtf8TextReader textFiles,
     SourcePipeline sources)
 {
-    public int Execute(RunRequest request, CliConfiguration settings)
+    public int Execute(RunRequest request, CliConfiguration settings, ActiveExtensions active)
     {
         var requestError = RunRequestValidator.Validate(request);
         if (requestError is not null)
@@ -68,7 +68,7 @@ internal sealed class RunHandler(
             return ExitCodes.InvalidExpressionOrInput;
         }
 
-        using var observation = settings.Extensions.Observe(new("run", source.Text, settings.Get,
+        using var observation = active.Observe(new("run", source.Text, settings.Get,
             request.SourcePath, request.SourceFormat?.ToString(), request.Provider?.Name, request.Arguments));
         var inputs = request.HasSource
             ? sources.Read(request.SourcePath, request.SourceOptions, request.Scalar, request.SourceFormat, request.Provider, request.CancellationToken)

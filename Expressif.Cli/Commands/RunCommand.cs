@@ -8,7 +8,7 @@ namespace Expressif.Cli.Commands;
 
 internal static class RunCommand
 {
-    public static Command Create(RunHandler handler, Configuration.CliConfiguration configuration)
+    public static Command Create(RunHandler handler, Configuration.CliConfiguration configuration, ActiveExtensions active)
     {
         var expression = new Argument<string?>("expression") { Arity = ArgumentArity.ZeroOrOne, Description = "Expression to evaluate." };
         var input = new Option<string[]>("--input") { Description = "Input row passed to the expression. Repeat --input to add rows." };
@@ -52,7 +52,7 @@ internal static class RunCommand
             Abstractions.CliSource? provider;
             try
             {
-                provider = configuration.Extensions.Bind(result, new(result.GetValue(source), result.GetValue(format)?.ToString(),
+                provider = active.Bind(result, new(result.GetValue(source), result.GetValue(format)?.ToString(),
                     result.GetValue(sourceOptions) ?? [], result.GetResult(input) is not null, result.GetResult(batch) is not null,
                     false, result.GetValue(scalar), cancellationToken));
             }
@@ -67,7 +67,7 @@ internal static class RunCommand
                 result.GetResult(input) is not null, result.GetResult(batch) is not null, result.GetResult(source) is not null || provider is not null,
                 result.GetResult(sourceOptions) is not null, result.GetResult(batch)?.IdentifierTokenCount ?? 0,
                 result.GetValue(output), result.GetValue(raw),
-                result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent), provider, result, cancellationToken), configuration);
+                result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent), provider, result, cancellationToken), configuration, active);
         }
     }
 }
