@@ -1,0 +1,24 @@
+suite: numeric
+kind: function
+operator: atanh
+tests:
+  - id: atanh.evaluate
+    cases:
+      - id: atanh.evaluate.numeric.0-5
+        value: 0.5
+        expected: 0.5493061443340549
+      - id: atanh.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: atanh.evaluate.numeric.1
+        value: 1
+        expected:
+      - id: atanh.evaluate.numeric.negative-1
+        value: -1
+        expected:
+      - id: atanh.evaluate.numeric.2
+        value: 2
+        expected:
+      - id: atanh.evaluate.numeric.null
+        value: (null)
+        expected:

@@ -1,0 +1,24 @@
+suite: numeric
+kind: function
+operator: asin
+tests:
+  - id: asin.evaluate
+    cases:
+      - id: asin.evaluate.numeric.0-5
+        value: 0.5
+        expected: 0.5235987755982989
+      - id: asin.evaluate.numeric.negative-1
+        value: -1
+        expected: -1.5707963267948966
+      - id: asin.evaluate.numeric.1
+        value: 1
+        expected: 1.5707963267948966
+      - id: asin.evaluate.numeric.2
+        value: 2
+        expected:
+      - id: asin.evaluate.numeric.negative-2
+        value: -2
+        expected:
+      - id: asin.evaluate.numeric.null
+        value: (null)
+        expected:

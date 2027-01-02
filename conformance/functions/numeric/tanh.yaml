@@ -1,0 +1,18 @@
+suite: numeric
+kind: function
+operator: tanh
+tests:
+  - id: tanh.evaluate
+    cases:
+      - id: tanh.evaluate.numeric.1
+        value: 1
+        expected: 0.7615941559557649
+      - id: tanh.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: tanh.evaluate.numeric.negative-1000
+        value: -1000
+        expected: -1
+      - id: tanh.evaluate.numeric.null
+        value: (null)
+        expected:

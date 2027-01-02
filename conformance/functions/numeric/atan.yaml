@@ -1,0 +1,18 @@
+suite: numeric
+kind: function
+operator: atan
+tests:
+  - id: atan.evaluate
+    cases:
+      - id: atan.evaluate.numeric.1
+        value: 1
+        expected: 0.7853981633974483
+      - id: atan.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: atan.evaluate.numeric.negative-1
+        value: -1
+        expected: -0.7853981633974483
+      - id: atan.evaluate.numeric.null
+        value: (null)
+        expected:

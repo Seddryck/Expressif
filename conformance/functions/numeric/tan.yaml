@@ -1,0 +1,24 @@
+suite: numeric
+kind: function
+operator: tan
+tests:
+  - id: tan.evaluate
+    cases:
+      - id: tan.evaluate.numeric.1
+        value: 1
+        expected: 1.5574077246549023
+      - id: tan.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: tan.evaluate.numeric.1-5707963267948966
+        value: 1.5707963267948966
+        expected:
+      - id: tan.evaluate.numeric.negative-1-5707963267948966
+        value: -1.5707963267948966
+        expected:
+      - id: tan.evaluate.numeric.1-570795
+        value: 1.570795
+        expected: 753695.9951408089
+      - id: tan.evaluate.numeric.null
+        value: (null)
+        expected:

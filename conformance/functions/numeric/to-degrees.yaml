@@ -1,0 +1,21 @@
+suite: numeric
+kind: function
+operator: to-degrees
+tests:
+  - id: to-degrees.evaluate
+    cases:
+      - id: to-degrees.evaluate.numeric.1
+        value: 1
+        expected: 57.29577951308232
+      - id: to-degrees.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: to-degrees.evaluate.numeric.negative-3-141592653589793
+        value: -3.141592653589793
+        expected: -180
+      - id: to-degrees.evaluate.numeric.overflow
+        value: 2000000000000000000000000000
+        expected:
+      - id: to-degrees.evaluate.numeric.null
+        value: (null)
+        expected:

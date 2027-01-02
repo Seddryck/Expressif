@@ -1,0 +1,18 @@
+suite: numeric
+kind: function
+operator: acosh
+tests:
+  - id: acosh.evaluate
+    cases:
+      - id: acosh.evaluate.numeric.2
+        value: 2
+        expected: 1.3169578969248166
+      - id: acosh.evaluate.numeric.1
+        value: 1
+        expected: 0
+      - id: acosh.evaluate.numeric.0
+        value: 0
+        expected:
+      - id: acosh.evaluate.numeric.null
+        value: (null)
+        expected:

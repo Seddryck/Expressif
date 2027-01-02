@@ -1,0 +1,51 @@
+suite: numeric
+kind: function
+operator: arctan-two
+tests:
+  - id: arctan-two.evaluate
+    cases:
+      - id: arctan-two.evaluate.numeric.first-quadrant
+        value: 1
+        parameters:
+          - 1
+        expected: 0.7853981633974483
+      - id: arctan-two.evaluate.numeric.second-quadrant
+        value: 1
+        parameters:
+          - -1
+        expected: 2.356194490192345
+      - id: arctan-two.evaluate.numeric.third-quadrant
+        value: -1
+        parameters:
+          - -1
+        expected: -2.356194490192345
+      - id: arctan-two.evaluate.numeric.fourth-quadrant
+        value: -1
+        parameters:
+          - 1
+        expected: -0.7853981633974483
+      - id: arctan-two.evaluate.numeric.negative-axis
+        value: 0
+        parameters:
+          - -1
+        expected: 3.141592653589793
+      - id: arctan-two.evaluate.numeric.vertical-axis
+        value: 1
+        parameters:
+          - 0
+        expected: 1.5707963267948966
+      - id: arctan-two.evaluate.numeric.origin
+        value: 0
+        parameters:
+          - 0
+        expected:
+      - id: arctan-two.evaluate.numeric.null-x
+        value: 1
+        parameters:
+          - (null)
+        expected:
+      - id: arctan-two.evaluate.numeric.null-y
+        value: (null)
+        parameters:
+          - 1
+        expected:

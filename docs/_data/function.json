@@ -3601,6 +3601,273 @@
     }
   },
   {
+    "Name": "sin",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the sine of the input angle in radians.",
+    "Behavior": "Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "30 | to-radians | sin ≈ 0.5"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "cos",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the cosine of the input angle in radians.",
+    "Behavior": "Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | cos ≈ 0.54030230586814"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "tan",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the tangent of the input angle in radians.",
+    "Behavior": "Returns `#null` when the absolute cosine is at most 1e-14, including odd multiples of π/2 within that tolerance. Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | tan ≈ 1.5574077246549"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "asin",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the inverse sine of the input in radians.",
+    "Behavior": "The result lies between −π/2 and π/2. Inputs outside [−1, 1] return `#null`. Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "0.5 | asin | to-degrees ≈ 30"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "acos",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the inverse cosine of the input in radians.",
+    "Behavior": "The result lies between 0 and π. Inputs outside [−1, 1] return `#null`. Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "0.5 | acos ≈ 1.0471975511966"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "atan",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the inverse tangent of the input in radians.",
+    "Behavior": "The principal angle lies between −π/2 and π/2. Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | atan ≈ 0.78539816339745"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "arctan-two",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the angle in radians from the positive horizontal axis to the point (x, y).",
+    "Behavior": "The pipeline input is the vertical coordinate y. The result lies between −π and π, with π on the negative horizontal axis. The origin and a null coordinate return `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [
+      {
+        "Name": "x",
+        "Type": "numeric",
+        "Optional": false,
+        "Summary": "The horizontal coordinate of the point.",
+        "Evaluation": {
+          "Frequency": "custom",
+          "Source": "enclosing",
+          "Summary": "Evaluated once when the vertical coordinate is non-null and skipped otherwise. In `.y | arctan-two(.x)`, both fields come from the enclosing record."
+        }
+      }
+    ],
+    "Examples": [
+      "1 | arctan-two(-1) | to-degrees → 135"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "to-radians",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the input angle converted from degrees to radians.",
+    "Behavior": "Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "180 | to-radians ≈ 3.1415926535898"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "to-degrees",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the input angle converted from radians to degrees.",
+    "Behavior": "Null input returns `#null`. Results outside the decimal range return `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | to-degrees ≈ 57.295779513082"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "sinh",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the hyperbolic sine of the input.",
+    "Behavior": "Null input returns `#null`. Results outside the decimal range return `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | sinh ≈ 1.1752011936438"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "cosh",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the hyperbolic cosine of the input.",
+    "Behavior": "Null input returns `#null`. Results outside the decimal range return `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | cosh ≈ 1.5430806348152"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "tanh",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the hyperbolic tangent of the input.",
+    "Behavior": "Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | tanh ≈ 0.76159415595576"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "asinh",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the inverse hyperbolic sine of the input.",
+    "Behavior": "Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "1 | asinh ≈ 0.88137358701954"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "acosh",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the inverse hyperbolic cosine of the input.",
+    "Behavior": "Inputs below 1 return `#null`. Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "2 | acosh ≈ 1.3169578969248"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "atanh",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/trigonometry",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the inverse hyperbolic tangent of the input.",
+    "Behavior": "Inputs outside the open interval (−1, 1) return `#null`. Null input returns `#null`. For approximate results across runtimes, allow an absolute error of `1e-12 × max(1, |expected|)`.",
+    "Parameters": [],
+    "Examples": [
+      "0.5 | atanh ≈ 0.54930614433405"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "power",
     "IsPublic": true,
     "Aliases": [
