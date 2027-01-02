@@ -3,7 +3,7 @@ layout: docs
 title: "percent-change"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 140
+nav_order: 180
 has_toc: false
 permalink: /functions/numeric/arithmetic/percent-change/
 tags:

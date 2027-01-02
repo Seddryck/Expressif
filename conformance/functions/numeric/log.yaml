@@ -1,0 +1,56 @@
+suite: numeric
+kind: function
+operator: log
+tests:
+  - id: log.evaluate
+    cases:
+      - id: log.evaluate.binary
+        value: 8
+        expected: 3
+        parameters:
+          - 2
+      - id: log.evaluate.fractional
+        value: 8
+        expected: -3
+        parameters:
+          - 0.5
+      - id: log.evaluate.null-base
+        value: 8
+        expected:
+        parameters:
+          - (null)
+      - id: log.evaluate.zero-base
+        value: 8
+        expected:
+        parameters:
+          - 0
+      - id: log.evaluate.negative-base
+        value: 8
+        expected:
+        parameters:
+          - -2
+      - id: log.evaluate.unit-base
+        value: 8
+        expected:
+        parameters:
+          - 1
+      - id: log.evaluate.approximate
+        value: 2
+        expected: 0.630929753571457
+        parameters:
+          - 3
+      - id: log.evaluate.zero
+        value: 0
+        expected:
+        parameters:
+          - 2
+      - id: log.evaluate.negative
+        value: -1
+        expected:
+        parameters:
+          - 2
+      - id: log.evaluate.null
+        value: (null)
+        expected:
+        parameters:
+          - 2

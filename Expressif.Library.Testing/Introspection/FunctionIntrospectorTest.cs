@@ -111,7 +111,7 @@ public class FunctionIntrospectorTest
     public void Locate_ExpressifAssembly_ArithmeticFunctionsExposeNumericSubcategory()
         => Assert.That(
             Infos.Where(x => x.Scope == "numeric/arithmetic").Select(x => x.Name),
-            Is.EquivalentTo(new[] { "absolute", "add", "cube-power", "cube-root", "decrement", "divide", "greatest-common-divisor", "increment", "invert", "lowest-common-multiple", "multiply", "nth-root", "oppose", "percent-change", "power", "sign", "square-power", "square-root", "subtract" }));
+            Is.EquivalentTo(new[] { "absolute", "add", "cube-power", "cube-root", "decrement", "divide", "exp", "greatest-common-divisor", "increment", "invert", "ln", "log", "log10", "lowest-common-multiple", "multiply", "nth-root", "oppose", "percent-change", "power", "sign", "square-power", "square-root", "subtract" }));
 
     [TestCase("array/set", new[] { "complement", "union" })]
     [TestCase("array/aggregation", new[] { "broadcast", "scan", "sum", "reduce" })]

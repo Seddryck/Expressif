@@ -1,0 +1,24 @@
+suite: numeric
+kind: function
+operator: exp
+tests:
+  - id: exp.evaluate
+    cases:
+      - id: exp.evaluate.one
+        value: 1
+        expected: 2.718281828459045
+      - id: exp.evaluate.zero
+        value: 0
+        expected: 1
+      - id: exp.evaluate.negative
+        value: -1
+        expected: 0.367879441171442
+      - id: exp.evaluate.overflow
+        value: 67
+        expected:
+      - id: exp.evaluate.underflow
+        value: -66
+        expected: 0
+      - id: exp.evaluate.null
+        value: (null)
+        expected:

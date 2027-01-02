@@ -3,7 +3,7 @@ layout: docs
 title: "multiply"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 110
+nav_order: 150
 has_toc: false
 permalink: /functions/numeric/arithmetic/multiply/
 tags:

@@ -3,7 +3,7 @@ layout: docs
 title: "subtract"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 190
+nav_order: 230
 has_toc: false
 permalink: /functions/numeric/arithmetic/subtract/
 tags:

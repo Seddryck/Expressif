@@ -3,7 +3,7 @@ layout: docs
 title: "sign"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 160
+nav_order: 200
 has_toc: false
 permalink: /functions/numeric/arithmetic/sign/
 tags:

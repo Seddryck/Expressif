@@ -5,10 +5,14 @@ namespace Expressif.Testing.Planning;
 
 public class LogicalSchemaAnalyzerTest
 {
+    [TestCase("ln", "numeric", "numeric")]
+    [TestCase("log(2)", "numeric", "numeric")]
+    [TestCase("log10", "numeric", "numeric")]
+    [TestCase("exp", "numeric", "numeric")]
     [TestCase("unix-to-datetime", "numeric", "datetime")]
     [TestCase("datetime-to-unix", "temporal", "numeric")]
     [TestCase("length-of-year", "temporal", "integer")]
-    public void Analyze_TemporalFunction_RequiresInputAndInfersOutput(string expression, string input, string output)
+    public void Analyze_FixedFunction_RequiresInputAndInfersOutput(string expression, string input, string output)
     {
         var analysis = Analyze(expression);
         Assert.That(analysis.Input, Is.EqualTo(new ScalarLogicalSchema(input)));

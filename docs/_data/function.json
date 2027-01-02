@@ -3395,6 +3395,24 @@
     }
   },
   {
+    "Name": "exp",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/arithmetic",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns Euler’s number raised to the input power.",
+    "Behavior": "Returns `#null` for null input or decimal overflow. Results are approximate and round to at most 28 decimal places. Values below 5 × 10⁻²⁹ round to zero.",
+    "Parameters": [],
+    "Examples": [
+      "1 | exp | round(12) → 2.718281828459",
+      "0 | exp → 1"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "greatest-common-divisor",
     "IsPublic": true,
     "Aliases": [
@@ -3455,6 +3473,72 @@
     "Parameters": [],
     "Examples": [
       "10 | invert → 0.1"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "ln",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/arithmetic",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the natural logarithm of the input.",
+    "Behavior": "Returns `#null` for null, zero, or negative input. Results are approximate.",
+    "Parameters": [],
+    "Examples": [
+      "1 | ln → 0"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "log",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "numeric/arithmetic",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the logarithm of the input in the specified base.",
+    "Behavior": "Omitting the base causes a binding error. Returns `#null` for null or nonpositive input, a null or nonpositive base, a base of one, or decimal overflow. Bases between zero and one are valid. Results are approximate.",
+    "Parameters": [
+      {
+        "Name": "base",
+        "Type": "numeric",
+        "Optional": false,
+        "Summary": "The base of the logarithm.",
+        "Evaluation": {
+          "Frequency": "custom",
+          "Source": "enclosing",
+          "Summary": "Evaluated once for positive input and skipped otherwise. In `.value | log(.radix)`, `.radix` reads the same enclosing record as `.value`."
+        }
+      }
+    ],
+    "Examples": [
+      "8 | log(2) → 3",
+      "8 | log(0.5) → -3"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "log10",
+    "IsPublic": true,
+    "Aliases": [
+      "log-x"
+    ],
+    "Scope": "numeric/arithmetic",
+    "Input": "numeric",
+    "Output": "numeric",
+    "Summary": "Returns the base-10 logarithm of the input.",
+    "Behavior": "Returns `#null` for null, zero, or negative input. Results are approximate.",
+    "Parameters": [],
+    "Examples": [
+      "100 | log10 → 2"
     ],
     "Schema": {
       "Classification": "fixed"

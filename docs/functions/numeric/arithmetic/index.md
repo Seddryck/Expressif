@@ -24,9 +24,13 @@ Reference documentation for Expressif functions in the `numeric/arithmetic` scop
 | [`cube-root`]({{ '/functions/numeric/arithmetic/cube-root/' | relative_url }}) | Returns cube root of the numeric argument value. |
 | [`decrement`]({{ '/functions/numeric/arithmetic/decrement/' | relative_url }}) | Returns the argument number decremented of one unit. |
 | [`divide`]({{ '/functions/numeric/arithmetic/divide/' | relative_url }}) | Returns the argument number divided by the parameter value. If the parameter value is `0`, it returns `null`. |
+| [`exp`]({{ '/functions/numeric/arithmetic/exp/' | relative_url }}) | Returns Euler’s number raised to the input power. |
 | [`greatest-common-divisor`]({{ '/functions/numeric/arithmetic/greatest-common-divisor/' | relative_url }}) | Returns the greatest common divisor (GCD) of the argument integer and the parameter integer. Returns `null` if the argument is not an integer. |
 | [`increment`]({{ '/functions/numeric/arithmetic/increment/' | relative_url }}) | Returns the argument number incremented of one unit. |
 | [`invert`]({{ '/functions/numeric/arithmetic/invert/' | relative_url }}) | Returns the reciprocal of the argument number, meaning the result of the division of 1 by the argument number. If the argument value is `0`, it returns `null`. |
+| [`ln`]({{ '/functions/numeric/arithmetic/ln/' | relative_url }}) | Returns the natural logarithm of the input. |
+| [`log`]({{ '/functions/numeric/arithmetic/log/' | relative_url }}) | Returns the logarithm of the input in the specified base. |
+| [`log10`]({{ '/functions/numeric/arithmetic/log10/' | relative_url }}) | Returns the base-10 logarithm of the input. |
 | [`lowest-common-multiple`]({{ '/functions/numeric/arithmetic/lowest-common-multiple/' | relative_url }}) | Returns the lowest common multiple (LCM) of the argument integer and the parameter integer. Returns `null` if the argument is not an integer. |
 | [`multiply`]({{ '/functions/numeric/arithmetic/multiply/' | relative_url }}) | Returns the argument number multiplied by the parameter value. |
 | [`nth-root`]({{ '/functions/numeric/arithmetic/nth-root/' | relative_url }}) | Returns the root specified by the parameter value of the numeric argument value. |

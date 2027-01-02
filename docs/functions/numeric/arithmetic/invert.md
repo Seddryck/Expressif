@@ -3,7 +3,7 @@ layout: docs
 title: "invert"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 90
+nav_order: 100
 has_toc: false
 permalink: /functions/numeric/arithmetic/invert/
 tags:

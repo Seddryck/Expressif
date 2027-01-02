@@ -1,0 +1,21 @@
+suite: numeric
+kind: function
+operator: log10
+tests:
+  - id: log10.evaluate
+    cases:
+      - id: log10.evaluate.hundred
+        value: 100
+        expected: 2
+      - id: log10.evaluate.two
+        value: 2
+        expected: 0.301029995663981
+      - id: log10.evaluate.zero
+        value: 0
+        expected:
+      - id: log10.evaluate.negative
+        value: -1
+        expected:
+      - id: log10.evaluate.null
+        value: (null)
+        expected:
