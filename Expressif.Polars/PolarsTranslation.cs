@@ -10,10 +10,14 @@ public sealed class PolarsTranslation
     private readonly string column;
     private readonly IReadOnlyList<Func<Expr, Expr>> steps;
 
-    internal PolarsTranslation(string column, IReadOnlyList<Func<Expr, Expr>> steps, ScalarLogicalSchema output)
-        => (this.column, this.steps, Output) = (column, steps, output);
+    internal PolarsTranslation(string column, IReadOnlyList<Func<Expr, Expr>> steps, ScalarLogicalSchema output, bool approximate)
+        => (this.column, this.steps, Output, UsesApproximateArithmetic) = (column, steps, output, approximate);
 
     public ScalarLogicalSchema Output { get; }
+
+    /// <summary>Gets a value indicating whether any step uses Float64, including before a predicate.</summary>
+    /// <value>True when the bound pipeline includes approximate arithmetic.</value>
+    public bool UsesApproximateArithmetic { get; }
 
     public Expr CreateExpression()
     {

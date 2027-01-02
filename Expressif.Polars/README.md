@@ -48,13 +48,55 @@ filter is rejected when applying the binding. A successful projection can contai
 nulls. There is no client-side evaluation. Callers must supply a physical frame
 matching the declared schema. Polars resolves actual columns when planning the query.
 
+## Arithmetic
+
+The default translation accepts exact arithmetic such as
+`.amount | add(2, 3) | multiply(0.5) | greater-than(10)`. Each row supplies the
+pipeline input. Arguments are numeric literals bound once. Here the first call
+adds six to each amount before multiplication and comparison. Null input stays
+null through arithmetic, then the comparison returns false.
+
+For a pipeline such as `.amount | divide(3) | square-root`, explicitly allow native
+Float64 operations. The two-argument overload rejects calls requiring this option.
+
+```csharp
+var root = LogicalPlannerFactory.Create().Build(
+    ExpressionParser.Parse(".amount | divide(3) | square-root"));
+var binding = PolarsTranslator.Translate(
+    LogicalSchemaAnalyzer.AnalyzePlan(root, schema), schema,
+    allowApproximateArithmetic: true);
+Console.WriteLine(binding.UsesApproximateArithmetic); // True
+using var expression = binding.CreateExpression();
+```
+
+All operations run in Polars. No managed callbacks are installed. The option
+permits approximation only where needed. Once a step produces Float64, later
+arithmetic and comparisons can be affected by rounding. The binding reports
+this even if the final result is Boolean. Use finite inputs within the function's
+domain. Float64 overflow and invalid powers can produce infinity or NaN.
+
+| Functions | Native translation |
+| --- | --- |
+| `add`, `subtract`, `increment`, `decrement`, `multiply`, `absolute`, `oppose`, `sign` | Exact arithmetic. The optional repetition count on add and subtract must fit Int32. |
+| `divide`, `percent-change` | Multiply by the decimal reciprocal when representable. Otherwise require Float64 opt-in. A zero divisor or previous value produces null. |
+| `greatest-common-divisor`, `lowest-common-multiple` | Use an Int32 literal and exact inputs. Fractional or out-of-range rows yield null. GCD of two zeros is null. The absolute operands must fit Int32. |
+| `invert`, `power`, `square-power`, `cube-power`, `square-root`, `cube-root`, `nth-root` | Require Float64 opt-in, except that a zero root degree always yields null. Inverting zero and taking an even root of a negative value yield null. |
+
+Keep all exact intermediate results within .NET decimal and Polars Decimal128
+precision and scale. The translator tracks fractional digits from integer input.
+For decimal or numeric input the logical schema lacks a physical scale, so
+fractional multiplication reserves 28 decimal places, leaving ten integral
+digits. This also applies to multiplication by a fractional reciprocal. Wider
+products can overflow. Explicit casts, computed arguments and arithmetic
+predicates such as `is-even` are outside the supported function set.
+
 ## Execution capabilities
 
 | Feature | Supported behavior and limits |
 | --- | --- |
 | Projection and aliases | One declared field path per binding, including named struct members. Select assigns the output alias. Wildcards and regex selectors are rejected. |
-| Scalar functions | Canonical record field access. Other transformations and named definitions are unsupported. |
-| Numeric promotion | Integer, decimal or numeric columns with exact integral or decimal storage. Greater-than and less-than bind a decimal reference literal. Use values whose common scale and precision fit Polars Decimal128. Floating point and computed arguments are outside this contract. |
+| Scalar functions | Record field access and the arithmetic functions above. Named definitions are unsupported. |
+| Numeric promotion | Integer, decimal or numeric columns with exact integral or decimal storage. Greater-than and less-than bind a decimal reference literal. Use values whose common scale and precision fit Polars Decimal128. Approximate arithmetic requires explicit opt-in. |
 | Boolean and null logic | Comparisons yield false for null before subsequent predicates. is-true and is-false both yield false on a null Boolean. is-null supports non-text scalar fields. Expressif also recognizes a special text marker, so text null tests are rejected. |
 | Text and temporal | Text, date and datetime pass through unchanged. No text transformations, temporal arithmetic, timezone conversion or casts. |
 | Arrays and structs | Named struct traversal to a supported scalar only. No array traversal, whole-struct projection or explode. |

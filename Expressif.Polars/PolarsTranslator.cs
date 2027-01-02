@@ -10,6 +10,12 @@ public static class PolarsTranslator
     /// <exception cref="NotSupportedException">The plan cannot be translated with the declared types.</exception>
     public static PolarsTranslation Translate(AnalyzedLogicalPlan analyzed, RecordLogicalSchema declaredInput)
     {
+        return Translate(analyzed, declaredInput, allowApproximateArithmetic: false);
+    }
+
+    /// <summary>Allow Float64 arithmetic where an exact decimal translation is unavailable.</summary>
+    public static PolarsTranslation Translate(AnalyzedLogicalPlan analyzed, RecordLogicalSchema declaredInput, bool allowApproximateArithmetic)
+    {
         ArgumentNullException.ThrowIfNull(analyzed);
         ArgumentNullException.ThrowIfNull(declaredInput);
 
@@ -52,16 +58,36 @@ public static class PolarsTranslator
         if (inferred is not ScalarLogicalSchema inputType || inputType.Type != type)
             throw new NotSupportedException($"Analysis disagrees with declared field type '{type}'.");
 
+        var approximate = false;
+        // The logical decimal schema has no physical scale. Allow up to the .NET decimal limit.
+        var scale = type == "integer" ? 0 : 28;
         for (; index < items.Count; index++)
         {
-            if (items[index] is not LogicalCall { ContextDepth: 0, Function.Kind: "predicate" } call)
-                throw new NotSupportedException($"Unsupported pipeline step {index + 1}. Expected a predicate.");
-            steps.Add(BindPredicate(call, type));
-            type = "boolean";
+            if (items[index] is not LogicalCall { ContextDepth: 0 } call)
+                throw new NotSupportedException($"Unsupported pipeline step {index + 1}.");
+            if (call.Function.Kind == "predicate")
+            {
+                steps.Add(BindPredicate(call, type));
+                type = "boolean";
+            }
+            else if (call.Function.Kind == "function" && type is "integer" or "numeric" or "decimal")
+            {
+                var arithmetic = ArithmeticTranslation.Bind(call, approximate, scale);
+                if (arithmetic.Approximate && !allowApproximateArithmetic)
+                    throw new NotSupportedException($"'{call.Function.CanonicalName}' requires allowApproximateArithmetic for Float64 execution.");
+                approximate |= arithmetic.Approximate;
+                scale = arithmetic.Scale ?? scale;
+                steps.Add(arithmetic.Apply);
+                type = "numeric";
+            }
+            else
+            {
+                throw new NotSupportedException($"Unsupported call '{call.Function.CanonicalName}' for '{type}'.");
+            }
         }
         if (analyzed.Analysis.Diagnostics.Count != 0 || analyzed.Analysis.Output is not ScalarLogicalSchema output || output.Type != type)
             throw new NotSupportedException($"Analysis does not establish a '{type}' result.");
-        return new PolarsTranslation(column, steps, output);
+        return new PolarsTranslation(column, steps, output, approximate);
     }
 
     private static Func<Expr, Expr> BindPredicate(LogicalCall call, string type)
