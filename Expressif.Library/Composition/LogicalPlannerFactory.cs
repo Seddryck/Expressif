@@ -67,8 +67,13 @@ public static class LogicalPlannerFactory
                     schema.DynamicReason,
                     schema.NullableWhen);
 
-        private static PlannerFunctionMetadata DescribeFunction(FunctionDocumentation function, string implementationKind)
+        private static PlannerFunctionMetadata DescribeFunction(FunctionDocumentation function, string implementationKind, bool directAggregation)
         {
+            var schema = DescribeSchema(function.Schema);
+            // Incremental contracts describe one item. A direct call consumes the whole array.
+            if (directAggregation && schema?.Input is not null)
+                schema = schema with { Input = $"array<{schema.Input}>" };
+
             return new PlannerFunctionMetadata(
                 new PlannerFunctionDescriptor(
                     function.Name,
@@ -84,7 +89,7 @@ public static class LogicalPlannerFactory
                             function.Semantics.Dependency,
                             function.Semantics.Ordering),
                     implementationKind,
-                    DescribeSchema(function.Schema),
+                    schema,
                     function.Namespace),
                 function.Parameters.Select(parameter => new PlannerParameterMetadata(
                     new PlannerParameterDescriptor(
@@ -119,7 +124,9 @@ public static class LogicalPlannerFactory
             var implementationKind = function is not null && function.Incremental
                 ? "accumulator"
                 : function?.Kind;
-            return function is null ? null : DescribeFunction(function, implementationKind!);
+            return function is null
+                ? null
+                : DescribeFunction(function, implementationKind!, function.Incremental && expectedKind != "accumulator");
         }
 
         private FunctionDocumentation? Find(string name, string? kind, int? argumentCount)

@@ -3,7 +3,7 @@ layout: docs
 title: "common-suffix"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 60
+nav_order: 70
 has_toc: false
 permalink: /functions/array/aggregation/common-suffix/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-text →
+array<text> →
 common-suffix() → nullable<text>
 ```
 
@@ -40,7 +40,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `text`
+- Pipeline input: `array<text>`
 - Returns: `nullable<text>`
 
 

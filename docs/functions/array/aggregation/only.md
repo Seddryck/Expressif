@@ -3,7 +3,7 @@ layout: docs
 title: "only"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 160
+nav_order: 170
 has_toc: false
 permalink: /functions/array/aggregation/only/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-T →
+array<T> →
 only(
     predicate: predicate,
     accumulator: accumulator
@@ -47,7 +47,7 @@ Forwards only items satisfying the predicate to the wrapped accumulator.
 
 ## Value shape
 
-- Pipeline input: `T`
+- Pipeline input: `array<T>`
 - Returns: `U`
 - `predicate`: Receives `T` and returns `boolean`.
 - `accumulator`: Receives `T` and returns `U`.

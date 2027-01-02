@@ -228,6 +228,28 @@ public class LogicalSchemaAnalyzerTest
         });
     }
 
+    [TestCase("common-pattern")]
+    [TestCase("fold(common-pattern)")]
+    public void Analyze_CommonPattern_RequiresTuplesAndReturnsNullableTuple(string source)
+    {
+        var analysis = Analyze(source);
+        var input = (TupleLogicalSchema)AsArray(analysis.Input).Items;
+        var output = (TupleLogicalSchema)analysis.Output;
+        Assert.Multiple(() =>
+        {
+            Assert.That(input.AdditionalItems, Is.TypeOf<AnyLogicalSchema>());
+            Assert.That(output.AdditionalItems, Is.TypeOf<AnyLogicalSchema>());
+            Assert.That(output.IsNullable, Is.True);
+        });
+    }
+
+    [Test]
+    public void Analyze_DirectAggregation_BindsItemTypeFromArray()
+    {
+        var analysis = Analyze("{1, 2} | last");
+        Assert.That(analysis.Output, Is.EqualTo(new ScalarLogicalSchema("decimal", true)));
+    }
+
     [TestCase("average")]
     [TestCase("median")]
     public void Analyze_NumericAggregation_RequiresAndReturnsNullableNumeric(string name)
@@ -935,7 +957,7 @@ public class LogicalSchemaAnalyzerTest
         {
             Assert.That(item.Fields["tags"].Optional, Is.True);
             Assert.That(item.Fields["tags"].Schema,
-                Is.EqualTo(new AnyLogicalSchema(true)));
+                Is.EqualTo(new ScalarLogicalSchema("text", true)));
             Assert.That(analysis.Diagnostics, Has.None.Matches<SchemaAnalysisDiagnostic>(diagnostic =>
                 diagnostic.Path == "plan.items[0].arguments[0].value.items[0]"));
         });

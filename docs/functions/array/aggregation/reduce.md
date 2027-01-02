@@ -3,7 +3,7 @@ layout: docs
 title: "reduce"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 170
+nav_order: 180
 has_toc: false
 permalink: /functions/array/aggregation/reduce/
 tags:

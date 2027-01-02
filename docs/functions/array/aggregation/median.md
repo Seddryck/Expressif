@@ -3,7 +3,7 @@ layout: docs
 title: "median"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 140
+nav_order: 150
 has_toc: false
 permalink: /functions/array/aggregation/median/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-nullable<numeric> →
+array<nullable<numeric>> →
 median() → nullable<numeric>
 ```
 
@@ -41,7 +41,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `nullable<numeric>`
+- Pipeline input: `array<nullable<numeric>>`
 - Returns: `nullable<numeric>`
 
 

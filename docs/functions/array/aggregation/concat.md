@@ -3,7 +3,7 @@ layout: docs
 title: "concat"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 70
+nav_order: 80
 has_toc: false
 permalink: /functions/array/aggregation/concat/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-text →
+array<text> →
 concat(
     separator: text = ""
 ) → text
@@ -44,7 +44,7 @@ Combines accumulated text values in source order, inserting the separator only b
 
 ## Value shape
 
-- Pipeline input: `text`
+- Pipeline input: `array<text>`
 - Returns: `text`
 
 

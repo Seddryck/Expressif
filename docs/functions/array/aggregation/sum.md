@@ -3,7 +3,7 @@ layout: docs
 title: "sum"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 200
+nav_order: 210
 has_toc: false
 permalink: /functions/array/aggregation/sum/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-numeric →
+array<numeric> →
 sum() → numeric
 ```
 
@@ -40,7 +40,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `numeric`
+- Pipeline input: `array<numeric>`
 - Returns: `numeric`
 
 

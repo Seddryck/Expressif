@@ -540,9 +540,18 @@ foreach ($member in $members) {
         $null -ne $schema.PSObject.Properties["Input"] -and
         $null -ne $schema.PSObject.Properties["Output"]
 
+    $incremental = $null -ne $member.PSObject.Properties["Incremental"] -and [bool] $member.Incremental
+
+    $inputType = ""
+    if ($hasValueShape) {
+        $inputType = if ($incremental) { "array<$($schema.Input)>" } else { [string] $schema.Input }
+    } elseif ($null -ne $member.PSObject.Properties["Input"]) {
+        $inputType = [string] $member.Input
+    }
+
     if ($hasValueShape) {
         $valueShapeExpressions = @([string] $schema.Input, [string] $schema.Output)
-        $valueShapeRows += "- Pipeline input: ``$([string] $schema.Input)``"
+        $valueShapeRows += "- Pipeline input: ``$inputType``"
         $valueShapeRows += "- Returns: ``$([string] $schema.Output)``"
 
         if ($null -ne $schema.PSObject.Properties["Parameters"] -and $null -ne $schema.Parameters) {
@@ -610,15 +619,6 @@ foreach ($member in $members) {
         $valueShapeUsesTypeVariables = @(
             $valueShapeExpressions | Where-Object { $_ -match '(?<![A-Za-z])[A-Z](?![A-Za-z])' }
         ).Count -gt 0
-    }
-
-    $incremental = $null -ne $member.PSObject.Properties["Incremental"] -and [bool] $member.Incremental
-
-    $inputType = ""
-    if ($hasValueShape) {
-        $inputType = [string] $schema.Input
-    } elseif ($null -ne $member.PSObject.Properties["Input"]) {
-        $inputType = [string] $member.Input
     }
 
     $outputType = ""

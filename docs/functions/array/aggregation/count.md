@@ -3,7 +3,7 @@ layout: docs
 title: "count"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 80
+nav_order: 90
 has_toc: false
 permalink: /functions/array/aggregation/count/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-T →
+array<T> →
 count() → integer
 ```
 
@@ -40,7 +40,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `T`
+- Pipeline input: `array<T>`
 - Returns: `integer`
 
 `T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.

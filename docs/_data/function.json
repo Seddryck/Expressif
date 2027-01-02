@@ -11730,6 +11730,32 @@
     }
   },
   {
+    "Name": "common-pattern",
+    "IsPublic": true,
+    "Aliases": [],
+    "Scope": "array/aggregation",
+    "Input": "array",
+    "Output": "any",
+    "Schema": {
+      "Classification": "contract",
+      "Input": "variadic-tuple<any>",
+      "Output": "nullable<variadic-tuple<any>>"
+    },
+    "Summary": "Returns a tuple that preserves positions equal across all input tuples and marks varying or missing positions with a wildcard.",
+    "Traversal": {
+      "Source": "incoming",
+      "Selection": "array-element",
+      "Summary": "Visits each tuple in the array entering this call."
+    },
+    "Behavior": "The result has the greatest input arity. Each position retains the first value when all tuples agree under tuple equality, including when all values are null. Otherwise it contains the wildcard `*`, distinct from null and the text `\"*\"`. An empty array returns null. A single tuple is returned unchanged. Empty tuples participate normally. Null and non-tuple elements throw InvalidCastException.",
+    "Parameters": [],
+    "Examples": [
+      "{T(1, \"A\", #true), T(1, \"B\", #true)} | common-pattern → T(1, *, #true)",
+      "{T(1, #null, 3), T(1, #null)} | fold(common-pattern) → T(1, null, *)"
+    ],
+    "Incremental": true
+  },
+  {
     "Name": "common-prefix",
     "IsPublic": true,
     "Aliases": [],

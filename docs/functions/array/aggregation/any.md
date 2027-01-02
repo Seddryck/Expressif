@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-boolean →
+array<boolean> →
 any() → boolean
 ```
 
@@ -40,7 +40,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `boolean`
+- Pipeline input: `array<boolean>`
 - Returns: `boolean`
 
 

@@ -22,7 +22,7 @@ public class AccumulatorFunctionIntrospectionTest
     public void Locate_ExpressifAssembly_ElementsReturned()
     {
         Debug.WriteLine($"{Infos.Count()} accumulators");
-        Assert.That(Infos.Count(), Is.EqualTo(16));
+        Assert.That(Infos.Count(), Is.EqualTo(17));
     }
 
     [Test]
