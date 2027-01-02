@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Expressif.Functions;
+using Expressif.Values;
 
 namespace Expressif.Library.Array.Set;
 
@@ -115,14 +116,22 @@ public class SymmetricDifference : BaseArraySetFunction
         if (array is null)
             return null;
 
-        var leftExclusive = DifferenceByOrder(enumerable, array);
-        var rightExclusive = DifferenceByOrder(array, enumerable);
+        var right = new HashSet<object?>(array, StructuralValueComparer.Instance);
+        var seen = new HashSet<object?>(StructuralValueComparer.Instance);
+        var values = new List<object?>();
+        foreach (var item in enumerable)
+        {
+            if (seen.Add(item) && !right.Contains(item))
+                values.Add(item);
+        }
 
-        var values = new object?[leftExclusive.Length + rightExclusive.Length];
-        leftExclusive.CopyTo(values, 0);
-        rightExclusive.CopyTo(values, leftExclusive.Length);
+        foreach (var item in array)
+        {
+            if (seen.Add(item))
+                values.Add(item);
+        }
 
-        return values;
+        return values.ToArray();
     }
 }
 
