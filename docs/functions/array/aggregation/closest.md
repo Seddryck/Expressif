@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-T →
+array<T> →
 closest(
     target: any
 ) → nullable<T>
@@ -46,7 +46,7 @@ Returns the first non-null input value with the smallest absolute distance to th
 
 ## Value shape
 
-- Pipeline input: `T`
+- Pipeline input: `array<T>`
 - Returns: `nullable<T>`
 
 `T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.

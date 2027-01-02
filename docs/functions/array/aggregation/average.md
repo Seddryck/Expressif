@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-nullable<numeric> →
+array<nullable<numeric>> →
 average() → nullable<numeric>
 ```
 
@@ -41,7 +41,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `nullable<numeric>`
+- Pipeline input: `array<nullable<numeric>>`
 - Returns: `nullable<numeric>`
 
 

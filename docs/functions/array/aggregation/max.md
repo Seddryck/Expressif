@@ -3,7 +3,7 @@ layout: docs
 title: "max"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 130
+nav_order: 140
 has_toc: false
 permalink: /functions/array/aggregation/max/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-union<numeric,datetimeoffset> →
+array<union<numeric,datetimeoffset>> →
 max() → nullable<union<numeric,datetimeoffset>>
 ```
 
@@ -40,7 +40,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `union<numeric,datetimeoffset>`
+- Pipeline input: `array<union<numeric,datetimeoffset>>`
 - Returns: `nullable<union<numeric,datetimeoffset>>`
 
 

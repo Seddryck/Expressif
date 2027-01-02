@@ -50,6 +50,13 @@ public class DocumentationExamplesTest
         var expressionText = example[..separatorIndex].Trim();
         var expectedText = example[(separatorIndex + 1)..].Trim();
         var actual = TestExpression.CreateClosed(expressionText).Evaluate(null);
+        // Wildcards have a display form but no expression literal.
+        if (actual is Expressif.Values.TupleValue tuple && tuple.Any(item => item is Expressif.Values.WildcardValue))
+        {
+            Assert.That(tuple.ToString(), Is.EqualTo(expectedText));
+            return;
+        }
+
         var expected = expectedText == "T()"
             ? new Expressif.Values.TupleValue()
             : TestExpression.CreateClosed(expectedText).Evaluate(null);

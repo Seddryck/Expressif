@@ -3,7 +3,7 @@ layout: docs
 title: "first"
 parent: "Aggregation functions"
 grand_parent: "Array functions"
-nav_order: 100
+nav_order: 110
 has_toc: false
 permalink: /functions/array/aggregation/first/
 tags:
@@ -13,7 +13,7 @@ generated: true
 ---
 
 ```
-T →
+array<T> →
 first() → nullable<T>
 ```
 
@@ -40,7 +40,7 @@ This function has no parameters.
 
 ## Value shape
 
-- Pipeline input: `T`
+- Pipeline input: `array<T>`
 - Returns: `nullable<T>`
 
 `T`, `U`, and other capital letters represent related value shapes. Repeated letters refer to the same shape within the contract.

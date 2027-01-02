@@ -1,0 +1,33 @@
+suite: array
+kind: function
+operator: common-pattern
+tests:
+  - id: common-pattern.values
+    cases:
+      - id: common-pattern.values.multiple
+        value: '{T(1, "A", #true), T(1, "B", #true), T(1, "A", #true)}'
+        expected: 'T(1, *, #true)'
+      - id: common-pattern.values.null
+        value: '{T(1, #null, 3), T(1, #null, 4)}'
+        expected: 'T(1, null, *)'
+      - id: common-pattern.values.longer
+        value: '{T(1, 2), T(1, 2, #null)}'
+        expected: 'T(1, 2, *)'
+      - id: common-pattern.values.shorter
+        value: '{T(1, 2, 3), T(1, 2), T(1, 2, 3, 4)}'
+        expected: 'T(1, 2, *, *)'
+      - id: common-pattern.values.empty-tuple
+        value: '{{}, {1, 2}} | map(to-tuple)'
+        expected: 'T(*, *)'
+      - id: common-pattern.values.all-empty
+        value: '{{}, {}} | map(to-tuple)'
+        expected: 'T()'
+      - id: common-pattern.values.single
+        value: '{T("*", #null)}'
+        expected: 'T("*", null)'
+      - id: common-pattern.values.nested
+        value: '{T({1, 2}, T("A", 0)), T({1, 2}, T("B", 0))}'
+        expected: 'T({1, 2}, *)'
+      - id: common-pattern.values.empty
+        value: '{}'
+        expected:

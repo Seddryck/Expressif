@@ -1980,3 +1980,6 @@ virtual Expressif.Predication.Evaluate(object? value) -> bool
 ~override Expressif.EvaluationStartContext.ToString() -> string
 virtual Expressif.Functions.Coercions.CoercionDescriptor.SupportsImplicit(System.Type! sourceType, System.Type! targetType) -> bool
 Expressif.Functions.Coercions.ICoercionDescriptor.SupportsImplicit(System.Type! sourceType, System.Type! targetType) -> bool
+Expressif.Values.WildcardValue
+override Expressif.Values.WildcardValue.ToString() -> string!
+static Expressif.Values.WildcardValue.Instance.get -> Expressif.Values.WildcardValue!

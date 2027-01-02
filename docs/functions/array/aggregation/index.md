@@ -22,6 +22,7 @@ Reference documentation for Expressif functions in the `array/aggregation` scope
 | [`average`]({{ '/functions/array/aggregation/average/' | relative_url }}) | Returns the arithmetic mean of the accumulated numeric values. |
 | [`broadcast`]({{ '/functions/array/aggregation/broadcast/' | relative_url }}) | Executes an accumulator once over the full input enumerable, then returns the final accumulated value repeated once for each input element. Returns `null` when the input is not an enumerable or is a string. |
 | [`closest`]({{ '/functions/array/aggregation/closest/' | relative_url }}) | Returns the first non-null input value with the smallest absolute distance to the target. |
+| [`common-pattern`]({{ '/functions/array/aggregation/common-pattern/' | relative_url }}) | Returns a tuple that preserves positions equal across all input tuples and marks varying or missing positions with a wildcard. |
 | [`common-prefix`]({{ '/functions/array/aggregation/common-prefix/' | relative_url }}) | Returns the longest prefix shared by all accumulated strings. |
 | [`common-suffix`]({{ '/functions/array/aggregation/common-suffix/' | relative_url }}) | Returns the longest suffix shared by all accumulated strings. |
 | [`concat`]({{ '/functions/array/aggregation/concat/' | relative_url }}) | Combines accumulated text values in source order, inserting the separator only between values. |
