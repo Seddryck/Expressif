@@ -35,30 +35,30 @@ Both values come from the execution context.
 
 ## Constants
 
-Constants are named values supplied to the expression context. A constant is referenced with `@!`.
+Use `@!name` to reference a named constant. The binder looks up the name in the constant catalog and stores its value in the bound expression. An unknown name fails binding, even if a variable has the same name.
 
-Examples include:
+The default catalog provides two decimal values. Each is rounded to the nearest value with 28 digits after the decimal point, with ties rounded to the even final digit.
 
-```expressif
-@!pi
-@!e
-@!taxRate
-```
+| Reference | Meaning | Decimal value |
+| --- | --- | --- |
+| `@!pi` | Ratio of a circle's circumference to its diameter | `3.1415926535897932384626433833` |
+| `@!e` | Euler's number, the base of the natural logarithm | `2.7182818284590452353602874714` |
 
-Constants must be added to the context before the expression is evaluated. They are intended for values that remain stable during evaluation, while variables can change between evaluations.
+Each reference can stand alone, supply a pipeline input, or appear in an argument.
 
-Literals are different: they are written directly in the expression and do not need to be provided by the context. For example, `10`, `"hello"`, `#true`, and `#null` are literals, not constants.
+- `10 | multiply(@!pi)` gives the circumference of a circle with diameter 10, approximately 31.41593.
+- `@!e | power(2)` gives e², approximately 7.38906.
+
+Literals such as `10`, `"hello"`, `#true`, and `#null` are written directly in the expression and need no catalog lookup.
 
 Conceptually, variables, constants, and literals obtain their values from different places:
 
 ```mermaid
 flowchart LR
     A[Execution context] --> B["@variable"]
-    A --> C["@!constant"]
+    F[Constant catalog] --> C["@!constant"]
     D[Expression source] --> E[literal]
 ```
-
-A constant is therefore named like a reference but behaves as a stable, context-provided value.
 
 ## Field references
 
@@ -270,7 +270,7 @@ When you need data from outside that nested scope, use an explicit reference rat
 A useful rule when reading or writing Expressif is:
 
 - `@name` points to a variable supplied by the environment;
-- `@!name` points to a constant supplied to the expression context;
+- `@!name` points to a constant resolved at binding time;
 - `.field` starts from the current record;
 - `^.field` starts from the input/root of the current expression;
 - `^^.field` starts from the input/root of the enclosing expression;

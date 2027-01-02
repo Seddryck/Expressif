@@ -1,0 +1,24 @@
+suite: numeric
+kind: function
+operator: constants
+tests:
+  - id: constants.references
+    cases:
+      - id: constants.references.pi
+        value: '@!pi'
+        expected: 3.1415926535897932384626433833
+      - id: constants.references.e
+        value: '@!e'
+        expected: 2.7182818284590452353602874714
+      - id: constants.references.pi-input
+        value: '@!pi | multiply(10)'
+        expected: 31.415926535897932384626433833
+      - id: constants.references.e-input
+        value: '@!e | power(2)'
+        expected: 7.38905609893065
+      - id: constants.references.pi-argument
+        value: '10 | multiply(@!pi)'
+        expected: 31.415926535897932384626433833
+      - id: constants.references.e-argument
+        value: '2 | multiply(@!e)'
+        expected: 5.4365636569180904707205749428

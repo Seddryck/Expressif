@@ -11,6 +11,25 @@ namespace Expressif.Testing.Bindings;
 
 public sealed class LogicalPlanBinderTest
 {
+    [TestCase("@!pi", "3.1415926535897932384626433833")]
+    [TestCase("@!e", "2.7182818284590452353602874714")]
+    [TestCase("@!e | power(2)", "7.38905609893065")]
+    [TestCase("10 | multiply(@!pi)", "31.415926535897932384626433833")]
+    public void Bind_NamedConstant_CapturesDecimalInPlan(string source, string expected)
+    {
+        var plan = RoundTrip(source);
+
+        Assert.That(LogicalPlanJson.Serialize(plan), Does.Not.Contain("@!"));
+        Assert.That(ExpressionBinder.Bind(plan).Evaluate(null),
+            Is.EqualTo(decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    [TestCase("@!missing")]
+    [TestCase("10 | multiply(@!missing)")]
+    public void Bind_UndefinedConstant_FailsBeforeEvaluation(string source)
+        => Assert.That(() => ExpressionBinder.Bind(ExpressionParser.Parse(source)),
+            Throws.TypeOf<BindingException>().With.Message.Contains("Undefined constant 'missing'"));
+
     [Test]
     public void Bind_Syntax_UsesLogicalPlanPipeline()
     {
