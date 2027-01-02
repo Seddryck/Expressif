@@ -28,6 +28,7 @@ public class Caster
             { typeof(DateTimeOffset), () => new DateTimeOffsetCaster().Cast(value) },
             { typeof(int), () => new IntegerCaster().Cast(value) },
             { typeof(decimal), () => new NumericCaster().Cast(value) },
+            { typeof(decimal?), () => new NumericCaster().Cast(value) },
             { typeof(OrderingValue), () => new OrderingCaster().Cast(value) },
             { typeof(string), () => new TextCaster().Cast(value) },
             { typeof(TimeOnly), () => new TimeOnlyCaster().Cast(value) },

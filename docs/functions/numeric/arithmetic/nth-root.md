@@ -3,7 +3,7 @@ layout: docs
 title: "nth-root"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 120
+nav_order: 160
 has_toc: false
 permalink: /functions/numeric/arithmetic/nth-root/
 tags:

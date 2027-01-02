@@ -3,7 +3,7 @@ layout: docs
 title: "power"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 150
+nav_order: 190
 has_toc: false
 permalink: /functions/numeric/arithmetic/power/
 tags:

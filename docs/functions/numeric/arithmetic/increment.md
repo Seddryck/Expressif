@@ -3,7 +3,7 @@ layout: docs
 title: "increment"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 80
+nav_order: 90
 has_toc: false
 permalink: /functions/numeric/arithmetic/increment/
 tags:

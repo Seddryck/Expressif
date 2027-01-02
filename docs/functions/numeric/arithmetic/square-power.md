@@ -3,7 +3,7 @@ layout: docs
 title: "square-power"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 170
+nav_order: 210
 has_toc: false
 permalink: /functions/numeric/arithmetic/square-power/
 tags:

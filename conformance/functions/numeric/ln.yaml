@@ -1,0 +1,21 @@
+suite: numeric
+kind: function
+operator: ln
+tests:
+  - id: ln.evaluate
+    cases:
+      - id: ln.evaluate.one
+        value: 1
+        expected: 0
+      - id: ln.evaluate.two
+        value: 2
+        expected: 0.693147180559945
+      - id: ln.evaluate.zero
+        value: 0
+        expected:
+      - id: ln.evaluate.negative
+        value: -1
+        expected:
+      - id: ln.evaluate.null
+        value: (null)
+        expected:

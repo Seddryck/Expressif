@@ -3,7 +3,7 @@ layout: docs
 title: "oppose"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 130
+nav_order: 170
 has_toc: false
 permalink: /functions/numeric/arithmetic/oppose/
 tags:

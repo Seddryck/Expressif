@@ -3,7 +3,7 @@ layout: docs
 title: "square-root"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 180
+nav_order: 220
 has_toc: false
 permalink: /functions/numeric/arithmetic/square-root/
 tags:

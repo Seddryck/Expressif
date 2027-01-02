@@ -3,7 +3,7 @@ layout: docs
 title: "greatest-common-divisor"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 70
+nav_order: 80
 has_toc: false
 permalink: /functions/numeric/arithmetic/greatest-common-divisor/
 tags:

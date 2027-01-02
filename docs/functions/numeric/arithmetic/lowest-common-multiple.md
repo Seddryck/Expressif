@@ -3,7 +3,7 @@ layout: docs
 title: "lowest-common-multiple"
 parent: "Arithmetic functions"
 grand_parent: "Numeric functions"
-nav_order: 100
+nav_order: 140
 has_toc: false
 permalink: /functions/numeric/arithmetic/lowest-common-multiple/
 tags:
