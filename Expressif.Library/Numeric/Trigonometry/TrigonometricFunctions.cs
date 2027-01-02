@@ -69,13 +69,12 @@ public class Atan : BaseTrigonometricFunction
 /// <summary>
 /// Returns the angle in radians from the positive horizontal axis to the point (x, y).
 /// </summary>
-[Function(prefix: "", aliases: ["angle"])]
-public class Atan2 : BaseTrigonometricFunction
+public class ArctanTwo : BaseTrigonometricFunction
 {
     public Func<decimal?> X { get; }
 
     /// <param name="x">The horizontal coordinate of the point.</param>
-    public Atan2(Func<decimal?> x)
+    public ArctanTwo(Func<decimal?> x)
         => X = x;
 
     protected override decimal? EvaluateNumeric(decimal numeric)

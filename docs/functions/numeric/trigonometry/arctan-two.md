@@ -1,11 +1,11 @@
 ---
 layout: docs
-title: "atan2"
+title: "arctan-two"
 parent: "Trigonometry functions"
 grand_parent: "Numeric functions"
-nav_order: 60
+nav_order: 30
 has_toc: false
-permalink: /functions/numeric/trigonometry/atan2/
+permalink: /functions/numeric/trigonometry/arctan-two/
 tags:
   - functions
   - numeric/trigonometry
@@ -14,7 +14,7 @@ generated: true
 
 ```
 numeric →
-atan2(
+arctan-two(
     x: numeric
 ) → numeric
 ```
@@ -37,7 +37,7 @@ Returns the angle in radians from the positive horizontal axis to the point (x, 
 
 {% raw %}
 ```expressif
-1 | atan2(-1) | to-degrees → 135
+1 | arctan-two(-1) | to-degrees → 135
 ```
 {% endraw %}
 
@@ -46,7 +46,7 @@ Returns the angle in radians from the positive horizontal axis to the point (x, 
 
 ## Argument evaluation
 
-- **`x`:** Evaluated once when the vertical coordinate is non-null and skipped otherwise. In `.y | atan2(.x)`, both fields come from the enclosing record.
+- **`x`:** Evaluated once when the vertical coordinate is non-null and skipped otherwise. In `.y | arctan-two(.x)`, both fields come from the enclosing record.
 
 
 ## Behavior
@@ -55,5 +55,5 @@ The pipeline input is the vertical coordinate y. The result lies between −π a
 
 **Kind:** Function  
 **Scope:** `numeric/trigonometry`  
-**Aliases:** `angle`
+**Aliases:** None
 {: .member-reference }

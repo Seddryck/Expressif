@@ -3,7 +3,7 @@ layout: docs
 title: "asinh"
 parent: "Trigonometry functions"
 grand_parent: "Numeric functions"
-nav_order: 40
+nav_order: 50
 has_toc: false
 permalink: /functions/numeric/trigonometry/asinh/
 tags:

@@ -42,8 +42,8 @@ public class TrigonometricFunctionsTest
         => AssertResult(new Atan().Evaluate(Numeric(value)), expected);
 
     [Conformance]
-    public void Atan2_Evaluate(object? value, object? x, decimal? expected)
-        => AssertResult(new Atan2(() => Numeric(x)).Evaluate(Numeric(value)), expected);
+    public void ArctanTwo_Evaluate(object? value, object? x, decimal? expected)
+        => AssertResult(new ArctanTwo(() => Numeric(x)).Evaluate(Numeric(value)), expected);
 
     [Conformance]
     public void ToRadians_Evaluate(object? value, decimal? expected)
@@ -90,21 +90,20 @@ public class TrigonometricFunctionsTest
 
     [TestCase("30 | to-radians | sin", 0.5)]
     [TestCase("0.5 | asin | to-degrees", 30)]
-    [TestCase("1 | atan2(-1) | to-degrees", 135)]
-    [TestCase("{y := 1, x := -1} | .y | atan2(x := .x) | to-degrees", 135)]
-    [TestCase("1 | angle(-1) | to-degrees", 135)]
-    [TestCase("#null | atan2(1)", null)]
-    [TestCase("1 | atan2(#null)", null)]
+    [TestCase("1 | arctan-two(-1) | to-degrees", 135)]
+    [TestCase("{y := 1, x := -1} | .y | arctan-two(x := .x) | to-degrees", 135)]
+    [TestCase("#null | arctan-two(1)", null)]
+    [TestCase("1 | arctan-two(#null)", null)]
     [TestCase("90 | to-radians | tan", null)]
     [TestCase("270 | to-radians | tan", null)]
     public void Evaluate_Pipeline(string expression, decimal? expected)
         => AssertResult((decimal?)TestExpression.CreateClosed(expression).Evaluate(null), expected);
 
     [Test]
-    public void Atan2_EvaluatesXOncePerNonNullInput()
+    public void ArctanTwo_EvaluatesXOncePerNonNullInput()
     {
         var calls = 0;
-        var function = new Atan2(() => ++calls);
+        var function = new ArctanTwo(() => ++calls);
         Assert.That(function.Evaluate((decimal?)null), Is.Null);
         Assert.That(calls, Is.Zero);
         AssertResult(function.Evaluate(1m), (decimal)Math.PI / 4);

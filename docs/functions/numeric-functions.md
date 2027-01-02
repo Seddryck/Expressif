@@ -22,10 +22,10 @@ Reference documentation for Expressif functions in the `numeric` scope.
 | [`acos`]({{ '/functions/numeric/trigonometry/acos/' | relative_url }}) | Returns the inverse cosine of the input in radians. |
 | [`acosh`]({{ '/functions/numeric/trigonometry/acosh/' | relative_url }}) | Returns the inverse hyperbolic cosine of the input. |
 | [`add`]({{ '/functions/numeric/arithmetic/add/' | relative_url }}) | Returns the sum of the input value and the parameter value. |
+| [`arctan-two`]({{ '/functions/numeric/trigonometry/arctan-two/' | relative_url }}) | Returns the angle in radians from the positive horizontal axis to the point (x, y). |
 | [`asin`]({{ '/functions/numeric/trigonometry/asin/' | relative_url }}) | Returns the inverse sine of the input in radians. |
 | [`asinh`]({{ '/functions/numeric/trigonometry/asinh/' | relative_url }}) | Returns the inverse hyperbolic sine of the input. |
 | [`atan`]({{ '/functions/numeric/trigonometry/atan/' | relative_url }}) | Returns the inverse tangent of the input in radians. |
-| [`atan2`]({{ '/functions/numeric/trigonometry/atan2/' | relative_url }}) | Returns the angle in radians from the positive horizontal axis to the point (x, y). |
 | [`atanh`]({{ '/functions/numeric/trigonometry/atanh/' | relative_url }}) | Returns the inverse hyperbolic tangent of the input. |
 | [`bucket`]({{ '/functions/numeric/classification/bucket/' | relative_url }}) | Classifies a numeric value into an equal-width bucket within a half-open interval. Returns `null` when the value is outside the interval or the bucket configuration is invalid. |
 | [`bucket-with-outliers`]({{ '/functions/numeric/classification/bucket-with-outliers/' | relative_url }}) | Classifies a numeric value into an equal-width bucket, using additional buckets for values below and above the configured interval. Returns `null` when the bucket configuration is invalid. |

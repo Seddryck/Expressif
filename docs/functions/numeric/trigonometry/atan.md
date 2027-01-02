@@ -3,7 +3,7 @@ layout: docs
 title: "atan"
 parent: "Trigonometry functions"
 grand_parent: "Numeric functions"
-nav_order: 50
+nav_order: 60
 has_toc: false
 permalink: /functions/numeric/trigonometry/atan/
 tags:

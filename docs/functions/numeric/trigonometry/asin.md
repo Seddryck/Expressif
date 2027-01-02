@@ -3,7 +3,7 @@ layout: docs
 title: "asin"
 parent: "Trigonometry functions"
 grand_parent: "Numeric functions"
-nav_order: 30
+nav_order: 40
 has_toc: false
 permalink: /functions/numeric/trigonometry/asin/
 tags:

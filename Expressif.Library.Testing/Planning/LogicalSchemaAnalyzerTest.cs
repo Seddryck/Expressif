@@ -11,7 +11,7 @@ public class LogicalSchemaAnalyzerTest
     [TestCase("asin")]
     [TestCase("acos")]
     [TestCase("atan")]
-    [TestCase("atan2(-1)")]
+    [TestCase("arctan-two(-1)")]
     [TestCase("to-radians")]
     [TestCase("to-degrees")]
     [TestCase("sinh")]

@@ -3703,9 +3703,9 @@
     }
   },
   {
-    "Name": "atan2",
+    "Name": "arctan-two",
     "IsPublic": true,
-    "Aliases": ["angle"],
+    "Aliases": [],
     "Scope": "numeric/trigonometry",
     "Input": "numeric",
     "Output": "numeric",
@@ -3720,12 +3720,12 @@
         "Evaluation": {
           "Frequency": "custom",
           "Source": "enclosing",
-          "Summary": "Evaluated once when the vertical coordinate is non-null and skipped otherwise. In `.y | atan2(.x)`, both fields come from the enclosing record."
+          "Summary": "Evaluated once when the vertical coordinate is non-null and skipped otherwise. In `.y | arctan-two(.x)`, both fields come from the enclosing record."
         }
       }
     ],
     "Examples": [
-      "1 | atan2(-1) | to-degrees → 135"
+      "1 | arctan-two(-1) | to-degrees → 135"
     ],
     "Schema": {
       "Classification": "fixed"
