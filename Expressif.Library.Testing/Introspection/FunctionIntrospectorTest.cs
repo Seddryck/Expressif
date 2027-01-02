@@ -167,6 +167,8 @@ public class FunctionIntrospectorTest
 
     [TestCase("round", "numeric", "numeric")]
     [TestCase("length", "text", "integer")]
+    [TestCase("unix-to-datetime", "numeric", "date-time")]
+    [TestCase("datetime-to-unix", "date-time | datetimeoffset", "numeric")]
     [TestCase("datetime-to-date", "date-time | datetimeoffset", "date")]
     [TestCase("next-weekday", "date-time | datetimeoffset", "date")]
     [TestCase("reverse", "array", "array")]

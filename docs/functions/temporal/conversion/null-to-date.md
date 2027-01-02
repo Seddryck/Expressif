@@ -3,7 +3,7 @@ layout: docs
 title: "null-to-date"
 parent: "Conversion functions"
 grand_parent: "Temporal functions"
-nav_order: 40
+nav_order: 50
 has_toc: false
 permalink: /functions/temporal/conversion/null-to-date/
 tags:
