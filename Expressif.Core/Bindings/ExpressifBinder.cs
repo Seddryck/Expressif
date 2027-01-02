@@ -12,6 +12,7 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
     private readonly FunctionBinderRegistry functionBinders;
     private readonly ITypeRegistry typeRegistry;
     private readonly QuotedLiteralRegistry quotedLiteralRegistry;
+    private readonly ConstantCatalog constants;
     private bool inputBoundBody;
 
     internal BindingSourceMap Sources { get; }
@@ -33,11 +34,12 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
         FunctionBinderRegistry functionBinders,
         ITypeRegistry typeRegistry,
         bool trackSources,
-        QuotedLiteralRegistry? quotedLiteralRegistry = null)
+        QuotedLiteralRegistry? quotedLiteralRegistry = null,
+        ConstantCatalog? constants = null)
         => (this.implementationRegistries, this.functionBinders, this.typeRegistry,
-            this.quotedLiteralRegistry, Sources) =
+            this.quotedLiteralRegistry, this.constants, Sources) =
             (implementationRegistries.ToArray(), functionBinders, typeRegistry,
-                quotedLiteralRegistry ?? QuotedLiteralRegistry.Default, new(trackSources));
+                quotedLiteralRegistry ?? QuotedLiteralRegistry.Default, constants ?? ConstantCatalog.Default, new(trackSources));
 
     TypeDescriptor IFunctionBindingContext.ResolveType(string name)
         => typeRegistry.Resolve(name);
@@ -424,8 +426,12 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
     private IParameter BindValue(ValueSyntax syntax)
         => Sources.Add(BindValueCore(syntax), syntax);
 
+    private object BindConstant(ConstantReferenceSyntax syntax)
+        => constants.Resolve(syntax.Name) ?? throw new BindingException($"Undefined constant '{syntax.Name}'.");
+
     private IParameter BindValueCore(ValueSyntax syntax) => syntax switch
     {
+        ConstantReferenceSyntax constant => new LiteralParameter(BindConstant(constant)),
         VariableSyntax variable => new VariableParameter(variable.Name),
         IncomingValueSyntax => new IncomingValueParameter(),
         RecordAccessSyntax access => BindRecordAccessParameter(access),
@@ -538,6 +544,7 @@ internal sealed class ExpressifBinder : IFunctionBindingContext
 
     private object BindIntervalBoundValue(ValueSyntax syntax) => syntax switch
     {
+        ConstantReferenceSyntax constant => BindConstant(constant),
         NumericLiteralSyntax numeric => numeric.Value,
         DateLiteralSyntax date => date.Value,
         DateTimeLiteralSyntax dateTime => dateTime.Value,

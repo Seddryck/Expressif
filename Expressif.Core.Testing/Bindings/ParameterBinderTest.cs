@@ -7,6 +7,20 @@ public class ParameterBinderTest
     private static ExpressifBinder Binder { get; } = ExpressifBinderFactory.Create();
 
     [Test]
+    public void Bind_NamedConstants_CapturesLiteralValues()
+    {
+        Assert.That(Binder.BindParameter(ExpressionParser.Parse("@!pi")),
+            Is.EqualTo(new LiteralParameter(3.1415926535897932384626433833m)));
+        Assert.That(Binder.BindParameter(ExpressionParser.Parse("@!e")),
+            Is.EqualTo(new LiteralParameter(2.7182818284590452353602874714m)));
+    }
+
+    [Test]
+    public void Bind_UndefinedConstant_ReportsName()
+        => Assert.That(() => Binder.BindParameter(ExpressionParser.Parse("@!missing")),
+            Throws.TypeOf<BindingException>().With.Message.Contains("Undefined constant 'missing'"));
+
+    [Test]
     public void Bind_LiteralSyntax_PreservesTypedValues()
     {
         Assert.Multiple(() =>

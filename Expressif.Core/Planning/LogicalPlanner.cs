@@ -11,11 +11,16 @@ public sealed class LogicalPlanner
 {
     private readonly ILogicalPlanningContext context;
     private readonly QuotedLiteralRegistry quotedLiterals;
+    private readonly ConstantCatalog constants;
 
     public LogicalPlanner(ILogicalPlanningContext context, QuotedLiteralRegistry? quotedLiterals = null)
-        => (this.context, this.quotedLiterals) = (
+        : this(context, quotedLiterals, ConstantCatalog.Default) { }
+
+    internal LogicalPlanner(ILogicalPlanningContext context, QuotedLiteralRegistry? quotedLiterals, ConstantCatalog constants)
+        => (this.context, this.quotedLiterals, this.constants) = (
             context ?? throw new ArgumentNullException(nameof(context)),
-            quotedLiterals ?? QuotedLiteralRegistry.Default);
+            quotedLiterals ?? QuotedLiteralRegistry.Default,
+            constants);
 
     public LogicalPlan Build(RootExpressionSyntax syntax)
     {
@@ -500,6 +505,8 @@ public sealed class LogicalPlanner
 
     private LogicalValue PlanValue(ValueSyntax syntax) => syntax switch
     {
+        ConstantReferenceSyntax constant => Literal(constants.Resolve(constant.Name)
+            ?? throw Error($"Undefined constant '{constant.Name}'.", constant)),
         VariableSyntax variable => PlanVariable(variable.Name),
         IncomingValueSyntax => PlanIncoming(),
         RecordAccessSyntax access => PlanRecordAccessValue(access),
