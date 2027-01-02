@@ -102,8 +102,27 @@ precision and scale. The translator tracks fractional digits from integer input.
 For decimal or numeric input the logical schema lacks a physical scale, so
 fractional multiplication reserves 28 decimal places, leaving ten integral
 digits. This also applies to multiplication by a fractional reciprocal. Wider
-products can overflow. Explicit casts, computed arguments and arithmetic
-predicates such as `is-even` are outside the supported function set.
+products can overflow. Explicit casts and computed arguments are unsupported.
+
+## Arithmetic predicates
+
+Each predicate tests the numeric pipeline value for the current row. The translator
+binds numeric literal arguments once. All four predicates return false for null
+before any following negation. Use them with exact integer or decimal inputs.
+Translation rejects a preceding Float64 step even when approximation is enabled,
+because rounding can change a remainder test.
+
+| Predicate | Condition |
+| --- | --- |
+| `is-even` | Remainder on division by two is zero. |
+| `is-odd` | Remainder on division by two is nonzero, including for fractional inputs such as 1.5. |
+| `is-divisible-by(3)` | Remainder on division by the given divisor is zero. |
+| `has-remainder(3, -1)` | Signed remainder equals the second argument. A nonzero remainder takes the sign of the input. |
+
+For example, `.amount | has-remainder(-3, -1)` matches -4 and rejects 4.
+The aliases `even`, `odd`, `divisible-by` and `modulo` use the same bindings.
+Expressif throws for a zero divisor on non-null input, so Polars translation
+rejects zero divisors up front.
 
 ## Execution capabilities
 
@@ -111,6 +130,7 @@ predicates such as `is-even` are outside the supported function set.
 | --- | --- |
 | Projection and aliases | One declared field path per binding, including named struct members. Select assigns the output alias. Wildcards and regex selectors are rejected. |
 | Scalar functions | Record field access and the arithmetic functions above. Named definitions are unsupported. |
+| Arithmetic predicates | Parity, divisibility and signed remainder tests on exact numeric inputs with literal arguments. |
 | Numeric promotion | Integer, decimal or numeric columns with exact integral or decimal storage. Greater-than and less-than bind a decimal reference literal. Use values whose common scale and precision fit Polars Decimal128. Approximate arithmetic requires explicit opt-in. |
 | Boolean and null logic | Comparisons yield false for null before subsequent predicates. is-true and is-false both yield false on a null Boolean. is-null supports non-text scalar fields. Expressif also recognizes a special text marker, so text null tests are rejected. |
 | Text and temporal | Text, date and datetime pass through unchanged. No text transformations, temporal arithmetic, timezone conversion or casts. |

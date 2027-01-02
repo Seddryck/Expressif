@@ -67,7 +67,7 @@ public static class PolarsTranslator
                 throw new NotSupportedException($"Unsupported pipeline step {index + 1}.");
             if (call.Function.Kind == "predicate")
             {
-                var predicate = BindPredicate(call, type);
+                var predicate = BindPredicate(call, type, approximate);
                 steps.Add((value, _) => predicate(value));
                 type = "boolean";
             }
@@ -100,7 +100,7 @@ public static class PolarsTranslator
         return new PolarsTranslation(column, steps, output, approximate);
     }
 
-    private static Func<Expr, Expr> BindPredicate(LogicalCall call, string type)
+    private static Func<Expr, Expr> BindPredicate(LogicalCall call, string type, bool approximate)
     {
         var op = call.Function.CanonicalName;
         if (call.Arguments.Count == 0)
@@ -130,6 +130,14 @@ public static class PolarsTranslator
                 // Expressif comparisons return false for null before any following negation.
                 return comparison.FillNull(false);
             };
+        }
+
+        if (type is "integer" or "numeric" or "decimal" &&
+            op is "numeric::is-even" or "numeric::is-odd" or "numeric::is-divisible-by" or "numeric::has-remainder")
+        {
+            if (approximate)
+                throw new NotSupportedException($"Predicate '{op}' requires exact numeric input.");
+            return ArithmeticPredicate.Bind(call);
         }
 
         throw new NotSupportedException($"Unsupported predicate '{op}' or operands for '{type}'.");
