@@ -1,0 +1,15 @@
+suite: numeric
+kind: function
+operator: sin
+tests:
+  - id: sin.evaluate
+    cases:
+      - id: sin.evaluate.numeric.1
+        value: 1
+        expected: 0.8414709848078965
+      - id: sin.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: sin.evaluate.numeric.null
+        value: (null)
+        expected:

@@ -83,6 +83,18 @@ public class ExpressionParserTest
         });
     }
 
+    [Test]
+    public void Parse_Atan2_PreservesLiteralsFieldsAndCallOffsets()
+    {
+        const string source = "{atan2 := \"atan2(1)\"} | .atan2 | atan2(1) | atan2(-1)";
+        var syntax = ExpressionParser.Parse(source);
+        var calls = DescendantsAndSelf(syntax).OfType<FunctionCallSyntax>().ToArray();
+
+        Assert.That(syntax.Text, Does.StartWith("{atan2 := \"atan2(1)\"} | .atan2 | "));
+        Assert.That(calls.Select(call => source.Substring(call.Span.Start, call.Span.Length)),
+            Is.EqualTo(new[] { "atan2(1)", "atan2(-1)" }));
+    }
+
     private static IEnumerable<SyntaxNode> DescendantsAndSelf(SyntaxNode node)
         => new[] { node }.Concat(node.Children.SelectMany(DescendantsAndSelf));
 }

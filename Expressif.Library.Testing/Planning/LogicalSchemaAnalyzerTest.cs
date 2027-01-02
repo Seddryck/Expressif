@@ -5,6 +5,29 @@ namespace Expressif.Testing.Planning;
 
 public class LogicalSchemaAnalyzerTest
 {
+    [TestCase("sin")]
+    [TestCase("cos")]
+    [TestCase("tan")]
+    [TestCase("asin")]
+    [TestCase("acos")]
+    [TestCase("atan")]
+    [TestCase("atan2(-1)")]
+    [TestCase("to-radians")]
+    [TestCase("to-degrees")]
+    [TestCase("sinh")]
+    [TestCase("cosh")]
+    [TestCase("tanh")]
+    [TestCase("asinh")]
+    [TestCase("acosh")]
+    [TestCase("atanh")]
+    public void Analyze_Trigonometry_RequiresAndReturnsNumeric(string expression)
+    {
+        var analysis = Analyze(expression);
+        Assert.That(analysis.Input, Is.EqualTo(new ScalarLogicalSchema("numeric")));
+        Assert.That(analysis.Output, Is.EqualTo(analysis.Input));
+        Assert.That(analysis.Completeness, Is.EqualTo(SchemaAnalysisCompleteness.Known));
+    }
+
     [TestCase("unix-to-datetime", "numeric", "datetime")]
     [TestCase("datetime-to-unix", "temporal", "numeric")]
     [TestCase("length-of-year", "temporal", "integer")]

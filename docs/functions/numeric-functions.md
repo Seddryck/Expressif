@@ -19,11 +19,20 @@ Reference documentation for Expressif functions in the `numeric` scope.
 | Name | Overview |
 |:-----|:---------|
 | [`absolute`]({{ '/functions/numeric/arithmetic/absolute/' | relative_url }}) | Returns the absolute value of the argument value. |
+| [`acos`]({{ '/functions/numeric/trigonometry/acos/' | relative_url }}) | Returns the inverse cosine of the input in radians. |
+| [`acosh`]({{ '/functions/numeric/trigonometry/acosh/' | relative_url }}) | Returns the inverse hyperbolic cosine of the input. |
 | [`add`]({{ '/functions/numeric/arithmetic/add/' | relative_url }}) | Returns the sum of the input value and the parameter value. |
+| [`asin`]({{ '/functions/numeric/trigonometry/asin/' | relative_url }}) | Returns the inverse sine of the input in radians. |
+| [`asinh`]({{ '/functions/numeric/trigonometry/asinh/' | relative_url }}) | Returns the inverse hyperbolic sine of the input. |
+| [`atan`]({{ '/functions/numeric/trigonometry/atan/' | relative_url }}) | Returns the inverse tangent of the input in radians. |
+| [`atan2`]({{ '/functions/numeric/trigonometry/atan2/' | relative_url }}) | Returns the angle in radians from the positive horizontal axis to the point (x, y). |
+| [`atanh`]({{ '/functions/numeric/trigonometry/atanh/' | relative_url }}) | Returns the inverse hyperbolic tangent of the input. |
 | [`bucket`]({{ '/functions/numeric/classification/bucket/' | relative_url }}) | Classifies a numeric value into an equal-width bucket within a half-open interval. Returns `null` when the value is outside the interval or the bucket configuration is invalid. |
 | [`bucket-with-outliers`]({{ '/functions/numeric/classification/bucket-with-outliers/' | relative_url }}) | Classifies a numeric value into an equal-width bucket, using additional buckets for values below and above the configured interval. Returns `null` when the bucket configuration is invalid. |
 | [`ceiling`]({{ '/functions/numeric/rounding/ceiling/' | relative_url }}) | Returns the smallest integer greater than or equal to the argument number. |
 | [`clip`]({{ '/functions/numeric/rounding/clip/' | relative_url }}) | Returns the value of an argument number, unless it is smaller than min, in which case it returns min, or greater than max, in which case it returns max. |
+| [`cos`]({{ '/functions/numeric/trigonometry/cos/' | relative_url }}) | Returns the cosine of the input angle in radians. |
+| [`cosh`]({{ '/functions/numeric/trigonometry/cosh/' | relative_url }}) | Returns the hyperbolic cosine of the input. |
 | [`cube-power`]({{ '/functions/numeric/arithmetic/cube-power/' | relative_url }}) | Returns the the numeric argument value raised to the cube power. |
 | [`cube-root`]({{ '/functions/numeric/arithmetic/cube-root/' | relative_url }}) | Returns cube root of the numeric argument value. |
 | [`decrement`]({{ '/functions/numeric/arithmetic/decrement/' | relative_url }}) | Returns the argument number decremented of one unit. |
@@ -47,6 +56,12 @@ Reference documentation for Expressif functions in the `numeric` scope.
 | [`power`]({{ '/functions/numeric/arithmetic/power/' | relative_url }}) | Returns the the numeric argument value raised to the power specified by the parameter value. |
 | [`round`]({{ '/functions/numeric/rounding/round/' | relative_url }}) | Returns the value of an argument number to the specified number of fractional digits. |
 | [`sign`]({{ '/functions/numeric/arithmetic/sign/' | relative_url }}) | Returns an integer that indicates the sign of the argument value. It returns -1 if the value is strictly negative, 0 if the value is 0 and 1 if the value is strictly positive. |
+| [`sin`]({{ '/functions/numeric/trigonometry/sin/' | relative_url }}) | Returns the sine of the input angle in radians. |
+| [`sinh`]({{ '/functions/numeric/trigonometry/sinh/' | relative_url }}) | Returns the hyperbolic sine of the input. |
 | [`square-power`]({{ '/functions/numeric/arithmetic/square-power/' | relative_url }}) | Returns the the numeric argument value raised to the square power. |
 | [`square-root`]({{ '/functions/numeric/arithmetic/square-root/' | relative_url }}) | Returns square root of the numeric argument value. |
 | [`subtract`]({{ '/functions/numeric/arithmetic/subtract/' | relative_url }}) | Returns the difference between the argument number and the parameter value. |
+| [`tan`]({{ '/functions/numeric/trigonometry/tan/' | relative_url }}) | Returns the tangent of the input angle in radians. |
+| [`tanh`]({{ '/functions/numeric/trigonometry/tanh/' | relative_url }}) | Returns the hyperbolic tangent of the input. |
+| [`to-degrees`]({{ '/functions/numeric/trigonometry/to-degrees/' | relative_url }}) | Returns the input angle converted from radians to degrees. |
+| [`to-radians`]({{ '/functions/numeric/trigonometry/to-radians/' | relative_url }}) | Returns the input angle converted from degrees to radians. |

@@ -1,0 +1,18 @@
+suite: numeric
+kind: function
+operator: to-radians
+tests:
+  - id: to-radians.evaluate
+    cases:
+      - id: to-radians.evaluate.numeric.180
+        value: 180
+        expected: 3.141592653589793
+      - id: to-radians.evaluate.numeric.negative-90
+        value: -90
+        expected: -1.5707963267948966
+      - id: to-radians.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: to-radians.evaluate.numeric.null
+        value: (null)
+        expected:

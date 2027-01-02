@@ -1,0 +1,51 @@
+suite: numeric
+kind: function
+operator: atan2
+tests:
+  - id: atan2.evaluate
+    cases:
+      - id: atan2.evaluate.numeric.first-quadrant
+        value: 1
+        parameters:
+          - 1
+        expected: 0.7853981633974483
+      - id: atan2.evaluate.numeric.second-quadrant
+        value: 1
+        parameters:
+          - -1
+        expected: 2.356194490192345
+      - id: atan2.evaluate.numeric.third-quadrant
+        value: -1
+        parameters:
+          - -1
+        expected: -2.356194490192345
+      - id: atan2.evaluate.numeric.fourth-quadrant
+        value: -1
+        parameters:
+          - 1
+        expected: -0.7853981633974483
+      - id: atan2.evaluate.numeric.negative-axis
+        value: 0
+        parameters:
+          - -1
+        expected: 3.141592653589793
+      - id: atan2.evaluate.numeric.vertical-axis
+        value: 1
+        parameters:
+          - 0
+        expected: 1.5707963267948966
+      - id: atan2.evaluate.numeric.origin
+        value: 0
+        parameters:
+          - 0
+        expected:
+      - id: atan2.evaluate.numeric.null-x
+        value: 1
+        parameters:
+          - (null)
+        expected:
+      - id: atan2.evaluate.numeric.null-y
+        value: (null)
+        parameters:
+          - 1
+        expected:

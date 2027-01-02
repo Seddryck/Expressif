@@ -1,0 +1,15 @@
+suite: numeric
+kind: function
+operator: cos
+tests:
+  - id: cos.evaluate
+    cases:
+      - id: cos.evaluate.numeric.1
+        value: 1
+        expected: 0.5403023058681398
+      - id: cos.evaluate.numeric.0
+        value: 0
+        expected: 1
+      - id: cos.evaluate.numeric.null
+        value: (null)
+        expected:

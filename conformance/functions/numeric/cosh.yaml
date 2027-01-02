@@ -1,0 +1,21 @@
+suite: numeric
+kind: function
+operator: cosh
+tests:
+  - id: cosh.evaluate
+    cases:
+      - id: cosh.evaluate.numeric.1
+        value: 1
+        expected: 1.5430806348152437
+      - id: cosh.evaluate.numeric.0
+        value: 0
+        expected: 1
+      - id: cosh.evaluate.numeric.68
+        value: 68
+        expected:
+      - id: cosh.evaluate.numeric.1000
+        value: 1000
+        expected:
+      - id: cosh.evaluate.numeric.null
+        value: (null)
+        expected:

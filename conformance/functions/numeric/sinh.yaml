@@ -1,0 +1,21 @@
+suite: numeric
+kind: function
+operator: sinh
+tests:
+  - id: sinh.evaluate
+    cases:
+      - id: sinh.evaluate.numeric.1
+        value: 1
+        expected: 1.1752011936438014
+      - id: sinh.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: sinh.evaluate.numeric.68
+        value: 68
+        expected:
+      - id: sinh.evaluate.numeric.negative-1000
+        value: -1000
+        expected:
+      - id: sinh.evaluate.numeric.null
+        value: (null)
+        expected:

@@ -1,0 +1,18 @@
+suite: numeric
+kind: function
+operator: asinh
+tests:
+  - id: asinh.evaluate
+    cases:
+      - id: asinh.evaluate.numeric.1
+        value: 1
+        expected: 0.881373587019543
+      - id: asinh.evaluate.numeric.0
+        value: 0
+        expected: 0
+      - id: asinh.evaluate.numeric.negative-1
+        value: -1
+        expected: -0.881373587019543
+      - id: asinh.evaluate.numeric.null
+        value: (null)
+        expected:
