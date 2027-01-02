@@ -82,7 +82,7 @@ public static class PolarsTranslator
                     continue;
                 }
 
-                var arithmetic = ArithmeticTranslation.Bind(call, approximate, scale);
+                var arithmetic = RoundingTranslation.TryBind(call, scale) ?? ArithmeticTranslation.Bind(call, approximate, scale);
                 if (arithmetic.Approximate && !allowApproximateArithmetic)
                     throw new NotSupportedException($"'{call.Function.CanonicalName}' requires allowApproximateArithmetic for Float64 execution.");
                 approximate |= arithmetic.Approximate;
@@ -99,6 +99,10 @@ public static class PolarsTranslator
             throw new NotSupportedException($"Analysis does not establish a '{type}' result.");
         return new PolarsTranslation(column, steps, output, approximate);
     }
+
+    internal static decimal NumericLiteral(LogicalArgument argument, string name)
+        => argument is { IsSpread: false, Value: LogicalLiteral { Type: "decimal", Value: decimal number } } && argument.Parameter.Name == name
+            ? number : throw new NotSupportedException($"Expected a numeric literal for '{name}'.");
 
     private static Func<Expr, Expr> BindPredicate(LogicalCall call, string type, bool approximate)
     {

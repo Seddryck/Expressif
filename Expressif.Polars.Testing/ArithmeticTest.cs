@@ -126,7 +126,6 @@ public class ArithmeticTest
     [TestCase("add(.value)")]
     [TestCase("add(1, 1.5)")]
     [TestCase("greatest-common-divisor(1.1)")]
-    [TestCase("round(2)")]
     public void Translate_UnsupportedArithmetic_RejectsCall(string pipeline)
         => Assert.That(() => Bind(pipeline, true), Throws.TypeOf<NotSupportedException>());
 

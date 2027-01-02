@@ -104,6 +104,23 @@ fractional multiplication reserves 28 decimal places, leaving ten integral
 digits. This also applies to multiplication by a fractional reciprocal. Wider
 products can overflow. Explicit casts and computed arguments are unsupported.
 
+## Rounding
+
+All five functions in `numeric/rounding` run as native Polars expressions.
+Each uses the current row's pipeline value and preserves nulls. The translator
+binds literal arguments once. Rounding an exact input keeps decimal arithmetic.
+If an earlier step used Float64, the binding still reports approximation.
+
+| Function | Behavior |
+| --- | --- |
+| `ceiling`, `floor` | Round toward positive and negative infinity respectively. For -1.2 the results are -1 and -2. |
+| `integer`, `round(0)` | Round to the nearest integer, with ties going to the even integer. Both 1.5 and 2.5 become 2. |
+| `round(2)` | Round to the requested fractional precision using ties to even. The digits literal must be an integer from 0 through 28. |
+| `clip(-1.25, 2.5)` | Return the lower bound if the input is below it, otherwise the upper bound if the input exceeds it. All other inputs pass through. The lower bound is checked first even when bounds are reversed. |
+
+For example, `.amount | round(2) | greater-than(1.24)` returns false for 1.245
+and true for 1.255. The `numeric-to-` aliases resolve to the same functions.
+
 ## Arithmetic predicates
 
 Each predicate tests the numeric pipeline value for the current row. The translator
@@ -129,7 +146,7 @@ rejects zero divisors up front.
 | Feature | Supported behavior and limits |
 | --- | --- |
 | Projection and aliases | One declared field path per binding, including named struct members. Select assigns the output alias. Wildcards and regex selectors are rejected. |
-| Scalar functions | Record field access and the arithmetic functions above. Named definitions are unsupported. |
+| Scalar functions | Record field access and the arithmetic and rounding functions above. Named definitions are unsupported. |
 | Arithmetic predicates | Parity, divisibility and signed remainder tests on exact numeric inputs with literal arguments. |
 | Numeric promotion | Integer, decimal or numeric columns with exact integral or decimal storage. Greater-than and less-than bind a decimal reference literal. Use values whose common scale and precision fit Polars Decimal128. Approximate arithmetic requires explicit opt-in. |
 | Boolean and null logic | Comparisons yield false for null before subsequent predicates. is-true and is-false both yield false on a null Boolean. is-null supports non-text scalar fields. Expressif also recognizes a special text marker, so text null tests are rejected. |

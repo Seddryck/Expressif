@@ -12,8 +12,8 @@ internal static class ArithmeticPredicate
         var (modulus, expected) = (op, call.Arguments) switch
         {
             ("numeric::is-even" or "numeric::is-odd", []) => (2m, 0m),
-            ("numeric::is-divisible-by", [var divisor]) => (Literal(divisor, "divisor"), 0m),
-            ("numeric::has-remainder", [var divisor, var remainder]) => (Literal(divisor, "modulus"), Literal(remainder, "remainder")),
+            ("numeric::is-divisible-by", [var divisor]) => (PolarsTranslator.NumericLiteral(divisor, "divisor"), 0m),
+            ("numeric::has-remainder", [var divisor, var remainder]) => (PolarsTranslator.NumericLiteral(divisor, "modulus"), PolarsTranslator.NumericLiteral(remainder, "remainder")),
             _ => throw new NotSupportedException($"Unsupported arguments for '{op}'."),
         };
         if (modulus == 0)
@@ -37,8 +37,4 @@ internal static class ArithmeticPredicate
             return signed.FillNull(false);
         };
     }
-
-    private static decimal Literal(LogicalArgument argument, string name)
-        => argument is { IsSpread: false, Value: LogicalLiteral { Type: "decimal", Value: decimal number } } && argument.Parameter.Name == name
-            ? number : throw new NotSupportedException($"Expected a numeric literal for '{name}'.");
 }
