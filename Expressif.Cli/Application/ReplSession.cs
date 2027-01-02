@@ -1,7 +1,6 @@
 using Expressif.Cli.Commands;
 using Expressif.Cli.Expressions;
 using Expressif.Cli.Configuration;
-using Expressif.Observability;
 
 namespace Expressif.Cli.Application;
 
@@ -62,8 +61,8 @@ internal sealed class ReplSession
                 ? trimmed
                 : trimmed[1..].TrimStart()
             : source;
-        using var observation = CliLineage.Create(code, "repl", configuration: configuration);
-        using var activation = observation?.Activate();
+        var settings = configuration ?? CliConfiguration.CreateDefault();
+        using var observation = settings.Extensions.Observe(new("repl", code, settings.Get));
         IExpression expression;
         try
         {

@@ -33,6 +33,7 @@ flowchart LR
 | `--input` / `-i` | Each occurrence supplies exactly one row. | Can be combined with `--batch`. |
 | `--batch` | Each direct element of one enumerable becomes a row. | Can be combined with `--input`. |
 | `--source` / `-s` | Rows are read from a CSV, JSON, or source-expression file. | Cannot be combined with `--input` or `--batch`. |
+| `--reader` | Select a registered reader for a file or stdin. | Cannot be combined with `--format`, `--input` or `--batch`. |
 | `--format` | Overrides source format detection with `csv` or `json`. | Requires `--source`. |
 | `--output` | Serializes results as `raw` or `json`. | Defaults to `raw`. |
 | `--raw` | Shortcut for `--output raw`. | Mutually exclusive with `--output`. |
@@ -42,6 +43,21 @@ flowchart LR
 | `--indent` | Uses 0–8 spaces or `tab` for pretty indentation. | Requires pretty output; defaults to 2 spaces. |
 
 At least one input mode is required.
+
+## Choose a named reader
+
+The standard CLI registers `pocket-csv`. Pass `--source` to read a file of any
+extension or omit it to read stdin. Both examples evaluate the expression once
+per row.
+
+```bash
+expressif run '.name | upper' --source people.data --reader pocket-csv
+printf 'name\nAda\nBob\n' | expressif run '.name | upper' --reader pocket-csv
+```
+
+Explicit selection uses double quotes and detects LF or CRLF from a bounded
+prefix. Use `--source-option` for dialect settings and `--scalar` for single-column
+values. Omitting `--reader` keeps the existing file defaults.
 
 ## Supply repeated inputs
 

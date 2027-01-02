@@ -1,18 +1,14 @@
-using System.Data;
 using System.Text.Json;
 using Expressif.Bindings;
 using Expressif.Cli.Commands;
 using Expressif.Cli.Expressions;
-using Expressif.Cli.Inputs;
 using Expressif.Serialization;
 using Expressif.Syntax;
-using PocketCsvReader;
 
 namespace Expressif.Cli.Infrastructure;
 
 internal sealed class SourceInfrastructure(
     IExpressionService expressions,
-    IInputValueParser values,
     IStrictUtf8TextReader textFiles)
 {
     public IEnumerable<object?> Normalize(object? sourceValue, string sourcePath, bool scalar = false)
@@ -75,44 +71,6 @@ internal sealed class SourceInfrastructure(
             throw new FormatException($"Invalid JSON syntax in '{sourcePath}': {exception.Message}", exception);
         }
     }
-
-    internal IDataReader OpenCsvDataReader(string sourcePath, IReadOnlyList<string> sourceOptions)
-    {
-        var stream = new FileStream(sourcePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        try
-        {
-            return CsvValueReader.OpenDataReader(stream, sourceOptions.Select(Parse).ToArray(), leaveOpen: false);
-        }
-        catch
-        {
-            stream.Dispose();
-            throw;
-        }
-    }
-
-    internal (CsvProfile Profile, bool HeadersAreRows) BuildCsvProfile(IReadOnlyList<string> options)
-        => new CsvSourceProfileBuilder().Build(options.Select(Parse).ToArray());
-
-    private CsvSourceOption Parse(string text)
-    {
-        var separator = text.IndexOf('=');
-        if (separator <= 0)
-            throw new FormatException($"Invalid source option '{text}'. Expected <name>=<value>.");
-
-        var name = text[..separator].Trim();
-        var suppliedValue = text[(separator + 1)..];
-        try
-        {
-            return new CsvSourceOption(name, values.ParseStrict(suppliedValue), suppliedValue);
-        }
-        catch (FormatException exception)
-        {
-            throw InvalidSourceOption(name, suppliedValue, exception.Message);
-        }
-    }
-
-    private static FormatException InvalidSourceOption(string name, string value, string reason)
-        => new($"Invalid CSV source option '{name}' with value '{value}': {reason}");
 
     private string ReadUtf8File(string sourcePath)
     {

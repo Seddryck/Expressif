@@ -20,6 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Expressif.Cli.Abstractions/Expressif.Cli.Abstractions.csproj" />
+    <ProjectReference Include="../Expressif.Readers/Expressif.Readers.csproj" />
     <ProjectReference Include="..\Expressif\Expressif.csproj" />
     <ProjectReference Include="..\Expressif.Serialization\Expressif.Serialization.csproj" />
     <ProjectReference Include="..\Expressif.OpenLineage\Expressif.OpenLineage.csproj" />

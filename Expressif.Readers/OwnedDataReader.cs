@@ -1,11 +1,7 @@
 using System.Data;
+using Expressif.Serialization;
 
-namespace Expressif.Serialization;
-
-internal interface IHeaderDataReader : IDataReader
-{
-    bool HeadersAreRows { get; }
-}
+namespace Expressif.Readers;
 
 internal sealed class OwnedDataReader(
     IDataReader inner,

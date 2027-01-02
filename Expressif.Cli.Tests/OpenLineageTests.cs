@@ -83,17 +83,20 @@ public class OpenLineageTests
         });
     }
 
-    [Test]
-    public async Task SourceFile_ReportsSingleRunForAllRowsWithKnownDataset()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SourceFile_ReportsSingleRunForAllRowsWithKnownDataset(bool explicitReader)
     {
-        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
-        File.WriteAllText(path, "[\"alice\",\"bob\"]");
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + (explicitReader ? ".data" : ".json"));
+        File.WriteAllText(path, explicitReader ? "name\nalice\nbob\n" : "[\"alice\",\"bob\"]");
         files.Add(path);
         using var backend = new Backend();
         Environment.SetEnvironmentVariable("OPENLINEAGE_URL", backend.Url);
         Environment.SetEnvironmentVariable("OPENLINEAGE_ENDPOINT", "custom/events");
         var receiving = backend.ReceiveAsync(2);
-        var result = await InvokeAsync("run", "upper", "--source", path);
+        var result = explicitReader
+            ? await InvokeAsync("run", "upper", "--source", path, "--reader", "pocket-csv", "--scalar")
+            : await InvokeAsync("run", "upper", "--source", path);
         var events = await receiving;
         using var document = JsonDocument.Parse(events[0]);
         var dataset = document.RootElement.GetProperty("inputs")[0];

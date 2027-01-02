@@ -47,9 +47,9 @@ What changes is the value supplied to that evaluation.
 
 | Mode | How to select it | Input to the expression |
 |:--|:--|:--|
-| Closed | Do not provide `--input` or `--source`. | No incoming value. |
+| Closed | Omit `--input`, `--source` and `--reader`. | No incoming value. |
 | Explicit value | Provide `--input` or `-i`. | One parsed CLI value. |
-| Complete source | Provide `--source` or `-s`. | One array containing all source rows. |
+| Complete source | Provide `--source` or select a `--reader` for stdin. | One array containing all source rows. |
 | Collected documents | Provide `--collect` with one or more `--source` options. | One array containing each complete JSON document root. |
 
 ## Evaluate a closed expression
@@ -103,9 +103,18 @@ flowchart LR
     C --> D[One result]
 ```
 
-`--source` and `--input` cannot be combined. `--scalar` requires `--source` and a tabular source with exactly one column.
+`--source` and `--input` cannot be combined. `--scalar` requires a tabular source with exactly one column.
 
-CSV files are read as tabular data. Other file extensions are interpreted as strict UTF-8 Expressif source expressions; the source expression must be closed and return an enumerable value or `IDataReader`.
+Use `--reader pocket-csv` to read a file with any extension or omit `--source` to
+consume stdin. The following command returns `2`.
+
+```bash
+printf 'name\nAda\nBob\n' | expressif evaluate cardinality --reader pocket-csv
+```
+
+A named reader can accept repeated `--source-option` settings. It cannot be
+combined with `--input` or `--collect`. Without explicit selection, the file
+extension determines whether to read CSV, JSON or a closed Expressif source expression.
 
 See [Run expressions over input data](run-input-data.md) for CSV profiles and for evaluating once per source row.
 

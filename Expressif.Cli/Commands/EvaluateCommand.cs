@@ -5,7 +5,6 @@ using Expressif.Cli.Infrastructure;
 using Expressif.Cli.Inputs;
 using Expressif.Serialization;
 using Expressif.Values;
-using Expressif.Observability;
 
 namespace Expressif.Cli.Commands;
 
@@ -45,12 +44,13 @@ internal static class EvaluateCommand
         command.Options.Add(pretty);
         command.Options.Add(compact);
         command.Options.Add(indent);
-        command.SetAction(result => Execute(result, handler, textFiles, configuration ?? CliConfiguration.CreateDefault(), expression, input, source, collect, scalar, sourceOptions,
-            file, plan, output, raw, outputStyle, pretty, compact, indent));
+        command.SetAction((result, token) => Task.FromResult(Execute(result, token, handler, textFiles,
+            configuration ?? CliConfiguration.CreateDefault(), expression, input, source, collect, scalar,
+            sourceOptions, file, plan, output, raw, outputStyle, pretty, compact, indent)));
         return command;
     }
 
-    private static int Execute(ParseResult result, EvaluateHandler handler, IStrictUtf8TextReader textFiles, CliConfiguration configuration,
+    private static int Execute(ParseResult result, CancellationToken cancellationToken, EvaluateHandler handler, IStrictUtf8TextReader textFiles, CliConfiguration configuration,
         Argument<string?> expression, Option<string?> input, Option<string[]> source, Option<bool> collect,
         Option<bool> scalar, Option<string[]> sourceOptions, Option<string?> file, Option<string?> plan,
         Option<ValueSerializationFormat?> output, Option<bool> raw,
@@ -60,6 +60,17 @@ internal static class EvaluateCommand
         var hasSource = result.GetResult(source) is not null;
         var sourcePaths = result.GetValue(source) ?? [];
         var collectionRequested = result.GetValue(collect);
+        Abstractions.CliSource? provider;
+        try
+        {
+            provider = configuration.Extensions.Bind(result, new(sourcePaths.FirstOrDefault(), null,
+                result.GetValue(sourceOptions) ?? [], hasInput, false, collectionRequested, result.GetValue(scalar), cancellationToken));
+            hasSource |= provider is not null;
+        }
+        catch (FormatException exception)
+        {
+            return WriteError(exception.Message, ExitCodes.InvalidExpressionOrInput);
+        }
         var optionError = ValidateOptions(result, hasInput, hasSource, sourcePaths.Length, collectionRequested,
             result.GetValue(scalar), result.GetResult(sourceOptions) is not null);
         if (optionError is not null)
@@ -74,18 +85,19 @@ internal static class EvaluateCommand
 
         var kind = ResolveInputKind(hasInput, hasSource);
         var request = new EvaluateRequest(expressionSource, kind, result.GetValue(input), sourcePaths,
-            result.GetValue(sourceOptions) ?? [], result.GetValue(scalar), collectionRequested);
+            result.GetValue(sourceOptions) ?? [], result.GetValue(scalar), collectionRequested, provider, cancellationToken);
         if (!ConfiguredOutput.TryResolve(configuration, "evaluate",
                 result.GetValue(output), result.GetValue(raw), result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent),
                 out var serializer, out var formatting, out var outputError))
             return WriteError(outputError!, ExitCodes.InvalidExpressionOrInput);
-        return ExecuteObserved(handler, request, serializer, formatting, configuration);
+        return ExecuteObserved(handler, request, serializer, formatting, configuration, result);
     }
 
-    private static int ExecuteObserved(EvaluateHandler handler, EvaluateRequest request, IValueSerializer serializer, ValueFormattingOptions formatting, CliConfiguration configuration)
+    private static int ExecuteObserved(EvaluateHandler handler, EvaluateRequest request, IValueSerializer serializer, ValueFormattingOptions formatting,
+        CliConfiguration configuration, ParseResult arguments)
     {
-        using var observation = CliLineage.Create(request.Source.Text, "evaluate", request.SourcePaths.Count > 0 ? request.SourcePaths[0] : null, configuration: configuration);
-        using var activation = observation?.Activate();
+        using var observation = configuration.Extensions.Observe(new("evaluate", request.Source.Text, configuration.Get,
+            request.SourcePaths.FirstOrDefault(), Reader: request.Provider?.Name, Arguments: arguments));
         var exitCode = WriteResult(handler.Execute(request), request.Source, serializer, formatting);
         if (exitCode == ExitCodes.Success)
             observation?.Complete();

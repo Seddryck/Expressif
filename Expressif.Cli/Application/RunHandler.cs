@@ -7,7 +7,6 @@ using Expressif.Cli.Infrastructure;
 using Expressif.Serialization;
 using Expressif.Syntax;
 using Expressif.Values;
-using Expressif.Observability;
 
 namespace Expressif.Cli.Application;
 
@@ -31,16 +30,18 @@ internal sealed record RunRequest(
     ValueFormat? OutputStyle = null,
     bool Pretty = false,
     bool Compact = false,
-    string? Indent = null);
+    string? Indent = null,
+    Abstractions.CliSource? Provider = null,
+    System.CommandLine.ParseResult? Arguments = null,
+    CancellationToken CancellationToken = default);
 
 internal sealed class RunHandler(
     IExpressionService expressions,
     IInputValueParser values,
     IStrictUtf8TextReader textFiles,
-    SourcePipeline sources,
-    CliConfiguration? configuration = null)
+    SourcePipeline sources)
 {
-    public int Execute(RunRequest request)
+    public int Execute(RunRequest request, CliConfiguration settings)
     {
         var requestError = RunRequestValidator.Validate(request);
         if (requestError is not null)
@@ -49,7 +50,7 @@ internal sealed class RunHandler(
             return ExitCodes.InvalidExpressionOrInput;
         }
 
-        if (!ConfiguredOutput.TryResolve(configuration ?? CliConfiguration.CreateDefault(), "run",
+        if (!ConfiguredOutput.TryResolve(settings, "run",
                 request.Output, request.Raw, request.OutputStyle, request.Pretty, request.Compact, request.Indent,
                 out var serializer, out var formatting, out var outputError))
         {
@@ -67,10 +68,10 @@ internal sealed class RunHandler(
             return ExitCodes.InvalidExpressionOrInput;
         }
 
-        using var observation = CliLineage.Create(source.Text, "run", request.HasSource ? request.SourcePath : null, request.SourceFormat, configuration);
-        using var activation = observation?.Activate();
+        using var observation = settings.Extensions.Observe(new("run", source.Text, settings.Get,
+            request.SourcePath, request.SourceFormat?.ToString(), request.Provider?.Name, request.Arguments));
         var inputs = request.HasSource
-            ? sources.Read(request.SourcePath, request.SourceOptions, request.Scalar, request.SourceFormat)
+            ? sources.Read(request.SourcePath, request.SourceOptions, request.Scalar, request.SourceFormat, request.Provider, request.CancellationToken)
             : BuildInputSource(request).Read();
         var context = new Context();
         IExpression expression;

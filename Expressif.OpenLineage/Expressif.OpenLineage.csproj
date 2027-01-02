@@ -3,6 +3,7 @@
     <Description>OpenLineage execution reporting for Expressif.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../Expressif.Cli.Abstractions/Expressif.Cli.Abstractions.csproj" />
     <ProjectReference Include="..\Expressif\Expressif.csproj" />
   </ItemGroup>
   <ItemGroup>

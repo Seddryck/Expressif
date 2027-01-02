@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Stream-based readers for Expressif.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="PocketCsvReader" Version="2.36.34" />
+    <ProjectReference Include="../Expressif.Serialization/Expressif.Serialization.csproj" />
+    <ProjectReference Include="../Expressif.Cli.Abstractions/Expressif.Cli.Abstractions.csproj" />
+    <InternalsVisibleTo Include="Expressif.Cli.Tests" />
+    <InternalsVisibleTo Include="Expressif.Serialization.Testing" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="../README.md" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+</Project>
