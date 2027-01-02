@@ -5,6 +5,17 @@ namespace Expressif.Testing.Planning;
 
 public class LogicalSchemaAnalyzerTest
 {
+    [TestCase("unix-to-datetime", "numeric", "datetime")]
+    [TestCase("datetime-to-unix", "temporal", "numeric")]
+    [TestCase("length-of-year", "temporal", "integer")]
+    public void Analyze_TemporalFunction_RequiresInputAndInfersOutput(string expression, string input, string output)
+    {
+        var analysis = Analyze(expression);
+        Assert.That(analysis.Input, Is.EqualTo(new ScalarLogicalSchema(input)));
+        Assert.That(analysis.Output, Is.EqualTo(new ScalarLogicalSchema(output)));
+        Assert.That(analysis.Completeness, Is.EqualTo(SchemaAnalysisCompleteness.Known));
+    }
+
     [TestCase("remove-last-char")]
     [TestCase("remove-line-end")]
     [TestCase("replace-substring(\"a\", \"b\")")]

@@ -1,0 +1,43 @@
+suite: temporal
+kind: function
+operator: unix-to-datetime
+tests:
+  - id: unix-to-datetime.valid
+    cases:
+      - id: unix-to-datetime.valid.epoch
+        value: 0
+        expected: "1970-01-01T00:00:00"
+      - id: unix-to-datetime.valid.positive
+        value: 86401
+        expected: "1970-01-02T00:00:01"
+      - id: unix-to-datetime.valid.negative
+        value: -1
+        expected: "1969-12-31T23:59:59"
+      - id: unix-to-datetime.valid.fraction
+        value: 1.1234567
+        expected: "1970-01-01T00:00:01.1234567"
+      - id: unix-to-datetime.valid.before
+        value: -0.0000001
+        expected: "1969-12-31T23:59:59.9999999"
+      - id: unix-to-datetime.valid.minimum
+        value: -62135596800
+        expected: "0001-01-01T00:00:00"
+      - id: unix-to-datetime.valid.maximum
+        value: 253402300799.9999999
+        expected: "9999-12-31T23:59:59.9999999"
+  - id: unix-to-datetime.range
+    cases:
+      - id: unix-to-datetime.range.below
+        value: -62135596800.0000001
+        expected:
+      - id: unix-to-datetime.range.above
+        value: 253402300800
+        expected:
+  - id: unix-to-datetime.invalid
+    cases:
+      - id: unix-to-datetime.invalid.null
+        value: (null)
+        expected:
+      - id: unix-to-datetime.invalid.unsupported
+        value: true
+        expected:

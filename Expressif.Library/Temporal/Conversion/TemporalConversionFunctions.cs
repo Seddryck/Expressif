@@ -68,3 +68,32 @@ public sealed class DateTimeOffsetToUtcDateTime : Function<DateTimeOffset?, Date
 {
     public override DateTime? Evaluate(DateTimeOffset? value) => value?.UtcDateTime;
 }
+
+/// <summary>Converts seconds since 1970-01-01T00:00:00Z to a UTC date-time.</summary>
+[Function(prefix: "", aliases: ["unix-to-dateTime"], Name = "unix-to-datetime")]
+[Scope("temporal/conversion")]
+public sealed class UnixToDateTime : Function<decimal?, DateTime?>
+{
+    public override DateTime? Evaluate(decimal? value)
+    {
+        if (value is null or < -62135596800m or > 253402300799.9999999m)
+            return null;
+
+        return DateTime.UnixEpoch.AddTicks((long)(value.Value * TimeSpan.TicksPerSecond));
+    }
+}
+
+/// <summary>Returns the elapsed seconds since 1970-01-01T00:00:00Z, including fractional seconds.</summary>
+[Function(prefix: "", aliases: ["dateTime-to-unix"], Name = "datetime-to-unix")]
+[Scope("temporal/conversion")]
+public sealed class DateTimeToUnix : BaseTemporalFunction<decimal?>
+{
+    protected override object EvaluateDateTime(DateTime value)
+    {
+        var utc = value.Kind == DateTimeKind.Local ? value.ToUniversalTime() : value;
+        return (utc.Ticks - DateTime.UnixEpoch.Ticks) / (decimal)TimeSpan.TicksPerSecond;
+    }
+
+    protected override object EvaluateDateTimeOffset(DateTimeOffset value) => EvaluateDateTime(value.UtcDateTime);
+    protected override object? EvaluateUncasted(object value) => null;
+}

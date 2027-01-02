@@ -8564,6 +8564,44 @@
     "Behavior": "Offset-bearing input uses its local date and clock components."
   },
   {
+    "Name": "unix-to-datetime",
+    "IsPublic": true,
+    "Aliases": [
+      "unix-to-dateTime"
+    ],
+    "Scope": "temporal/conversion",
+    "Input": "numeric",
+    "Output": "date-time",
+    "Summary": "Converts seconds since 1970-01-01T00:00:00Z to a UTC date-time.",
+    "Parameters": [],
+    "Behavior": "Negative values precede the epoch. Fractions smaller than 100 nanoseconds are truncated toward zero. Returns null for null or unsupported input and for values outside the inclusive range -62135596800 to 253402300799.9999999 seconds.",
+    "Examples": [
+      "-1 | unix-to-datetime → #\"1969-12-31T23:59:59\""
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
+    "Name": "datetime-to-unix",
+    "IsPublic": true,
+    "Aliases": [
+      "dateTime-to-unix"
+    ],
+    "Scope": "temporal/conversion",
+    "Input": "date-time | datetimeoffset",
+    "Output": "numeric",
+    "Summary": "Returns the elapsed seconds since 1970-01-01T00:00:00Z, including fractional seconds.",
+    "Parameters": [],
+    "Behavior": "Treats date-times without a kind or offset as UTC. Converts local date-times and offset-bearing values to UTC before counting seconds. Preserves 100-nanosecond precision, including before the epoch. All representable UTC date-times fit. Null, unsupported values and dates outside years 1 through 9999 return null.",
+    "Examples": [
+      "#\"1970-01-01T01:00:01+01:00\" | datetime-to-unix → 1"
+    ],
+    "Schema": {
+      "Classification": "fixed"
+    }
+  },
+  {
     "Name": "datetime-to-date",
     "IsPublic": true,
     "Aliases": [
