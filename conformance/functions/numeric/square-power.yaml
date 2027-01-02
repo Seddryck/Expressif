@@ -31,3 +31,6 @@ tests:
       - id: square-power.valid.special.blank
         value: (blank)
         expected: 
+      - id: square-power.valid.numeric.exact-large-square
+        value: 123456789
+        expected: 15241578750190521

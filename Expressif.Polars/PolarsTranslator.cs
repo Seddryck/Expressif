@@ -23,7 +23,7 @@ public static class PolarsTranslator
         if (analyzed.Plan.Definitions.Count != 0 || items.Count == 0)
             throw new NotSupportedException("Expected a single field pipeline without definitions.");
 
-        var steps = new List<Func<Expr, Expr>>();
+        var steps = new List<Func<Expr, LazyFrame?, Expr>>();
         LogicalSchema declared = declaredInput;
         LogicalSchema inferred = analyzed.Analysis.Input;
         string? column = null;
@@ -46,7 +46,7 @@ public static class PolarsTranslator
             if (column is null)
                 column = name;
             else
-                steps.Add(value => value.Struct.Field(name));
+                steps.Add((value, _) => value.Struct.Field(name));
             index++;
         }
 
@@ -67,17 +67,27 @@ public static class PolarsTranslator
                 throw new NotSupportedException($"Unsupported pipeline step {index + 1}.");
             if (call.Function.Kind == "predicate")
             {
-                steps.Add(BindPredicate(call, type));
+                var predicate = BindPredicate(call, type);
+                steps.Add((value, _) => predicate(value));
                 type = "boolean";
             }
             else if (call.Function.Kind == "function" && type is "integer" or "numeric" or "decimal")
             {
+                if (!approximate && DecimalPower.Exponent(call) is { } exponent)
+                {
+                    var inputScale = scale;
+                    steps.Add((value, source) => DecimalPower.Apply(value, source, inputScale, exponent));
+                    scale = DecimalPower.ResultScale(inputScale, exponent);
+                    type = "numeric";
+                    continue;
+                }
+
                 var arithmetic = ArithmeticTranslation.Bind(call, approximate, scale);
                 if (arithmetic.Approximate && !allowApproximateArithmetic)
                     throw new NotSupportedException($"'{call.Function.CanonicalName}' requires allowApproximateArithmetic for Float64 execution.");
                 approximate |= arithmetic.Approximate;
                 scale = arithmetic.Scale ?? scale;
-                steps.Add(arithmetic.Apply);
+                steps.Add((value, _) => arithmetic.Apply(value));
                 type = "numeric";
             }
             else

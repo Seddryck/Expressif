@@ -14,6 +14,9 @@ public class ArithmeticTest
     [TestCase("numeric-to-add(2)")]
     [TestCase("greatest-common-divisor(17)")]
     [TestCase("lowest-common-multiple(17)")]
+    [TestCase("power(4)")]
+    [TestCase("square-power")]
+    [TestCase("cube-power")]
     [TestCase("add(2)")]
     [TestCase("subtract(1.25, 2)")]
     [TestCase("add(0.5, -2)")]
@@ -45,9 +48,9 @@ public class ArithmeticTest
     [TestCase("invert")]
     [TestCase("divide(3)")]
     [TestCase("percent-change(3)")]
-    [TestCase("power(4)")]
-    [TestCase("square-power")]
-    [TestCase("cube-power")]
+    [TestCase("divide(3) | square-power")]
+    [TestCase("divide(3) | cube-power")]
+    [TestCase("divide(3) | power(4)")]
     [TestCase("nth-root(3)")]
     [TestCase("nth-root(4)")]
     [TestCase("square-root")]
@@ -136,7 +139,7 @@ public class ArithmeticTest
         Assert.That(Project<int?, bool>(bound, values), Is.EqualTo(Expected(pipeline, values)));
     }
 
-    private static PolarsTranslation Bind(string pipeline, bool approximate = false, string type = "decimal")
+    internal static PolarsTranslation Bind(string pipeline, bool approximate = false, string type = "decimal")
     {
         var schema = new RecordLogicalSchema(new Dictionary<string, LogicalSchemaField>
         {
@@ -146,13 +149,13 @@ public class ArithmeticTest
         return PolarsTranslator.Translate(LogicalSchemaAnalyzer.AnalyzePlan(plan, schema), schema, approximate);
     }
 
-    private static object?[] Expected<T>(string pipeline, T[] values)
+    internal static object?[] Expected<T>(string pipeline, T[] values)
     {
         var expression = new ExpressionFactory(new ExpressionBinder()).Create(".value | " + pipeline);
         return values.Select(value => expression.Evaluate(new Dictionary<string, object?> { ["value"] = value })).ToArray();
     }
 
-    private static TResult[] Project<T, TResult>(PolarsTranslation bound, T[] values)
+    internal static TResult[] Project<T, TResult>(PolarsTranslation bound, T[] values)
     {
         using var input = Series.From("value", values);
         using var frame = DataFrame.FromColumns([input]);

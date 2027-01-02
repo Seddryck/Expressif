@@ -80,7 +80,22 @@ domain. Float64 overflow and invalid powers can produce infinity or NaN.
 | `add`, `subtract`, `increment`, `decrement`, `multiply`, `absolute`, `oppose`, `sign` | Exact arithmetic. The optional repetition count on add and subtract must fit Int32. |
 | `divide`, `percent-change` | Multiply by the decimal reciprocal when representable. Otherwise require Float64 opt-in. A zero divisor or previous value produces null. |
 | `greatest-common-divisor`, `lowest-common-multiple` | Use an Int32 literal and exact inputs. Fractional or out-of-range rows yield null. GCD of two zeros is null. The absolute operands must fit Int32. |
-| `invert`, `power`, `square-power`, `cube-power`, `square-root`, `cube-root`, `nth-root` | Require Float64 opt-in, except that a zero root degree always yields null. Inverting zero and taking an even root of a negative value yield null. |
+| `square-power`, `cube-power`, `power` | Decimal exponentiation by squaring for non-negative integer exponents. Negative or fractional exponents require Float64 opt-in. |
+| `invert`, `square-root`, `cube-root`, `nth-root` | Require Float64 opt-in, except that a zero root degree always yields null. Inverting zero and taking an even root of a negative value yield null. |
+
+For example, `.amount | square-power` and `.amount | power(2)` both yield
+`15241578750190521` for `123456789`. The Expressif runtime uses the same
+multiplication order. A zero exponent returns one for every non-null input,
+including zero. A null input remains null. Polars binds the exponent from the
+literal once and uses each row's pipeline value as the base.
+
+For decimal powers, `Select`, `Filter` and `CreateExpression(source)` can resolve
+the input scale from the lazy schema without reading rows into managed memory.
+The result scale is the input scale times the exponent, capped at 28.
+Without a source, `CreateExpression()` reserves 28 fractional digits for powers
+of unknown-scale decimals. Use the source overload for larger integral results.
+Exact agreement requires intermediate products representable at the chosen
+scale in both decimal types. Overflow and rounding outside this range can differ.
 
 Keep all exact intermediate results within .NET decimal and Polars Decimal128
 precision and scale. The translator tracks fractional digits from integer input.

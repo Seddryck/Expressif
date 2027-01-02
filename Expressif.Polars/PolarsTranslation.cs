@@ -8,9 +8,9 @@ namespace Expressif.Polars;
 public sealed class PolarsTranslation
 {
     private readonly string column;
-    private readonly IReadOnlyList<Func<Expr, Expr>> steps;
+    private readonly IReadOnlyList<Func<Expr, LazyFrame?, Expr>> steps;
 
-    internal PolarsTranslation(string column, IReadOnlyList<Func<Expr, Expr>> steps, ScalarLogicalSchema output, bool approximate)
+    internal PolarsTranslation(string column, IReadOnlyList<Func<Expr, LazyFrame?, Expr>> steps, ScalarLogicalSchema output, bool approximate)
         => (this.column, this.steps, Output, UsesApproximateArithmetic) = (column, steps, output, approximate);
 
     public ScalarLogicalSchema Output { get; }
@@ -19,13 +19,16 @@ public sealed class PolarsTranslation
     /// <value>True when the bound pipeline includes approximate arithmetic.</value>
     public bool UsesApproximateArithmetic { get; }
 
-    public Expr CreateExpression()
+    public Expr CreateExpression() => CreateExpression(null);
+
+    /// <summary>Uses the optional source schema to size decimal powers without collecting rows.</summary>
+    public Expr CreateExpression(LazyFrame? source)
     {
         var current = Col(column);
         foreach (var step in steps)
         {
             using var previous = current;
-            current = step(previous);
+            current = step(previous, source);
         }
         return current;
     }
@@ -34,7 +37,7 @@ public sealed class PolarsTranslation
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrWhiteSpace(alias);
-        using var expression = CreateExpression();
+        using var expression = CreateExpression(source);
         using var projection = expression.Alias(alias);
         return source.Select(projection);
     }
@@ -44,7 +47,7 @@ public sealed class PolarsTranslation
         ArgumentNullException.ThrowIfNull(source);
         if (Output.Type != "boolean")
             throw new NotSupportedException("A Polars filter requires a Boolean result.");
-        using var predicate = CreateExpression();
+        using var predicate = CreateExpression(source);
         return source.Filter(predicate);
     }
 }
