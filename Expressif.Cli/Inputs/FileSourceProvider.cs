@@ -17,20 +17,6 @@ internal interface IFileSourceProvider
     object? Open(string path, IReadOnlyList<string> options);
 }
 
-internal sealed class CsvFileSourceProvider(SourceInfrastructure infrastructure) : IFileSourceProvider
-{
-    public SourceFormat? Format => SourceFormat.Csv;
-
-    public bool CanOpen(string path)
-        => Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase);
-
-    public object? Open(string path, IReadOnlyList<string> options)
-    {
-        SourcePathValidator.Validate(path);
-        return infrastructure.OpenCsvDataReader(path, options);
-    }
-}
-
 internal sealed class JsonFileSourceProvider(SourceInfrastructure infrastructure) : IFileSourceProvider
 {
     public SourceFormat? Format => SourceFormat.Json;
@@ -63,14 +49,24 @@ internal sealed class ExpressionFileSourceProvider(SourceInfrastructure infrastr
 
 internal sealed class SourcePipeline(
     IReadOnlyList<IFileSourceProvider> providers,
-    SourceInfrastructure infrastructure)
+    SourceInfrastructure infrastructure,
+    Func<Stream>? standardInput = null)
 {
     public IEnumerable<object?> Read(
         string? sourcePath,
         IReadOnlyList<string> options,
         bool scalar = false,
-        SourceFormat? format = null)
+        SourceFormat? format = null,
+        Abstractions.CliSource? providerOverride = null,
+        CancellationToken cancellationToken = default)
     {
+        if (providerOverride is not null)
+        {
+            foreach (var row in ReadStream(providerOverride, sourcePath, scalar, cancellationToken))
+                yield return row;
+            yield break;
+        }
+
         var path = sourcePath ?? string.Empty;
         object? source;
         try
@@ -96,6 +92,39 @@ internal sealed class SourcePipeline(
 
         foreach (var row in infrastructure.Normalize(source, path, scalar))
             yield return row;
+    }
+
+    private IEnumerable<object?> ReadStream(Abstractions.CliSource provider, string? path, bool scalar, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var name = path ?? "standard input";
+        if (path is not null)
+            SourcePathValidator.Validate(path);
+        Stream? stream = null;
+        try
+        {
+            System.Data.IDataReader reader;
+            try
+            {
+                stream = path is null ? standardInput?.Invoke() ?? Console.OpenStandardInput() : File.OpenRead(path);
+                reader = provider.Open(stream);
+            }
+            catch (Exception exception) when (exception is not (FormatException or OutOfMemoryException))
+            {
+                throw new FormatException($"The source '{name}' could not be resolved: {exception.Message}", exception);
+            }
+
+            foreach (var row in infrastructure.Normalize(reader, name, scalar))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                yield return row;
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+        }
+        finally
+        {
+            stream?.Dispose();
+        }
     }
 
     public object?[] CollectJsonDocuments(IReadOnlyList<string> sourcePatterns)

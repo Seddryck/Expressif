@@ -124,7 +124,6 @@ public class InfrastructureCoverageTests
         IStrictUtf8TextReader? textFiles = null)
         => new(
             expressions ?? new FakeExpressionService(),
-            new CliInputValueParser(),
             textFiles ?? new FakeTextReader());
 
     private sealed class FakeExpressionService : IExpressionService
@@ -164,6 +163,5 @@ public class InfrastructureCoverageTests
     private sealed class ThrowingInputValueParser : IInputValueParser
     {
         public object? Parse(string text) => throw new FormatException("invalid syntax");
-        public object? ParseStrict(string text) => throw new FormatException("invalid syntax");
     }
 }

@@ -6,6 +6,58 @@ nav_order: 9
 permalink: /cli/configuration/
 ---
 
+## Manage extensions
+
+Use `expressif extension list` to see which extensions are registered and whether
+they are enabled. Both built-in extensions are enabled by default.
+
+| Identifier | Package | What disabling it does |
+| --- | --- | --- |
+| `readers` | `Expressif.Readers` | Removes `--reader` from help and parsing, and disables CSV input, including automatic detection. Native JSON input stays available. |
+| `openlineage` | `Expressif.OpenLineage` | Stops reporting for `evaluate`, `run` and REPL evaluations, even when a backend URL is set. |
+
+```bash
+expressif extension list
+expressif extension show readers
+expressif extension disable readers
+expressif extension enable readers
+```
+
+Each extension declares a stable, case-insensitive identifier. `show` displays
+the corresponding implementation type, assembly, version, default and effective
+state. Use the identifier for commands and configuration, even if a package
+changes its name. These commands manage extensions registered by the host.
+They do not install packages.
+
+### Persist an override
+
+Changes apply on the next invocation. Disabling an extension preserves its
+settings and you can still edit them with `config`. To disable OpenLineage while
+leaving the readers active, run `expressif extension disable openlineage` or
+edit the file shown by `expressif config path`. Use JSON booleans without quotes.
+
+```json
+{
+  "extensions": {
+    "readers": { "enabled": true },
+    "openlineage": { "enabled": false }
+  }
+}
+```
+
+The same overrides are available through the configuration commands. Unsetting
+an override restores the extension's default.
+
+```bash
+expressif config set extensions.openlineage.enabled false
+expressif config get extensions.openlineage.enabled
+expressif config list
+expressif config unset extensions.openlineage.enabled
+```
+
+Enabling `openlineage` allows its observer to run. Reporting also requires a
+configured URL and the separate `openlineage.disabled` setting must be false.
+
 ## OpenLineage reporting
 
 Reporting is disabled by default. Configure a backend URL in the `openlineage`

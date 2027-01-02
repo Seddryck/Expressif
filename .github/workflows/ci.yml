@@ -462,6 +462,20 @@ jobs:
             paths: |
               Expressif.Serialization/bin/Release/*.nupkg
               Expressif.Serialization/bin/Release/*.snupkg
+          - name: Readers NuGet
+            project: Expressif.Readers/Expressif.Readers.csproj
+            pack_arguments: --include-symbols
+            artifact: expressif-readers-nuget-package
+            paths: |
+              Expressif.Readers/bin/Release/*.nupkg
+              Expressif.Readers/bin/Release/*.snupkg
+          - name: Cli.Abstractions NuGet
+            project: Expressif.Cli.Abstractions/Expressif.Cli.Abstractions.csproj
+            pack_arguments: --include-symbols
+            artifact: expressif-cli-abstractions-nuget-package
+            paths: |
+              Expressif.Cli.Abstractions/bin/Release/*.nupkg
+              Expressif.Cli.Abstractions/bin/Release/*.snupkg
           - name: OpenLineage NuGet
             project: Expressif.OpenLineage/Expressif.OpenLineage.csproj
             pack_arguments: --include-symbols
@@ -933,6 +947,18 @@ jobs:
           name: expressif-serialization-nuget-package
           path: packages/serialization
 
+      - name: Download Readers package
+        uses: actions/download-artifact@v8
+        with:
+          name: expressif-readers-nuget-package
+          path: packages/readers
+
+      - name: Download Cli.Abstractions package
+        uses: actions/download-artifact@v8
+        with:
+          name: expressif-cli-abstractions-nuget-package
+          path: packages/cli-abstractions
+
       - name: Download OpenLineage package
         uses: actions/download-artifact@v8
         with:
@@ -956,6 +982,10 @@ jobs:
             @{ Name = 'Expressif Library symbol package'; Path = 'packages/library'; Filter = '*.snupkg'; Count = 1 },
             @{ Name = 'Serialization package'; Path = 'packages/serialization'; Filter = '*.nupkg'; Count = 1 },
             @{ Name = 'Serialization symbol package'; Path = 'packages/serialization'; Filter = '*.snupkg'; Count = 1 },
+            @{ Name = 'Readers package'; Path = 'packages/readers'; Filter = '*.nupkg'; Count = 1 },
+            @{ Name = 'Readers symbol package'; Path = 'packages/readers'; Filter = '*.snupkg'; Count = 1 },
+            @{ Name = 'Cli.Abstractions package'; Path = 'packages/cli-abstractions'; Filter = '*.nupkg'; Count = 1 },
+            @{ Name = 'Cli.Abstractions symbol package'; Path = 'packages/cli-abstractions'; Filter = '*.snupkg'; Count = 1 },
             @{ Name = 'OpenLineage package'; Path = 'packages/openlineage'; Filter = '*.nupkg'; Count = 1 },
             @{ Name = 'OpenLineage symbol package'; Path = 'packages/openlineage'; Filter = '*.snupkg'; Count = 1 },
             @{ Name = 'Expressif CLI packages'; Path = 'packages/cli'; Filter = '*.nupkg'; Count = 5 }

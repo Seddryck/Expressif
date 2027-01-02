@@ -49,7 +49,9 @@ internal sealed record EvaluateRequest(
     IReadOnlyList<string> SourcePaths,
     IReadOnlyList<string> SourceOptions,
     bool Scalar,
-    bool Collect);
+    bool Collect,
+    Abstractions.CliSource? Provider = null,
+    CancellationToken CancellationToken = default);
 
 internal sealed class EvaluateHandler(
     IExpressionService expressions,
@@ -82,7 +84,7 @@ internal sealed class EvaluateHandler(
     private object?[] ReadSource(EvaluateRequest request)
         => request.Collect
             ? sources.CollectJsonDocuments(request.SourcePaths)
-            : sources.Read(request.SourcePaths.SingleOrDefault(), request.SourceOptions, request.Scalar).ToArray();
+            : sources.Read(request.SourcePaths.SingleOrDefault(), request.SourceOptions, request.Scalar, providerOverride: request.Provider, cancellationToken: request.CancellationToken).ToArray();
 
     private ExpressionOperationResult EvaluateClosed(ExpressionCommandSource source)
     {

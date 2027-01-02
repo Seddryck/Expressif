@@ -1,4 +1,4 @@
-namespace Expressif.Serialization;
+namespace Expressif.Readers;
 
 /// <summary>A typed CSV dialect option, with optional original text for diagnostics.</summary>
 public sealed record CsvSourceOption(string Name, object? Value, string? OriginalText = null)

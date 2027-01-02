@@ -2648,9 +2648,9 @@ public class CliCommandTests
         {
             var values = new CliInputValueParser();
             var textFiles = new StrictUtf8TextReader();
-            var infrastructure = new SourceInfrastructure(expressions, values, textFiles);
+            var infrastructure = new SourceInfrastructure(expressions, textFiles);
             IFileSourceProvider[] providers = sourceResolver is null
-                ? [new CsvFileSourceProvider(infrastructure), new JsonFileSourceProvider(infrastructure), new ExpressionFileSourceProvider(infrastructure)]
+                ? [new JsonFileSourceProvider(infrastructure), new ExpressionFileSourceProvider(infrastructure)]
                 : [new FakeFileSourceProvider(sourceResolver)];
             var sources = new SourcePipeline(providers, infrastructure);
             var composition = new CliComposition(
@@ -2662,7 +2662,9 @@ public class CliCommandTests
                 new ValidateHandler(expressions),
                 new HelpHandler(new FunctionCatalogService(FunctionCatalog.Default)),
                 () => new ReplHost(new ReplSession(expressions), new EndOfInputReplTerminal()),
-                textFiles);
+                textFiles,
+                sourceResolver is null ? null : new Configuration.CliConfiguration(
+                    Configuration.CliConfiguration.CreateDefault().Path, new CliExtensions()));
             var exitCode = await CliInvoker.InvokeAsync(args, composition);
             return new InvocationResult(exitCode, stdout.ToString(), stderr.ToString());
         }

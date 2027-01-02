@@ -8,7 +8,7 @@ namespace Expressif.Cli.Commands;
 
 internal static class RunCommand
 {
-    public static Command Create(RunHandler handler)
+    public static Command Create(RunHandler handler, Configuration.CliConfiguration configuration, ActiveExtensions active)
     {
         var expression = new Argument<string?>("expression") { Arity = ArgumentArity.ZeroOrOne, Description = "Expression to evaluate." };
         var input = new Option<string[]>("--input") { Description = "Input row passed to the expression. Repeat --input to add rows." };
@@ -44,13 +44,30 @@ internal static class RunCommand
         command.Options.Add(pretty);
         command.Options.Add(compact);
         command.Options.Add(indent);
-        command.SetAction(result => handler.Execute(new RunRequest(
-            result.GetValue(expression), result.GetValue(file), result.GetValue(plan), result.GetValue(input) ?? [], result.GetValue(batch)?.FirstOrDefault(),
-            result.GetValue(source), result.GetValue(format), result.GetValue(sourceOptions) ?? [], result.GetValue(scalar),
-            result.GetResult(input) is not null, result.GetResult(batch) is not null, result.GetResult(source) is not null,
-            result.GetResult(sourceOptions) is not null, result.GetResult(batch)?.IdentifierTokenCount ?? 0,
-            result.GetValue(output), result.GetValue(raw),
-            result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent))));
+        command.SetAction((result, token) => Task.FromResult(Execute(result, token)));
         return command;
+
+        int Execute(ParseResult result, CancellationToken cancellationToken)
+        {
+            Abstractions.CliSource? provider;
+            try
+            {
+                provider = active.Bind(result, new(result.GetValue(source), result.GetValue(format)?.ToString(),
+                    result.GetValue(sourceOptions) ?? [], result.GetResult(input) is not null, result.GetResult(batch) is not null,
+                    false, result.GetValue(scalar), cancellationToken));
+            }
+            catch (FormatException exception)
+            {
+                Console.Error.WriteLine(exception.Message);
+                return ExitCodes.InvalidExpressionOrInput;
+            }
+            return handler.Execute(new RunRequest(
+                result.GetValue(expression), result.GetValue(file), result.GetValue(plan), result.GetValue(input) ?? [], result.GetValue(batch)?.FirstOrDefault(),
+                result.GetValue(source), result.GetValue(format), result.GetValue(sourceOptions) ?? [], result.GetValue(scalar),
+                result.GetResult(input) is not null, result.GetResult(batch) is not null, result.GetResult(source) is not null || provider is not null,
+                result.GetResult(sourceOptions) is not null, result.GetResult(batch)?.IdentifierTokenCount ?? 0,
+                result.GetValue(output), result.GetValue(raw),
+                result.GetValue(outputStyle), result.GetValue(pretty), result.GetValue(compact), result.GetValue(indent), provider, result, cancellationToken), configuration, active);
+        }
     }
 }

@@ -1,3 +1,4 @@
+using Expressif.Readers;
 namespace Expressif.Serialization.Testing;
 
 public class CsvSourceProfileBuilderTests

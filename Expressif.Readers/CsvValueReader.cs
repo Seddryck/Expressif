@@ -1,7 +1,8 @@
 using System.Data;
+using Expressif.Serialization;
 using PocketCsvReader;
 
-namespace Expressif.Serialization;
+namespace Expressif.Readers;
 
 /// <summary>Reads CSV streams as Expressif records or single-column scalar rows.</summary>
 public static class CsvValueReader
@@ -20,6 +21,12 @@ public static class CsvValueReader
         ArgumentNullException.ThrowIfNull(stream);
         options ??= [];
         var (profile, headersAreRows) = new CsvSourceProfileBuilder().Build(options);
+        // PocketCsvReader's encoding probe rewinds its input. Pipes cannot seek.
+        if (!stream.CanSeek)
+        {
+            var resource = (profile.Resource ?? new ResourceDescriptor()) with { Encoding = "utf-8" };
+            profile = new CsvProfile(profile.Dialect, profile.Schema, resource, profile.Parsers);
+        }
         var useConfiguredHeaderProcessing = options.Any(option => option.Name is "header-rows" or "header-repeat");
         var readerProfile = useConfiguredHeaderProcessing
             ? WithCsvHeaderConsumption(profile)

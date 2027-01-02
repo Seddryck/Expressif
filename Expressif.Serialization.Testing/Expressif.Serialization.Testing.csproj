@@ -36,6 +36,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Expressif.Readers/Expressif.Readers.csproj" />
     <ProjectReference Include="..\Expressif.Serialization\Expressif.Serialization.csproj" />
   </ItemGroup>
 

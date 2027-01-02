@@ -8,7 +8,6 @@ namespace Expressif.Cli.Inputs;
 internal interface IInputValueParser
 {
     object? Parse(string text);
-    object? ParseStrict(string text);
 }
 
 internal sealed class CliInputValueParser : IInputValueParser
@@ -26,13 +25,6 @@ internal sealed class CliInputValueParser : IInputValueParser
                 return value;
             throw new FormatException(exception.Message, exception);
         }
-    }
-
-    public object? ParseStrict(string text)
-    {
-        try { return converter.Parse(text); }
-        catch (Exception exception) when (exception is ExpressifSyntaxException or BindingException)
-        { throw new FormatException(exception.Message, exception); }
     }
 
     private bool TryParseAutoQuotedScalar(string text, out object? value)

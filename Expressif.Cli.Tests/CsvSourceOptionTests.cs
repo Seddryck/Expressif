@@ -1,17 +1,13 @@
-using Expressif.Cli.Application;
 using Expressif.Cli.Inputs;
-using Expressif.Cli.Expressions;
-using Expressif.Cli.Infrastructure;
+using Expressif.Readers;
 
 namespace Expressif.Cli.Tests;
 
 public class CsvSourceOptionTests
 {
     private readonly CliInputValueParser parser = new();
-    private readonly SourceInfrastructure sourceInfrastructure = new(
-        new ExpressionService(),
-        new CliInputValueParser(),
-        new StrictUtf8TextReader());
+    private (PocketCsvReader.CsvProfile Profile, bool HasHeader) BuildCsvProfile(string[] options)
+        => new CsvSourceProfileBuilder().Build(CsvReaderFactory.ParseOptions(options));
 
     [Test]
     public void Parse_PlainScalar_FallsBackToTrimmedText()
@@ -53,7 +49,7 @@ public class CsvSourceOptionTests
     [Test]
     public void BuildCsvProfile_AllSupportedOptions_AreTranslated()
     {
-        var (profile, hasHeader) = sourceInfrastructure.BuildCsvProfile(
+        var (profile, hasHeader) = BuildCsvProfile(
         [
             "delimiter=\";\"", "line-terminator=\"|\"", "quote-char=#null",
             "double-quote=#false", "escape-char=\"\\\\\"", "header=#false",
@@ -93,7 +89,7 @@ public class CsvSourceOptionTests
     [TestCase("header-rows={0}", "Invalid CSV source option 'header-rows' with value '{0}'")]
     public void BuildCsvProfile_InvalidOption_IdentifiesNameAndValue(string option, string expected)
     {
-        var exception = Assert.Throws<FormatException>(() => sourceInfrastructure.BuildCsvProfile([option]));
+        var exception = Assert.Throws<FormatException>(() => BuildCsvProfile([option]));
         Assert.That(exception!.Message, Does.StartWith(expected));
     }
 }

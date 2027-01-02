@@ -42,11 +42,15 @@ internal static class ConfigCommand
                 var key = selected is null ? setting : selected + "." + setting;
                 Console.Out.WriteLine($"{key}={configuration.Get(key)} (source: {configuration.GetSource(key)})");
             }
-            foreach (var setting in CliConfiguration.LineageSettings)
+            foreach (var extension in configuration.Extensions.Registered)
             {
-                var key = "openlineage." + setting;
+                var key = $"extensions.{extension.Descriptor.Id}.enabled";
+                Console.Out.WriteLine($"{key}={configuration.Get(key)} (source: {configuration.GetSource(key)})");
+            }
+            foreach (var (key, option) in configuration.Extensions.Settings)
+            {
                 var effective = configuration.Get(key);
-                if (setting == "api-key" && effective.Length > 0)
+                if (option.Sensitive && effective.Length > 0)
                     effective = "[redacted]";
                 Console.Out.WriteLine($"{key}={effective} (source: {configuration.GetSource(key)})");
             }
@@ -55,7 +59,7 @@ internal static class ConfigCommand
         return command;
     }
 
-    private static int Execute(Action action)
+    internal static int Execute(Action action)
     {
         try
         {

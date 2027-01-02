@@ -83,17 +83,20 @@ public class OpenLineageTests
         });
     }
 
-    [Test]
-    public async Task SourceFile_ReportsSingleRunForAllRowsWithKnownDataset()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SourceFile_ReportsSingleRunForAllRowsWithKnownDataset(bool explicitReader)
     {
-        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
-        File.WriteAllText(path, "[\"alice\",\"bob\"]");
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + (explicitReader ? ".data" : ".json"));
+        File.WriteAllText(path, explicitReader ? "name\nalice\nbob\n" : "[\"alice\",\"bob\"]");
         files.Add(path);
         using var backend = new Backend();
         Environment.SetEnvironmentVariable("OPENLINEAGE_URL", backend.Url);
         Environment.SetEnvironmentVariable("OPENLINEAGE_ENDPOINT", "custom/events");
         var receiving = backend.ReceiveAsync(2);
-        var result = await InvokeAsync("run", "upper", "--source", path);
+        var result = explicitReader
+            ? await InvokeAsync("run", "upper", "--source", path, "--reader", "pocket-csv", "--scalar")
+            : await InvokeAsync("run", "upper", "--source", path);
         var events = await receiving;
         using var document = JsonDocument.Parse(events[0]);
         var dataset = document.RootElement.GetProperty("inputs")[0];
@@ -185,6 +188,24 @@ public class OpenLineageTests
             Assert.That(result.Output.Trim(), Is.EqualTo("ALICE"));
             Assert.That(result.Error, Is.Empty);
         });
+    }
+
+    [Test]
+    public async Task Activation_SuppressesReportingWithoutChangingReportingSettings()
+    {
+        var configuration = CreateConfiguration();
+        configuration.Set("openlineage.disabled", "false");
+        Environment.SetEnvironmentVariable("OPENLINEAGE_URL", "invalid-url");
+        var disabled = await InvokeConfiguredAsync(configuration, "extension", "disable", "openlineage");
+        Assert.That(disabled.Code, Is.Zero);
+        var silent = await InvokeConfiguredAsync(configuration, "run", "upper", "-i", "alice");
+        Assert.That(silent.Code, Is.Zero);
+        Assert.That(silent.Error, Is.Empty);
+        Assert.That(configuration.Get("openlineage.disabled"), Is.EqualTo("false"));
+        var enabled = await InvokeConfiguredAsync(configuration, "extension", "enable", "openlineage");
+        Assert.That(enabled.Code, Is.Zero);
+        var reporting = await InvokeConfiguredAsync(configuration, "run", "upper", "-i", "alice");
+        Assert.That(reporting.Error, Does.Contain("OpenLineage reporting failed:"));
     }
 
     [Test]

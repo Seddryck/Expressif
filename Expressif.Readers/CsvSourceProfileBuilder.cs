@@ -1,6 +1,6 @@
 using PocketCsvReader;
 
-namespace Expressif.Serialization;
+namespace Expressif.Readers;
 
 /// <summary>Builds CSV profiles from ordered, typed dialect options.</summary>
 public sealed class CsvSourceProfileBuilder
